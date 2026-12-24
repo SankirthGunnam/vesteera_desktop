@@ -46,11 +46,15 @@ class SheetViewport {
 
     final scale = math.min(usableWidth / width, usableHeight / height);
 
+    // Centre what is left over, so a narrow sheet does not hug one edge.
+    final spareX = (usableWidth - width * scale) / 2;
+    final spareY = (usableHeight - height * scale) / 2;
+
     return SheetViewport(
       scale: scale,
       origin: Offset(
-        padding - bounds.left * scale,
-        padding - bounds.top * scale,
+        padding + spareX - bounds.left * scale,
+        padding + spareY - bounds.top * scale,
       ),
     );
   }

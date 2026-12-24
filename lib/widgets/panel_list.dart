@@ -17,17 +17,21 @@ class PanelList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, Space.sm),
+          padding: const EdgeInsets.fromLTRB(
+            Space.md,
+            Space.md,
+            Space.md,
+            Space.sm,
+          ),
           child: Row(
             children: [
               Expanded(
                 child: Text(
                   'Panels',
                   style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
-                    color: colors.textSecondary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: colors.textPrimary,
                   ),
                 ),
               ),
@@ -38,10 +42,10 @@ class PanelList extends StatelessWidget {
                 icon: const Icon(Icons.add, size: 18),
               ),
               IconButton(
-                tooltip: 'Delete selected panel',
+                tooltip: 'Delete selected panel (Ctrl/Cmd+Backspace)',
                 visualDensity: VisualDensity.compact,
                 onPressed: controller.hasPanels
-                    ? controller.removeSelected
+                    ? () => deleteSelectedWithUndo(context, controller)
                     : null,
                 icon: const Icon(Icons.delete_outline, size: 18),
               ),
@@ -56,7 +60,10 @@ class PanelList extends StatelessWidget {
                     child: Text(
                       'No panels yet.\nAdd one to start drafting.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: colors.textSecondary),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: colors.textSecondary,
+                      ),
                     ),
                   ),
                 )
@@ -70,7 +77,14 @@ class PanelList extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 2),
                       child: Material(
                         color: selected ? colors.raised : Colors.transparent,
-                        borderRadius: BorderRadius.circular(Corners.sm),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(Corners.sm),
+                          side: BorderSide(
+                            color: selected
+                                ? colors.accent
+                                : Colors.transparent,
+                          ),
+                        ),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(Corners.sm),
                           onTap: () => controller.select(index),
@@ -81,20 +95,10 @@ class PanelList extends StatelessWidget {
                             ),
                             child: Row(
                               children: [
-                                Container(
-                                  width: 3,
-                                  height: 30,
-                                  decoration: BoxDecoration(
-                                    color: selected
-                                        ? colors.accent
-                                        : colors.border,
-                                    borderRadius: BorderRadius.circular(2),
-                                  ),
-                                ),
-                                const SizedBox(width: Space.sm),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         panel.name,
@@ -124,15 +128,17 @@ class PanelList extends StatelessWidget {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: VesteeraPalette.accent,
-                                      borderRadius: BorderRadius.circular(Corners.pill),
+                                      color: colors.border,
+                                      borderRadius: BorderRadius.circular(
+                                        Corners.pill,
+                                      ),
                                     ),
                                     child: Text(
                                       'x${panel.cutCount}',
-                                      style: const TextStyle(
-                                        fontSize: 10,
+                                      style: TextStyle(
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w700,
-                                        color: VesteeraPalette.textPrimary,
+                                        color: colors.textPrimary,
                                       ),
                                     ),
                                   ),
@@ -146,14 +152,33 @@ class PanelList extends StatelessWidget {
                 ),
         ),
         const Divider(height: 1),
-        const Padding(
-          padding: EdgeInsets.all(Space.md),
+        Padding(
+          padding: const EdgeInsets.all(Space.md),
           child: Text(
             'Millimetres, 1:1 scale',
-            style: TextStyle(fontSize: 11, color: VesteeraPalette.textTertiary),
+            style: TextStyle(fontSize: 11, color: colors.textSecondary),
           ),
         ),
       ],
     );
   }
+}
+
+/// Delete the selected panel and offer to bring it back.
+void deleteSelectedWithUndo(BuildContext context, DraftController controller) {
+  final name = controller.selectedInput?.name;
+  if (name == null) {
+    return;
+  }
+  controller.removeSelected();
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  messenger
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text('Deleted "$name"'),
+        duration: const Duration(seconds: 6),
+        action: SnackBarAction(label: 'Undo', onPressed: controller.undo),
+      ),
+    );
 }

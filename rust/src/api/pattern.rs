@@ -6,13 +6,14 @@
 
 use crate::dxf::export_dxf as write_dxf;
 use crate::gcode::{
-    generate_gcode_for_panel, plan_toolpaths as plan_job, MachineProfile, MaterialProfile,
-    ToolpathPlan,
+    generate_gcode_for_panel, generate_gcode_for_sheet, plan_sheet as plan_table_job,
+    plan_toolpaths as plan_job, JobOptions, MachineProfile, MaterialProfile, ToolpathPlan,
 };
 use crate::layout::{layout_panels, panel_bounds as bounds_of, Bounds, SheetLayout};
 use crate::geometry::Point2;
 use crate::panel::{build_panel as build, notch_point, Panel2D, PanelInput};
 use crate::svg::export_svg as write_svg;
+use crate::table::{layout_on_table, TableLayout};
 
 /// Build a panel, generating its seam-allowance cut line from the stitch line.
 #[flutter_rust_bridge::frb(sync)]
@@ -52,16 +53,49 @@ pub fn panel_label(panel: Panel2D) -> String {
     panel.display_label()
 }
 
-/// Write the 1:1 SVG sheet with the production layer stack.
+/// Every piece of every panel, placed on cutting tables of the given size.
+///
+/// Each copy and each side of a mirrored pair is its own piece. Pieces that do
+/// not fit one table continue on the next.
 #[flutter_rust_bridge::frb(sync)]
-pub fn export_svg(panels: Vec<Panel2D>) -> String {
-    write_svg(&panels)
+pub fn table_layout(panels: Vec<Panel2D>, table_width_mm: f64, table_height_mm: f64) -> TableLayout {
+    layout_on_table(&panels, table_width_mm, table_height_mm)
 }
 
-/// Write the millimetre DXF sheet with the production layer stack.
+/// Write the 1:1 SVG with the production layer stack, one outline per table.
 #[flutter_rust_bridge::frb(sync)]
-pub fn export_dxf(panels: Vec<Panel2D>) -> String {
-    write_dxf(&panels)
+pub fn export_svg(panels: Vec<Panel2D>, table_width_mm: f64, table_height_mm: f64) -> String {
+    write_svg(&panels, table_width_mm, table_height_mm)
+}
+
+/// Write the millimetre DXF with the production layer stack.
+#[flutter_rust_bridge::frb(sync)]
+pub fn export_dxf(panels: Vec<Panel2D>, table_width_mm: f64, table_height_mm: f64) -> String {
+    write_dxf(&panels, table_width_mm, table_height_mm)
+}
+
+/// Plan the laser job for one cutting table (the machine bed is that table).
+#[flutter_rust_bridge::frb(sync)]
+pub fn plan_sheet(
+    panels: Vec<Panel2D>,
+    machine: MachineProfile,
+    material: MaterialProfile,
+    options: JobOptions,
+    sheet: u32,
+) -> ToolpathPlan {
+    plan_table_job(&panels, &machine, &material, options, sheet)
+}
+
+/// Emit the GRBL job file for one cutting table.
+#[flutter_rust_bridge::frb(sync)]
+pub fn generate_sheet_gcode(
+    panels: Vec<Panel2D>,
+    machine: MachineProfile,
+    material: MaterialProfile,
+    options: JobOptions,
+    sheet: u32,
+) -> String {
+    generate_gcode_for_sheet(&panels, machine, material, options, sheet)
 }
 
 /// Plan laser toolpaths for a panel in bed coordinates.

@@ -8,6 +8,7 @@ import '../gcode.dart';
 import '../geometry.dart';
 import '../layout.dart';
 import '../panel.dart';
+import '../table.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -35,13 +36,71 @@ List<Point2> notchPoints({required Panel2D panel}) =>
 String panelLabel({required Panel2D panel}) =>
     RustLib.instance.api.crateApiPatternPanelLabel(panel: panel);
 
-/// Write the 1:1 SVG sheet with the production layer stack.
-String exportSvg({required List<Panel2D> panels}) =>
-    RustLib.instance.api.crateApiPatternExportSvg(panels: panels);
+/// Every piece of every panel, placed on cutting tables of the given size.
+///
+/// Each copy and each side of a mirrored pair is its own piece. Pieces that do
+/// not fit one table continue on the next.
+TableLayout tableLayout({
+  required List<Panel2D> panels,
+  required double tableWidthMm,
+  required double tableHeightMm,
+}) => RustLib.instance.api.crateApiPatternTableLayout(
+  panels: panels,
+  tableWidthMm: tableWidthMm,
+  tableHeightMm: tableHeightMm,
+);
 
-/// Write the millimetre DXF sheet with the production layer stack.
-String exportDxf({required List<Panel2D> panels}) =>
-    RustLib.instance.api.crateApiPatternExportDxf(panels: panels);
+/// Write the 1:1 SVG with the production layer stack, one outline per table.
+String exportSvg({
+  required List<Panel2D> panels,
+  required double tableWidthMm,
+  required double tableHeightMm,
+}) => RustLib.instance.api.crateApiPatternExportSvg(
+  panels: panels,
+  tableWidthMm: tableWidthMm,
+  tableHeightMm: tableHeightMm,
+);
+
+/// Write the millimetre DXF with the production layer stack.
+String exportDxf({
+  required List<Panel2D> panels,
+  required double tableWidthMm,
+  required double tableHeightMm,
+}) => RustLib.instance.api.crateApiPatternExportDxf(
+  panels: panels,
+  tableWidthMm: tableWidthMm,
+  tableHeightMm: tableHeightMm,
+);
+
+/// Plan the laser job for one cutting table (the machine bed is that table).
+ToolpathPlan planSheet({
+  required List<Panel2D> panels,
+  required MachineProfile machine,
+  required MaterialProfile material,
+  required JobOptions options,
+  required int sheet,
+}) => RustLib.instance.api.crateApiPatternPlanSheet(
+  panels: panels,
+  machine: machine,
+  material: material,
+  options: options,
+  sheet: sheet,
+);
+
+/// Emit the GRBL job file for one cutting table.
+String generateSheetGcode({
+  required List<Panel2D> panels,
+  required MachineProfile machine,
+  required MaterialProfile material,
+  required JobOptions options,
+  required int sheet,
+}) => RustLib.instance.api.crateApiPatternGenerateSheetGcode(
+  panels: panels,
+  machine: machine,
+  material: material,
+  options: options,
+  sheet: sheet,
+);
 
 /// Plan laser toolpaths for a panel in bed coordinates.
 ToolpathPlan planToolpaths({

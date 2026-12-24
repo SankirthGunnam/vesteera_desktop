@@ -12,7 +12,7 @@ void main() {
       expect(viewport.toMillimetres(pixels), const Offset(10, 20));
     });
 
-    test('fit places the bounds inside the padding', () {
+    test('fit centres the bounds in the space left over', () {
       final viewport = SheetViewport.fit(
         canvas: const Size(800, 600),
         bounds: const Rect.fromLTWH(0, 0, 200, 100),
@@ -21,7 +21,8 @@ void main() {
 
       // Width is the limiting dimension: (800 - 80) / 200 = 3.6 px per mm.
       expect(viewport.scale, closeTo(3.6, 1e-9));
-      expect(viewport.toPixels(const Offset(0, 0)), const Offset(40, 40));
+      // Height has 520 - 360 = 160 px to spare, split above and below.
+      expect(viewport.toPixels(const Offset(0, 0)), const Offset(40, 120));
     });
 
     test('fit survives a degenerate zero-size panel', () {

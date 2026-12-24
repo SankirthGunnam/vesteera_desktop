@@ -13,5 +13,6 @@ pub mod geometry;
 pub mod layout;
 pub mod panel;
 pub mod svg;
+pub mod table;
 
 mod frb_generated;

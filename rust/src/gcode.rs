@@ -4,6 +4,7 @@ use std::fmt::Write as _;
 
 use crate::geometry::{offset_polygon, point_on_ring, polyline_length, Point2};
 use crate::panel::Panel2D;
+use crate::table::layout_on_table;
 
 /// What a toolpath is for; the ordering below keeps small islands alive.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -113,11 +114,49 @@ fn apply_kerf(points: &[Point2], kerf_mm: f64) -> Vec<Point2> {
     }
 }
 
+/// What goes into a cutting job besides the outer contour.
+///
+/// The contour (the seam-allowance edge) is always cut. Everything else on the
+/// drawing, such as the stitch line and the labels, is for the drafter and is
+/// never sent to the laser. These two are optional extras.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct JobOptions {
+    /// Lightly score the grainline and fold line onto the material.
+    pub score_marks: bool,
+    /// Punch a small hole at each notch.
+    pub punch_notches: bool,
+}
+
+impl Default for JobOptions {
+    fn default() -> Self {
+        Self {
+            score_marks: false,
+            punch_notches: false,
+        }
+    }
+}
+
 /// Build the toolpaths for one panel: markings, then notches, then the contour.
 pub fn extract_toolpaths(panel: &Panel2D, material: &MaterialProfile) -> Vec<Toolpath> {
+    extract_toolpaths_with(
+        panel,
+        material,
+        JobOptions {
+            score_marks: true,
+            punch_notches: true,
+        },
+    )
+}
+
+/// Like [`extract_toolpaths`], but only the extras `options` asks for.
+pub fn extract_toolpaths_with(
+    panel: &Panel2D,
+    material: &MaterialProfile,
+    options: JobOptions,
+) -> Vec<Toolpath> {
     let mut toolpaths = Vec::new();
 
-    if let Some(grain) = &panel.grainline {
+    if let (true, Some(grain)) = (options.score_marks, &panel.grainline) {
         toolpaths.push(Toolpath {
             intent: ToolpathIntent::Score,
             points: vec![grain.start, grain.end],
@@ -125,7 +164,7 @@ pub fn extract_toolpaths(panel: &Panel2D, material: &MaterialProfile) -> Vec<Too
         });
     }
 
-    if let Some(fold) = &panel.fold_line {
+    if let (true, Some(fold)) = (options.score_marks, &panel.fold_line) {
         if fold.len() >= 2 {
             toolpaths.push(Toolpath {
                 intent: ToolpathIntent::Score,
@@ -135,7 +174,7 @@ pub fn extract_toolpaths(panel: &Panel2D, material: &MaterialProfile) -> Vec<Too
         }
     }
 
-    for notch in &panel.notches {
+    for notch in panel.notches.iter().filter(|_| options.punch_notches) {
         if let Some(point) = point_on_ring(&panel.stitch_line, notch.t) {
             let segments = 16;
             let circle = (0..=segments)
@@ -336,6 +375,92 @@ pub fn plan_toolpaths(
     }
 }
 
+/// Plan the laser job for one cutting table: every piece placed on it.
+///
+/// The machine bed is the cutting table, so pieces are laid out on tables of
+/// that size and `sheet` picks which table's job this is. Toolpaths are in bed
+/// coordinates (origin at the bottom-left, Y up), so the cut comes out the same
+/// way up as it looks on screen. All markings run before any contour.
+pub fn plan_sheet(
+    panels: &[Panel2D],
+    machine: &MachineProfile,
+    material: &MaterialProfile,
+    options: JobOptions,
+    sheet: u32,
+) -> ToolpathPlan {
+    let layout = layout_on_table(panels, machine.bed_width_mm, machine.bed_height_mm);
+    let mut toolpaths = Vec::new();
+    let mut issues = Vec::new();
+
+    for piece in layout.pieces.iter().filter(|piece| piece.sheet == sheet) {
+        if !piece.fits {
+            issues.push(format!(
+                "{} is {:.0} x {:.0} mm, larger than the {:.0} x {:.0} mm cutting table",
+                piece.panel.name,
+                piece.bounds.width(),
+                piece.bounds.height(),
+                machine.bed_width_mm,
+                machine.bed_height_mm
+            ));
+        }
+        toolpaths.extend(extract_toolpaths_with(&piece.panel, material, options));
+    }
+
+    let mut toolpaths = order_toolpaths(toolpaths);
+    for toolpath in &mut toolpaths {
+        for point in &mut toolpath.points {
+            point.y = machine.bed_height_mm - point.y;
+        }
+    }
+
+    let total_length_mm: f64 = toolpaths
+        .iter()
+        .map(|tp| {
+            let mut points = tp.points.clone();
+            if tp.closed {
+                if let Some(first) = points.first().copied() {
+                    points.push(first);
+                }
+            }
+            polyline_length(&points)
+        })
+        .sum();
+
+    let average_feed = (material.feed_cut_mm_min + material.feed_score_mm_min) / 2.0;
+    let estimated_time_min = if average_feed > 0.0 {
+        total_length_mm / average_feed
+    } else {
+        0.0
+    };
+
+    let (bounds_ok, bounds_issues) = check_bounds(&toolpaths, machine);
+    // A table with nothing on it is reported once, not as an overflow.
+    let fits_on_bed = issues.is_empty() && bounds_ok;
+    if !bounds_ok && issues.is_empty() {
+        issues.extend(bounds_issues);
+    }
+
+    ToolpathPlan {
+        toolpaths,
+        total_length_mm,
+        estimated_time_min,
+        fits_on_bed,
+        issues,
+    }
+}
+
+/// Plan and emit the job file for one cutting table.
+pub fn generate_gcode_for_sheet(
+    panels: &[Panel2D],
+    machine: MachineProfile,
+    material: MaterialProfile,
+    options: JobOptions,
+    sheet: u32,
+) -> String {
+    let plan = plan_sheet(panels, &machine, &material, options, sheet);
+    generate_gcode(&plan.toolpaths, &machine, &material)
+}
+
 /// Convenience wrapper: plan and emit a job file for one panel.
 pub fn generate_gcode_for_panel(
     panel: &Panel2D,
@@ -455,5 +580,106 @@ mod tests {
         assert!(plan.total_length_mm > 0.0);
         assert!(plan.estimated_time_min > 0.0);
         assert!(plan.fits_on_bed);
+    }
+
+    #[test]
+    fn a_sheet_job_cuts_every_piece_on_that_table() {
+        let machine = MachineProfile {
+            bed_width_mm: 600.0,
+            bed_height_mm: 400.0,
+            origin_corner: "bottom_left".to_string(),
+            pwm_max: 1000,
+        };
+        let mut two = panel(100.0, 100.0);
+        two.cut_count = 2;
+        let plan = plan_sheet(&[two], &machine, &MaterialProfile::default(), JobOptions::default(), 0);
+
+        assert!(plan.fits_on_bed, "{:?}", plan.issues);
+        let cuts = plan
+            .toolpaths
+            .iter()
+            .filter(|tp| tp.intent == ToolpathIntent::Cut)
+            .count();
+        assert_eq!(cuts, 2, "one contour per copy");
+    }
+
+    #[test]
+    fn the_sheet_job_is_in_bed_coordinates_with_y_up() {
+        let machine = MachineProfile {
+            bed_width_mm: 300.0,
+            bed_height_mm: 200.0,
+            origin_corner: "bottom_left".to_string(),
+            pwm_max: 1000,
+        };
+        let plan = plan_sheet(&[panel(100.0, 100.0)], &machine, &MaterialProfile::default(), JobOptions::default(), 0);
+        for point in plan.toolpaths.iter().flat_map(|tp| tp.points.iter()) {
+            assert!(point.x >= 0.0 && point.x <= 300.0);
+            assert!(point.y >= 0.0 && point.y <= 200.0);
+        }
+    }
+
+    #[test]
+    fn a_piece_bigger_than_the_table_is_named_in_the_issues() {
+        let machine = MachineProfile::default();
+        let plan = plan_sheet(&[panel(500.0, 500.0)], &machine, &MaterialProfile::default(), JobOptions::default(), 0);
+        assert!(!plan.fits_on_bed);
+        assert!(plan.issues.iter().any(|i| i.contains("larger than the 300 x 200 mm cutting table")));
+    }
+
+    #[test]
+    fn a_later_table_holds_what_did_not_fit_on_the_first() {
+        let machine = MachineProfile::default();
+        let mut many = panel(120.0, 90.0);
+        many.cut_count = 6;
+        let first = plan_sheet(&[many.clone()], &machine, &MaterialProfile::default(), JobOptions::default(), 0);
+        let second = plan_sheet(&[many], &machine, &MaterialProfile::default(), JobOptions::default(), 1);
+        assert!(first.fits_on_bed && second.fits_on_bed);
+        assert!(!second.toolpaths.is_empty(), "the overflow lands on a second table");
+    }
+
+    #[test]
+    fn by_default_a_sheet_job_is_only_the_outer_contour() {
+        let machine = MachineProfile {
+            bed_width_mm: 600.0,
+            bed_height_mm: 400.0,
+            origin_corner: "bottom_left".to_string(),
+            pwm_max: 1000,
+        };
+        // The sample panel has a grainline; notches/fold are covered below.
+        let plan = plan_sheet(
+            &[panel(100.0, 100.0)],
+            &machine,
+            &MaterialProfile::default(),
+            JobOptions::default(),
+            0,
+        );
+        assert!(plan.toolpaths.iter().all(|tp| tp.intent == ToolpathIntent::Cut));
+    }
+
+    #[test]
+    fn marks_and_punches_are_added_only_when_asked_for() {
+        let machine = MachineProfile {
+            bed_width_mm: 600.0,
+            bed_height_mm: 400.0,
+            origin_corner: "bottom_left".to_string(),
+            pwm_max: 1000,
+        };
+        let mut marked = panel(100.0, 100.0);
+        marked.notches.push(crate::panel::Notch {
+            t: 0.25,
+            id: "n".to_string(),
+        });
+        let with = plan_sheet(
+            &[marked],
+            &machine,
+            &MaterialProfile::default(),
+            JobOptions {
+                score_marks: true,
+                punch_notches: true,
+            },
+            0,
+        );
+        assert!(with.toolpaths.iter().any(|tp| tp.intent == ToolpathIntent::Score));
+        assert!(with.toolpaths.iter().any(|tp| tp.intent == ToolpathIntent::Hole));
     }
 }

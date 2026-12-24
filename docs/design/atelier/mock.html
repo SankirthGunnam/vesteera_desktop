@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Vesteera Atelier direction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{--rail:#151A3B;--rail2:#232A5C;--railtxt:#EDEAF5;--railmut:#A9ACC6;--linen:#ECE9E2;--silk:#F6F4EF;--field:#FBFAF7;--mat:#DCD8CE;--ink:#171B36;--ink2:#4A4E66;--ink3:#5E637A;--hair:#CFCABF;--ctl:#7C8099;--blue:#0057A8;--zari:#F7C948;--madder:#9E2A2B;--madtint:#F6E3DF;--paper:#FBFAF6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#8d8a84;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--ink);padding:40px;display:flex;flex-direction:column;gap:28px;align-items:center}
+.lbl{font:600 15px 'IBM Plex Sans';color:#fff;width:1512px}
+.win{width:1512px;height:949px;background:var(--linen);position:relative;overflow:hidden;border-radius:10px;box-shadow:0 10px 40px #0004;display:flex;flex-direction:column}
+.tb{height:32px;background:#E4E0D8;border-bottom:1px solid var(--hair);display:flex;align-items:center;padding-left:14px;gap:8px;font-size:13px;color:var(--ink2);flex:none}
+.tb i{width:12px;height:12px;border-radius:50%;display:block}
+.tb span{margin-left:26px}
+.serif{font-family:'Newsreader',Georgia,serif}
+.num{font-variant-numeric:tabular-nums lining-nums}
+svg{display:block}
+.ico{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* form */
+.top{height:68px;flex:none;display:flex;align-items:center;padding:0 48px;border-bottom:1px solid var(--hair);gap:14px}
+.logo{width:30px;height:30px;background:var(--blue);color:#fff;border-radius:4px;display:grid;place-items:center;font:600 20px 'Newsreader'}
+.top h2{font:500 22px 'Newsreader'}
+.link{margin-left:auto;color:var(--blue);font-weight:500;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.formwrap{flex:1;display:grid;grid-template-columns:790px 440px;gap:64px;justify-content:center;padding:44px 0 0}
+h1{font:500 42px/1.1 'Newsreader';letter-spacing:-.01em}
+.intro{font-size:15px;line-height:1.55;color:var(--ink2);margin:12px 0 26px;max-width:640px}
+.row1{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.seg{display:flex;gap:8px}
+.chip{height:40px;padding:0 18px;border:1px solid var(--ctl);border-radius:6px;display:flex;align-items:center;font-size:15px;color:var(--ink);background:var(--field)}
+.chip.sel{background:var(--zari);border:1.5px solid var(--ink);font-weight:600}
+.units{display:flex;border:1px solid var(--ctl);border-radius:6px;overflow:hidden}
+.units .chip{border:0;border-radius:0;height:38px;padding:0 16px}
+.units .chip.sel{border:0;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.grp{margin-bottom:26px}
+.grp h3{font:500 22px 'Newsreader';margin-bottom:2px}
+.grp .sub{font-size:13px;color:var(--ink3);margin-bottom:10px}
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 16px}
+.f label{display:block;font-size:13px;font-weight:500;margin-bottom:5px;color:var(--ink)}
+.in{height:54px;border:1px solid var(--ctl);border-radius:6px;background:var(--field);display:flex;align-items:baseline;justify-content:space-between;padding:0 14px;line-height:52px}
+.in b{font:400 22px 'IBM Plex Sans';font-variant-numeric:tabular-nums}
+.in u{text-decoration:none;font-size:14px;color:var(--ink3)}
+.in.zero b{color:var(--ink3)}
+.in.focus{border:2px solid var(--ink);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--blue);padding:0 13px}
+.in.err{border:2px solid var(--madder);background:var(--madtint);padding:0 13px}
+.hint{font-size:12.5px;color:var(--ink3);margin-top:5px;line-height:1.3}
+.errmsg{font-size:12.5px;color:var(--madder);margin-top:5px;display:flex;gap:5px;line-height:1.3;font-weight:500}
+.gen{margin-top:6px;height:54px;border-radius:6px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600;font-size:16px}
+.gen small{font-weight:400;opacity:.8;font-size:13px;margin-left:8px}
+.plate{background:var(--rail);border-radius:10px;color:var(--railtxt);padding:30px 32px;height:790px;display:flex;flex-direction:column}
+.plate .k{font:italic 400 15px 'Newsreader';color:var(--railmut)}
+.plate h4{font:500 30px 'Newsreader';color:var(--zari);margin:2px 0 8px}
+.plate p{font-size:14px;line-height:1.55;color:var(--railtxt)}
+.plate .foot{margin-top:auto;border-top:1px solid #3a4175;padding-top:14px;font-size:13px;color:var(--railmut);line-height:1.5}
+/* studio */
+.stbar{height:60px;flex:none;background:var(--silk);border-bottom:1px solid var(--hair);display:flex;align-items:center;padding:0 16px;gap:12px}
+.stbar .t1{font:500 20px/1 'Newsreader'}.stbar .t2{font-size:12.5px;color:var(--ink3);margin-top:3px}
+.ib{width:40px;height:40px;border-radius:6px;display:grid;place-items:center}
+.ib.dis .ico{stroke:#9a9db0}
+.exp{height:40px;padding:0 18px;background:var(--blue);color:#fff;border-radius:6px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-left:8px}
+.exp .ico{stroke:#fff;width:18px;height:18px}
+.main{flex:1;display:flex;min-height:0}
+.rail{width:250px;background:var(--rail);color:var(--railtxt);display:flex;flex-direction:column;flex:none}
+.rail .hd{display:flex;align-items:center;padding:18px 16px 12px 18px;font:500 20px 'Newsreader'}
+.rail .hd .ico{stroke:var(--railtxt);width:20px;height:20px}
+.pi{margin:0 10px 6px;padding:12px 12px 12px 12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:2px solid transparent}
+.pi .n{font-weight:600;font-size:15px}.pi .m{font-size:12.5px;color:var(--railmut);margin-top:2px}
+.pi .c{font-size:13px;font-weight:600;background:#2c3470;border-radius:12px;padding:2px 9px;color:var(--railtxt)}
+.pi.sel{background:var(--rail2);border-color:var(--zari)}
+.rail .ft{margin-top:auto;border-top:1px solid #2c3470;padding:14px 18px;font-size:12.5px;color:var(--railmut)}
+.canvas{flex:1;background:var(--mat);position:relative}
+.layers{position:absolute;left:14px;top:12px;background:var(--silk);border:1px solid var(--hair);border-radius:8px;height:44px;display:flex;align-items:center;gap:6px;padding:0 8px 0 14px;z-index:2}
+.layers .l{font:500 15px 'Newsreader';margin-right:6px}
+.lc{height:30px;border-radius:15px;border:1px solid var(--ctl);padding:0 12px 0 9px;display:flex;align-items:center;gap:7px;font-size:13px;background:var(--field)}
+.lc i{width:16px;height:0;border-top:3px solid}
+.lc.off{color:var(--ink3);background:transparent;border-style:dashed}.lc.off i{opacity:.35}
+.sheet{position:absolute;left:265px;top:64px;filter:drop-shadow(0 6px 14px #3a352a40)}
+.snack{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;background:var(--rail);color:var(--railtxt);border-radius:8px;height:48px;padding:0 10px 0 20px;display:flex;align-items:center;gap:28px;font-size:14px;box-shadow:0 6px 20px #0005}
+.snack b{color:#8DBBF0;font-weight:600;padding:8px 12px}
+.insp{width:320px;background:var(--silk);border-left:1px solid var(--hair);padding:18px 20px;flex:none;overflow:hidden}
+.insp h3{font:500 20px 'Newsreader';margin:0 0 8px}
+.insp .sec{margin-bottom:16px}
+.insp .nm{height:44px;border:1px solid var(--ctl);border-radius:6px;background:var(--field);padding:0 12px;line-height:42px;font-size:16px}
+.sl{position:relative;height:28px;margin-top:2px;display:flex;align-items:center;gap:14px}
+.track{flex:1;height:4px;border-radius:2px;background:#D5D1C7;position:relative}
+.track i{position:absolute;left:0;top:0;height:4px;width:38%;background:var(--blue);border-radius:2px}
+.track em{position:absolute;left:38%;top:-8px;width:20px;height:20px;border-radius:50%;background:var(--blue);margin-left:-10px;box-shadow:0 0 0 3px var(--silk),0 0 0 4px var(--blue)}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:3px 0;color:var(--ink2)}
+.kv b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.stp{display:flex;align-items:center;gap:6px}
+.stp span{width:30px;height:30px;border:1px solid var(--ctl);border-radius:6px;display:grid;place-items:center;font-size:18px;line-height:1}
+.sw{width:44px;height:26px;border-radius:13px;border:2px solid var(--ctl);position:relative;background:var(--field)}
+.sw:after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--ctl)}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:15px;min-height:36px}
+.warn{background:var(--madtint);border-radius:8px;padding:10px 12px;color:var(--ink);font-size:13.5px;line-height:1.45;margin:4px 0 8px}
+.warn .h{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--madder);font-size:14.5px;margin-bottom:3px}
+.small{font-size:13.5px;line-height:1.5;color:var(--ink2)}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 8h-3"/></symbol>
+<symbol id="redo" viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 000 8h3"/></symbol>
+<symbol id="zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></symbol>
+<symbol id="zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/></symbol>
+<symbol id="fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></symbol>
+<symbol id="bang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><path d="M12 4l-6 16M12 4l6 16M8.5 14h7M12 4V2.5"/></symbol>
+<marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M1 8L5 2l4 6" fill="none" stroke="#424242" stroke-width="1.2"/></marker>
+</defs></svg>
+
+<div class="lbl">1 · Measurement form (saree blouse) — 1512 × 949 · Atelier</div>
+<div class="win">
+ <div class="tb"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span>vesteera_desktop</span></div>
+ <div class="top"><div class="logo">V</div><h2>New pattern</h2><a class="link">Open blank studio</a></div>
+ <div class="formwrap">
+  <div>
+   <h1>Customer measurements</h1>
+   <p class="intro">Measure snug, over the clothes she will wear. Style fields left at 0 use the drafting formula; you can adjust the pattern on the canvas afterwards.</p>
+   <div class="row1">
+    <div class="seg"><div class="chip sel">Saree blouse</div><div class="chip">Lehenga</div><div class="chip">Petticoat</div><div class="chip">Kameez</div></div>
+    <div class="units"><div class="chip sel">cm</div><div class="chip">inches</div></div>
+   </div>
+   <div class="grp"><h3>Body</h3><div class="sub">Around and across the body</div>
+    <div class="fields">
+     <div class="f"><label>Bust</label><div class="in"><b>92.0</b><u>cm</u></div></div>
+     <div class="f"><label>Waist</label><div class="in"><b>72.0</b><u>cm</u></div></div>
+     <div class="f"><label>Shoulder</label><div class="in err"><b>380</b><u>cm</u></div>
+      <div class="errmsg"><svg class="ico" style="width:16px;height:16px;stroke:var(--madder);flex:none;margin-top:1px"><use href="#bang"/></svg>Shoulder must be 20–60 cm. Did you mean 38.0?</div></div>
+    </div></div>
+   <div class="grp"><h3>Lengths</h3><div class="sub">Down the body and along the arm</div>
+    <div class="fields">
+     <div class="f"><label>Blouse length</label><div class="in"><b>38.0</b><u>cm</u></div></div>
+     <div class="f"><label>Bust level</label><div class="in focus"><b>25.0</b><u>cm</u></div></div>
+     <div class="f"><label>Sleeve length</label><div class="in"><b>25.0</b><u>cm</u></div></div>
+     <div class="f"><label>Sleeve round</label><div class="in"><b>28.0</b><u>cm</u></div></div>
+    </div></div>
+   <div class="grp"><h3>Style <span style="font:italic 400 17px 'Newsreader';color:var(--ink3)">optional</span></h3><div class="sub">Leave at 0 and the drafting formula decides</div>
+    <div class="fields">
+     <div class="f"><label>Front neck depth</label><div class="in zero"><b>0.0</b><u>cm</u></div><div class="hint">0 uses the drafting formula</div></div>
+     <div class="f"><label>Back neck depth</label><div class="in zero"><b>0.0</b><u>cm</u></div><div class="hint">0 uses the drafting formula</div></div>
+     <div class="f"><label>Armhole depth</label><div class="in zero"><b>0.0</b><u>cm</u></div><div class="hint">0 uses the drafting formula</div></div>
+    </div></div>
+   <div class="gen"><svg class="ico" style="stroke:#fff"><use href="#compass"/></svg>Generate pattern<small>⌘ ↵</small></div>
+  </div>
+  <aside class="plate">
+   <div class="k">Now measuring</div>
+   <h4>Bust level</h4>
+   <p>From the shoulder point down to the fullest part of the bust. The line follows the focused field.</p>
+   <svg viewBox="0 0 360 470" width="376" height="490" style="margin:8px auto 0">
+    <g fill="none" stroke="#A9ACC6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M140 40 C150 60 210 60 220 40"/>
+     <path d="M140 40 L82 62 C70 66 66 76 64 90 L52 300 M220 40 L278 62 C290 66 294 76 296 90 L308 300"/>
+     <path d="M64 90 C84 160 92 200 100 250 M296 90 C276 160 268 200 260 250"/>
+     <path d="M100 250 C112 300 112 340 92 450 M260 250 C248 300 248 340 268 450"/>
+     <path d="M92 450 L268 450" stroke-dasharray="4 6"/>
+     <path d="M52 300 L92 450 M308 300 L268 450" stroke-dasharray="4 6"/>
+     <circle cx="136" cy="212" r="3.5"/><circle cx="224" cy="212" r="3.5"/>
+    </g>
+    <g stroke="#A9ACC6" stroke-width="1" stroke-dasharray="2 5"><path d="M64 160H296"/><path d="M92 330H268"/></g>
+    <text x="304" y="334" fill="#A9ACC6" font-family="IBM Plex Sans" font-size="12">waist</text>
+    <text x="304" y="164" fill="#A9ACC6" font-family="IBM Plex Sans" font-size="12">bust</text>
+    <g stroke="#F7C948" stroke-width="2.2" fill="none"><path d="M180 44V212"/><path d="M168 44h24M168 212h24"/></g>
+    <circle cx="180" cy="44" r="5" fill="#F7C948"/>
+    <rect x="190" y="116" width="92" height="30" rx="5" fill="#F7C948"/>
+    <text x="236" y="136" text-anchor="middle" fill="#171B36" font-family="IBM Plex Sans" font-weight="600" font-size="16" style="font-variant-numeric:tabular-nums">25.0 cm</text>
+   </svg>
+   <div class="foot">Diagram is a guide only. Values are stored in millimetres: 25.0 cm is 250 mm.</div>
+  </aside>
+ </div>
+</div>
+
+<div class="lbl">2 · Studio — 1512 × 949 · Atelier</div>
+<div class="win">
+ <div class="tb"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span>vesteera_desktop</span></div>
+ <div class="stbar">
+  <div class="ib"><svg class="ico"><use href="#back"/></svg></div>
+  <div class="logo">V</div>
+  <div><div class="t1">Vesteera Studio</div><div class="t2">Saree blouse</div></div>
+  <div style="flex:1"></div>
+  <div class="ib dis"><svg class="ico"><use href="#undo"/></svg></div><div class="ib dis"><svg class="ico"><use href="#redo"/></svg></div>
+  <div class="ib"><svg class="ico"><use href="#zout"/></svg></div><div class="ib"><svg class="ico"><use href="#zin"/></svg></div><div class="ib"><svg class="ico"><use href="#fit"/></svg></div>
+  <div class="exp"><svg class="ico"><use href="#dl"/></svg>Export</div>
+ </div>
+ <div class="main">
+  <div class="rail">
+   <div class="hd">Panels<span style="flex:1"></span><svg class="ico" style="margin-right:12px"><use href="#plus"/></svg><svg class="ico"><use href="#trash"/></svg></div>
+   <div class="pi sel"><div><div class="n">Blouse front</div><div class="m num">1281 mm cut</div></div><span class="c">×2</span></div>
+   <div class="pi"><div><div class="n">Blouse back</div><div class="m num">1270 mm cut</div></div></div>
+   <div class="pi"><div><div class="n">Blouse sleeve</div><div class="m num">1098 mm cut</div></div><span class="c">×2</span></div>
+   <div class="pi"><div><div class="n">Blouse belt</div><div class="m num">544 mm cut</div></div><span class="c">×4</span></div>
+   <div class="pi"><div><div class="n">Blouse placket</div><div class="m num">720 mm cut</div></div><span class="c">×2</span></div>
+   <div class="ft">Millimetres, 1:1 scale</div>
+  </div>
+  <div class="canvas">
+   <div class="layers"><span class="l">Layers</span>
+    <div class="lc"><i style="border-color:#1565C0"></i>Stitch line</div>
+    <div class="lc"><i style="border-color:#D32F2F"></i>Seam allowance</div>
+    <div class="lc"><i style="border-color:#212121"></i>Notches</div>
+    <div class="lc"><i style="border-color:#424242"></i>Grainline</div>
+    <div class="lc"><i style="border-color:#AA00AA"></i>Fold line</div>
+    <div class="lc"><i style="border-color:#212121"></i>Labels</div>
+   </div>
+   <div class="sheet">
+   <svg width="413" height="779" viewBox="826 217 645 1217" font-family="IBM Plex Sans">
+    <rect x="826" y="217" width="645" height="1217" fill="#FBFAF6"/>
+    <g stroke="#DDDAE4" stroke-width="1" vector-effect="non-scaling-stroke">
+     <path vector-effect="non-scaling-stroke" d="M826 450H1471M826 682H1471M826 915H1471M826 1148H1471M826 1380H1471M873 217V1434M966 217V1434M1059 217V1434M1152 217V1434M1245 217V1434M1338 217V1434M1431 217V1434"/></g>
+    <g stroke="#B9B6C9" fill="none"><path vector-effect="non-scaling-stroke" d="M1059 217V1434M1291 217V1434M826 450H1471M826 682H1471"/></g>
+    <rect x="835" y="226" width="93" height="92" fill="none" stroke="#212121" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+    <text x="835" y="346" font-size="17" fill="#212121" stroke="#FBFAF6" stroke-width="4" paint-order="stroke">100mm Calibration</text>
+    <g fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke">
+     <!-- allowance -->
+     <g stroke="#D32F2F">
+      <path vector-effect="non-scaling-stroke" d="M845,765 L845,482 C845,425 895,372 940,366 L1038,390 L1101,550 L1087,698 L968,698 L938,652 L918,698 Z"/>
+      <path vector-effect="non-scaling-stroke" d="M1147,738 L1147,450 C1150,405 1200,372 1242,365 L1338,391 L1394,550 L1380,738 L1267,738 L1243,660 L1220,738 Z"/>
+      <path vector-effect="non-scaling-stroke" d="M846,913 C895,870 965,812 1033,811 L1220,913 L1171,1063 L968,1063 Z"/>
+      <path vector-effect="non-scaling-stroke" d="M1267,843 L1453,811 L1453,899 L1267,899 Z"/>
+      <path vector-effect="non-scaling-stroke" d="M844,1110H901V1389H844Z"/>
+     </g>
+     <!-- stitch -->
+     <g stroke="#1565C0" stroke-width="2.2">
+      <path vector-effect="non-scaling-stroke" d="M853,742 L853,483 C853,430 895,385 938,375 L1030,398 L1090,550 L1076,689 L967,689 L938,628 L915,689 Z"/>
+      <path vector-effect="non-scaling-stroke" d="M1156,728 L1156,450 C1160,410 1200,382 1242,375 L1334,400 L1384,550 L1370,728 L1260,728 L1243,655 L1226,728 Z"/>
+      <path vector-effect="non-scaling-stroke" d="M855,913 C900,880 970,830 1033,822 L1208,913 L1163,1053 L973,1053 Z"/>
+      <path vector-effect="non-scaling-stroke" d="M1276,849 L1443,822 L1444,876 L1276,889 Z"/>
+      <path vector-effect="non-scaling-stroke" d="M853,1118H891V1380H853Z"/>
+     </g>
+     <!-- grain -->
+     <g stroke="#424242" stroke-dasharray="6 5" stroke-width="1.2">
+      <path vector-effect="non-scaling-stroke" marker-start="url(#ar)" marker-end="url(#ar)" d="M937,412V708"/>
+      <path vector-effect="non-scaling-stroke" marker-start="url(#ar)" marker-end="url(#ar)" d="M1247,405V700"/>
+      <path vector-effect="non-scaling-stroke" marker-start="url(#ar)" marker-end="url(#ar)" d="M1032,845V1035"/>
+      <path vector-effect="non-scaling-stroke" marker-start="url(#ar)" marker-end="url(#ar)" d="M1360,843V872"/>
+      <path vector-effect="non-scaling-stroke" marker-start="url(#ar)" marker-end="url(#ar)" d="M872,1142V1360"/>
+     </g>
+     <path stroke="#AA00AA" stroke-dasharray="9 4" stroke-width="1.5" vector-effect="non-scaling-stroke" d="M872,1118V1380"/>
+     <!-- notches -->
+     <g stroke="#212121" stroke-width="2"><path vector-effect="non-scaling-stroke" d="M1090,550l-14,0M1384,550l-14,0M938,628v-16M1243,655v-16"/></g>
+    </g>
+    <g font-size="17" fill="#212121" text-anchor="middle" stroke="#FBFAF6" stroke-width="5" paint-order="stroke">
+     <text x="972" y="554">Blouse front</text><text x="972" y="578">Cut 2</text>
+     <text x="1270" y="559">Blouse back</text>
+     <text x="1032" y="932">Blouse sleeve</text><text x="1032" y="956">Cut 2</text>
+     <text x="1360" y="924">Blouse belt</text><text x="1360" y="948">Cut 4</text>
+     <text x="898" y="1074">Blouse placket</text><text x="898" y="1098">Cut 2</text>
+    </g>
+    <!-- handles on selected panel -->
+    <g stroke="#171B36" stroke-width="1.6" fill="#F7C948" vector-effect="non-scaling-stroke">
+     <circle cx="853" cy="742" r="10"/><circle cx="853" cy="483" r="10"/><circle cx="866" cy="440" r="10"/><circle cx="890" cy="401" r="10"/><circle cx="938" cy="375" r="10"/>
+     <circle cx="985" cy="386" r="10"/><circle cx="1030" cy="398" r="10"/><circle cx="1090" cy="550" r="10"/><circle cx="1076" cy="689" r="10"/>
+     <circle cx="967" cy="689" r="10"/><circle cx="938" cy="628" r="10"/><circle cx="915" cy="689" r="10"/>
+    </g>
+    <circle cx="1030" cy="398" r="17" fill="none" stroke="#171B36" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+    <circle cx="1030" cy="398" r="12" fill="#171B36"/><circle cx="1030" cy="398" r="7" fill="#F7C948"/>
+    <rect x="1048" y="352" width="132" height="34" rx="4" fill="#171B36"/>
+    <text x="1114" y="375" text-anchor="middle" font-size="16" fill="#fff" style="font-variant-numeric:tabular-nums">412.0, 188.5 mm</text>
+   </svg></div>
+   <div class="snack"><span>Vertex moved</span><b>Undo</b></div>
+  </div>
+  <div class="insp">
+   <h3>Panel</h3>
+   <div class="sec"><div class="small" style="margin-bottom:4px;color:var(--ink)">Name</div><div class="nm">Blouse front</div></div>
+   <div class="sec"><div class="row" style="min-height:26px"><b style="font-weight:500">Seam allowance</b><span class="num" style="font-size:15px">10.0 mm</span></div><div class="sl"><div class="track"><i></i><em></em></div></div></div>
+   <div class="sec"><h3 style="margin-bottom:2px">Cutting</h3>
+    <div class="row"><span>Cut count</span><div class="stp"><span>−</span><b class="num" style="font-size:16px;width:22px;text-align:center">2</b><span>+</span></div></div>
+    <div class="row"><span>Mirror pair</span><div class="sw"></div></div></div>
+   <div class="sec"><h3 style="margin-bottom:4px">Personalize</h3>
+    <p class="small">Drag a handle on the canvas, or type a vertex position. Use this when an armhole or neck does not match the customer.</p>
+    <p class="small" style="margin-top:6px">Select a stitch-line handle to edit its millimetre position.</p></div>
+   <div class="sec"><h3 style="margin-bottom:2px">Measurements</h3>
+    <div class="kv"><span>Stitch length</span><b>1210.3 mm</b></div><div class="kv"><span>Cut length</span><b>1280.6 mm</b></div><div class="kv"><span>Vertices</span><b>25</b></div><div class="kv"><span>Notches</span><b>2</b></div></div>
+   <div class="sec"><h3 style="margin-bottom:4px">Laser job</h3>
+    <div class="warn"><div class="h"><svg class="ico" style="stroke:var(--madder);width:20px;height:20px"><use href="#bang"/></svg>Does not fit the bed</div>This panel is 275 × 429 mm; the laser bed is 300 × 200 mm. Export SVG or DXF to print or cut it on a larger machine, or split the panel.</div>
+    <div class="kv"><span>Toolpaths</span><b>4</b></div><div class="kv"><span>Path length</span><b>1625 mm</b></div><div class="kv"><span>Est. cut time</span><b>1.0 min</b></div></div>
+  </div>
+ </div>
+</div>
+</body></html>

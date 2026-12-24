@@ -14,6 +14,8 @@ void main() {
     required String id,
     required double x,
     required Placement placement,
+    int panelIndex = 0,
+    int copyIndex = 0,
   }) {
     final stitch = [
       Point2(x: x, y: 0),
@@ -45,6 +47,8 @@ void main() {
       notchPoints: const [],
       label: id,
       placement: placement,
+      panelIndex: panelIndex,
+      copyIndex: copyIndex,
     );
   }
 
@@ -55,12 +59,7 @@ void main() {
   );
 
   test('point-in-ring accepts an interior point and rejects the outside', () {
-    const ring = [
-      Offset(0, 0),
-      Offset(10, 0),
-      Offset(10, 10),
-      Offset(0, 10),
-    ];
+    const ring = [Offset(0, 0), Offset(10, 0), Offset(10, 10), Offset(0, 10)];
     expect(pointInRing(const Offset(5, 5), ring), isTrue);
     expect(pointInRing(const Offset(20, 5), ring), isFalse);
   });
@@ -83,6 +82,7 @@ void main() {
       square(
         id: 'b',
         x: 0,
+        panelIndex: 1,
         placement: const Placement(
           offsetX: 200,
           offsetY: 0,
@@ -131,5 +131,62 @@ void main() {
       selectedIndex: 0,
     );
     expect(hit, isA<CanvasHitNone>());
+  });
+
+  test('a hit on any copy selects the one panel they share', () {
+    final panels = [
+      square(id: 'kali', x: 0, placement: identity, panelIndex: 3),
+      square(
+        id: 'kali',
+        x: 0,
+        panelIndex: 3,
+        copyIndex: 1,
+        placement: const Placement(
+          offsetX: 200,
+          offsetY: 0,
+          bounds: Bounds(xMin: 0, yMin: 0, xMax: 100, yMax: 100),
+        ),
+      ),
+    ];
+    final hit = hitTestSheet(
+      canvasPixels: const Offset(250, 50),
+      viewport: viewport,
+      panels: panels,
+      selectedIndex: null,
+    );
+    expect((hit as CanvasHitPanel).panelIndex, 3);
+  });
+
+  test('only the first copy of the selected panel has handles', () {
+    final panels = [
+      square(id: 'kali', x: 0, placement: identity, panelIndex: 3),
+      square(
+        id: 'kali',
+        x: 0,
+        panelIndex: 3,
+        copyIndex: 1,
+        placement: const Placement(
+          offsetX: 200,
+          offsetY: 0,
+          bounds: Bounds(xMin: 0, yMin: 0, xMax: 100, yMax: 100),
+        ),
+      ),
+    ];
+    // The corner of copy 1 is not grabbable; it is just part of that piece.
+    final onCopy = hitTestSheet(
+      canvasPixels: const Offset(200, 0),
+      viewport: viewport,
+      panels: panels,
+      selectedIndex: 3,
+    );
+    expect(onCopy, isA<CanvasHitPanel>());
+    // The same corner of copy 0 is a handle.
+    final onFirst = hitTestSheet(
+      canvasPixels: const Offset(0, 0),
+      viewport: viewport,
+      panels: panels,
+      selectedIndex: 3,
+    );
+    expect(onFirst, isA<CanvasHitVertex>());
   });
 }

@@ -20,6 +20,7 @@ import 'layout.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'panel.dart';
+import 'table.dart';
 
 /// Main entrypoint of the Rust API
 class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
@@ -76,7 +77,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 687436116;
+  int get rustContentHash => 1821219491;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -90,9 +91,17 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 abstract class RustLibApi extends BaseApi {
   Panel2D crateApiPatternBuildPanel({required PanelInput input});
 
-  String crateApiPatternExportDxf({required List<Panel2D> panels});
+  String crateApiPatternExportDxf({
+    required List<Panel2D> panels,
+    required double tableWidthMm,
+    required double tableHeightMm,
+  });
 
-  String crateApiPatternExportSvg({required List<Panel2D> panels});
+  String crateApiPatternExportSvg({
+    required List<Panel2D> panels,
+    required double tableWidthMm,
+    required double tableHeightMm,
+  });
 
   List<PanelInput> crateApiDraftingGenerateGarment({
     required DraftRequest request,
@@ -104,6 +113,14 @@ abstract class RustLibApi extends BaseApi {
     required MaterialProfile material,
   });
 
+  String crateApiPatternGenerateSheetGcode({
+    required List<Panel2D> panels,
+    required MachineProfile machine,
+    required MaterialProfile material,
+    required JobOptions options,
+    required int sheet,
+  });
+
   Future<void> crateApiInitApp();
 
   List<Point2> crateApiPatternNotchPoints({required Panel2D panel});
@@ -111,6 +128,14 @@ abstract class RustLibApi extends BaseApi {
   Bounds crateApiPatternPanelBounds({required Panel2D panel});
 
   String crateApiPatternPanelLabel({required Panel2D panel});
+
+  ToolpathPlan crateApiPatternPlanSheet({
+    required List<Panel2D> panels,
+    required MachineProfile machine,
+    required MaterialProfile material,
+    required JobOptions options,
+    required int sheet,
+  });
 
   ToolpathPlan crateApiPatternPlanToolpaths({
     required Panel2D panel,
@@ -123,6 +148,12 @@ abstract class RustLibApi extends BaseApi {
   });
 
   SheetLayout crateApiPatternSheetLayout({required List<Panel2D> panels});
+
+  TableLayout crateApiPatternTableLayout({
+    required List<Panel2D> panels,
+    required double tableWidthMm,
+    required double tableHeightMm,
+  });
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -157,12 +188,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "build_panel", argNames: ["input"]);
 
   @override
-  String crateApiPatternExportDxf({required List<Panel2D> panels}) {
+  String crateApiPatternExportDxf({
+    required List<Panel2D> panels,
+    required double tableWidthMm,
+    required double tableHeightMm,
+  }) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_panel_2_d(panels, serializer);
+          sse_encode_f_64(tableWidthMm, serializer);
+          sse_encode_f_64(tableHeightMm, serializer);
           return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
         },
         codec: SseCodec(
@@ -170,22 +207,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: null,
         ),
         constMeta: kCrateApiPatternExportDxfConstMeta,
-        argValues: [panels],
+        argValues: [panels, tableWidthMm, tableHeightMm],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiPatternExportDxfConstMeta =>
-      const TaskConstMeta(debugName: "export_dxf", argNames: ["panels"]);
+  TaskConstMeta get kCrateApiPatternExportDxfConstMeta => const TaskConstMeta(
+    debugName: "export_dxf",
+    argNames: ["panels", "tableWidthMm", "tableHeightMm"],
+  );
 
   @override
-  String crateApiPatternExportSvg({required List<Panel2D> panels}) {
+  String crateApiPatternExportSvg({
+    required List<Panel2D> panels,
+    required double tableWidthMm,
+    required double tableHeightMm,
+  }) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_panel_2_d(panels, serializer);
+          sse_encode_f_64(tableWidthMm, serializer);
+          sse_encode_f_64(tableHeightMm, serializer);
           return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
         },
         codec: SseCodec(
@@ -193,14 +238,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: null,
         ),
         constMeta: kCrateApiPatternExportSvgConstMeta,
-        argValues: [panels],
+        argValues: [panels, tableWidthMm, tableHeightMm],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiPatternExportSvgConstMeta =>
-      const TaskConstMeta(debugName: "export_svg", argNames: ["panels"]);
+  TaskConstMeta get kCrateApiPatternExportSvgConstMeta => const TaskConstMeta(
+    debugName: "export_svg",
+    argNames: ["panels", "tableWidthMm", "tableHeightMm"],
+  );
 
   @override
   List<PanelInput> crateApiDraftingGenerateGarment({
@@ -260,6 +307,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  String crateApiPatternGenerateSheetGcode({
+    required List<Panel2D> panels,
+    required MachineProfile machine,
+    required MaterialProfile material,
+    required JobOptions options,
+    required int sheet,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_panel_2_d(panels, serializer);
+          sse_encode_box_autoadd_machine_profile(machine, serializer);
+          sse_encode_box_autoadd_material_profile(material, serializer);
+          sse_encode_box_autoadd_job_options(options, serializer);
+          sse_encode_u_32(sheet, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiPatternGenerateSheetGcodeConstMeta,
+        argValues: [panels, machine, material, options, sheet],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPatternGenerateSheetGcodeConstMeta =>
+      const TaskConstMeta(
+        debugName: "generate_sheet_gcode",
+        argNames: ["panels", "machine", "material", "options", "sheet"],
+      );
+
+  @override
   Future<void> crateApiInitApp() {
     return handler.executeNormal(
       NormalTask(
@@ -268,7 +351,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 7,
             port: port_,
           );
         },
@@ -293,7 +376,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_panel_2_d(panel, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_point_2,
@@ -316,7 +399,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_panel_2_d(panel, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_bounds,
@@ -339,7 +422,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_panel_2_d(panel, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -356,6 +439,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "panel_label", argNames: ["panel"]);
 
   @override
+  ToolpathPlan crateApiPatternPlanSheet({
+    required List<Panel2D> panels,
+    required MachineProfile machine,
+    required MaterialProfile material,
+    required JobOptions options,
+    required int sheet,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_panel_2_d(panels, serializer);
+          sse_encode_box_autoadd_machine_profile(machine, serializer);
+          sse_encode_box_autoadd_material_profile(material, serializer);
+          sse_encode_box_autoadd_job_options(options, serializer);
+          sse_encode_u_32(sheet, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_toolpath_plan,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiPatternPlanSheetConstMeta,
+        argValues: [panels, machine, material, options, sheet],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPatternPlanSheetConstMeta => const TaskConstMeta(
+    debugName: "plan_sheet",
+    argNames: ["panels", "machine", "material", "options", "sheet"],
+  );
+
+  @override
   ToolpathPlan crateApiPatternPlanToolpaths({
     required Panel2D panel,
     required MachineProfile machine,
@@ -368,7 +486,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_box_autoadd_panel_2_d(panel, serializer);
           sse_encode_box_autoadd_machine_profile(machine, serializer);
           sse_encode_box_autoadd_material_profile(material, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_toolpath_plan,
@@ -396,7 +514,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_garment_kind(garment, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_draft_request,
@@ -422,7 +540,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_panel_2_d(panels, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sheet_layout,
@@ -437,6 +555,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiPatternSheetLayoutConstMeta =>
       const TaskConstMeta(debugName: "sheet_layout", argNames: ["panels"]);
+
+  @override
+  TableLayout crateApiPatternTableLayout({
+    required List<Panel2D> panels,
+    required double tableWidthMm,
+    required double tableHeightMm,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_panel_2_d(panels, serializer);
+          sse_encode_f_64(tableWidthMm, serializer);
+          sse_encode_f_64(tableHeightMm, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_table_layout,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiPatternTableLayoutConstMeta,
+        argValues: [panels, tableWidthMm, tableHeightMm],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPatternTableLayoutConstMeta => const TaskConstMeta(
+    debugName: "table_layout",
+    argNames: ["panels", "tableWidthMm", "tableHeightMm"],
+  );
 
   @protected
   String dco_decode_String(dynamic raw) {
@@ -474,6 +623,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   GrainLine dco_decode_box_autoadd_grain_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_grain_line(raw);
+  }
+
+  @protected
+  JobOptions dco_decode_box_autoadd_job_options(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_job_options(raw);
   }
 
   @protected
@@ -562,6 +717,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  JobOptions dco_decode_job_options(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return JobOptions(
+      scoreMarks: dco_decode_bool(arr[0]),
+      punchNotches: dco_decode_bool(arr[1]),
+    );
+  }
+
+  @protected
   List<String> dco_decode_list_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_String).toList();
@@ -583,6 +750,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<PanelInput> dco_decode_list_panel_input(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_panel_input).toList();
+  }
+
+  @protected
+  List<PlacedPiece> dco_decode_list_placed_piece(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_placed_piece).toList();
   }
 
   @protected
@@ -708,6 +881,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PlacedPiece dco_decode_placed_piece(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    return PlacedPiece(
+      panel: dco_decode_panel_2_d(arr[0]),
+      panelIndex: dco_decode_u_32(arr[1]),
+      copyIndex: dco_decode_u_32(arr[2]),
+      copyTotal: dco_decode_u_32(arr[3]),
+      mirrored: dco_decode_bool(arr[4]),
+      rotated: dco_decode_bool(arr[5]),
+      sheet: dco_decode_u_32(arr[6]),
+      offsetX: dco_decode_f_64(arr[7]),
+      offsetY: dco_decode_f_64(arr[8]),
+      bounds: dco_decode_bounds(arr[9]),
+      fits: dco_decode_bool(arr[10]),
+    );
+  }
+
+  @protected
   Placement dco_decode_placement(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -739,6 +933,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       placements: dco_decode_list_placement(arr[0]),
       widthMm: dco_decode_f_64(arr[1]),
       heightMm: dco_decode_f_64(arr[2]),
+    );
+  }
+
+  @protected
+  TableLayout dco_decode_table_layout(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return TableLayout(
+      pieces: dco_decode_list_placed_piece(arr[0]),
+      sheetCount: dco_decode_u_32(arr[1]),
+      widthMm: dco_decode_f_64(arr[2]),
+      heightMm: dco_decode_f_64(arr[3]),
     );
   }
 
@@ -834,6 +1042,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   GrainLine sse_decode_box_autoadd_grain_line(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_grain_line(deserializer));
+  }
+
+  @protected
+  JobOptions sse_decode_box_autoadd_job_options(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_job_options(deserializer));
   }
 
   @protected
@@ -941,6 +1155,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  JobOptions sse_decode_job_options(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_scoreMarks = sse_decode_bool(deserializer);
+    var var_punchNotches = sse_decode_bool(deserializer);
+    return JobOptions(
+      scoreMarks: var_scoreMarks,
+      punchNotches: var_punchNotches,
+    );
+  }
+
+  @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -984,6 +1209,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <PanelInput>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_panel_input(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<PlacedPiece> sse_decode_list_placed_piece(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <PlacedPiece>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_placed_piece(deserializer));
     }
     return ans_;
   }
@@ -1165,6 +1402,35 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PlacedPiece sse_decode_placed_piece(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_panel = sse_decode_panel_2_d(deserializer);
+    var var_panelIndex = sse_decode_u_32(deserializer);
+    var var_copyIndex = sse_decode_u_32(deserializer);
+    var var_copyTotal = sse_decode_u_32(deserializer);
+    var var_mirrored = sse_decode_bool(deserializer);
+    var var_rotated = sse_decode_bool(deserializer);
+    var var_sheet = sse_decode_u_32(deserializer);
+    var var_offsetX = sse_decode_f_64(deserializer);
+    var var_offsetY = sse_decode_f_64(deserializer);
+    var var_bounds = sse_decode_bounds(deserializer);
+    var var_fits = sse_decode_bool(deserializer);
+    return PlacedPiece(
+      panel: var_panel,
+      panelIndex: var_panelIndex,
+      copyIndex: var_copyIndex,
+      copyTotal: var_copyTotal,
+      mirrored: var_mirrored,
+      rotated: var_rotated,
+      sheet: var_sheet,
+      offsetX: var_offsetX,
+      offsetY: var_offsetY,
+      bounds: var_bounds,
+      fits: var_fits,
+    );
+  }
+
+  @protected
   Placement sse_decode_placement(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_offsetX = sse_decode_f_64(deserializer);
@@ -1193,6 +1459,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_heightMm = sse_decode_f_64(deserializer);
     return SheetLayout(
       placements: var_placements,
+      widthMm: var_widthMm,
+      heightMm: var_heightMm,
+    );
+  }
+
+  @protected
+  TableLayout sse_decode_table_layout(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_pieces = sse_decode_list_placed_piece(deserializer);
+    var var_sheetCount = sse_decode_u_32(deserializer);
+    var var_widthMm = sse_decode_f_64(deserializer);
+    var var_heightMm = sse_decode_f_64(deserializer);
+    return TableLayout(
+      pieces: var_pieces,
+      sheetCount: var_sheetCount,
       widthMm: var_widthMm,
       heightMm: var_heightMm,
     );
@@ -1288,6 +1569,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_job_options(
+    JobOptions self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_job_options(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_machine_profile(
     MachineProfile self,
     SseSerializer serializer,
@@ -1375,6 +1665,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_job_options(JobOptions self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.scoreMarks, serializer);
+    sse_encode_bool(self.punchNotches, serializer);
+  }
+
+  @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
@@ -1410,6 +1707,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_panel_input(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_placed_piece(
+    List<PlacedPiece> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_placed_piece(item, serializer);
     }
   }
 
@@ -1554,6 +1863,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_placed_piece(PlacedPiece self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_panel_2_d(self.panel, serializer);
+    sse_encode_u_32(self.panelIndex, serializer);
+    sse_encode_u_32(self.copyIndex, serializer);
+    sse_encode_u_32(self.copyTotal, serializer);
+    sse_encode_bool(self.mirrored, serializer);
+    sse_encode_bool(self.rotated, serializer);
+    sse_encode_u_32(self.sheet, serializer);
+    sse_encode_f_64(self.offsetX, serializer);
+    sse_encode_f_64(self.offsetY, serializer);
+    sse_encode_bounds(self.bounds, serializer);
+    sse_encode_bool(self.fits, serializer);
+  }
+
+  @protected
   void sse_encode_placement(Placement self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_f_64(self.offsetX, serializer);
@@ -1572,6 +1897,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_sheet_layout(SheetLayout self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_placement(self.placements, serializer);
+    sse_encode_f_64(self.widthMm, serializer);
+    sse_encode_f_64(self.heightMm, serializer);
+  }
+
+  @protected
+  void sse_encode_table_layout(TableLayout self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_placed_piece(self.pieces, serializer);
+    sse_encode_u_32(self.sheetCount, serializer);
     sse_encode_f_64(self.widthMm, serializer);
     sse_encode_f_64(self.heightMm, serializer);
   }

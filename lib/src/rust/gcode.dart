@@ -8,6 +8,32 @@ import 'geometry.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+/// What goes into a cutting job besides the outer contour.
+///
+/// The contour (the seam-allowance edge) is always cut. Everything else on the
+/// drawing, such as the stitch line and the labels, is for the drafter and is
+/// never sent to the laser. These two are optional extras.
+class JobOptions {
+  /// Lightly score the grainline and fold line onto the material.
+  final bool scoreMarks;
+
+  /// Punch a small hole at each notch.
+  final bool punchNotches;
+
+  const JobOptions({required this.scoreMarks, required this.punchNotches});
+
+  @override
+  int get hashCode => scoreMarks.hashCode ^ punchNotches.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is JobOptions &&
+          runtimeType == other.runtimeType &&
+          scoreMarks == other.scoreMarks &&
+          punchNotches == other.punchNotches;
+}
+
 /// Laser bed limits.
 class MachineProfile {
   final double bedWidthMm;

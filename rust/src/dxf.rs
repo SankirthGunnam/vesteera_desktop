@@ -1,7 +1,7 @@
 //! DXF export for CAD/CAM, using the same layer names and sheet layout as SVG.
 
 use crate::geometry::{point_on_ring, Point2};
-use crate::layout::{layout_panels, CALIBRATION_MM};
+use crate::table::{layout_on_table, SHEET_GAP_MM};
 use crate::panel::Panel2D;
 
 /// Layer name, ACI colour, and linetype, matching the mobile exporter.
@@ -139,9 +139,12 @@ fn shifted(points: &[Point2], offset_x: f64, offset_y: f64) -> Vec<Point2> {
         .collect()
 }
 
-/// Export every panel to one millimetre-accurate DXF document.
-pub fn export_dxf(panels: &[Panel2D]) -> String {
-    let layout = layout_panels(panels);
+/// Export every piece to one millimetre-accurate DXF document.
+///
+/// Pieces are laid out on tables of `table_width_mm` x `table_height_mm`, with
+/// further tables stacked below the first, matching the SVG and the laser job.
+pub fn export_dxf(panels: &[Panel2D], table_width_mm: f64, table_height_mm: f64) -> String {
+    let layout = layout_on_table(panels, table_width_mm, table_height_mm);
     let mut out = String::new();
 
     write_header(&mut out);
@@ -150,28 +153,21 @@ pub fn export_dxf(panels: &[Panel2D]) -> String {
     pair(&mut out, 0, "SECTION");
     pair(&mut out, 2, "ENTITIES");
 
-    // Calibration square, offset the same way as in the SVG.
-    let cal = shifted(
-        &[
-            Point2::new(0.0, 0.0),
-            Point2::new(CALIBRATION_MM, 0.0),
-            Point2::new(CALIBRATION_MM, CALIBRATION_MM),
-            Point2::new(0.0, CALIBRATION_MM),
-        ],
-        10.0,
-        10.0,
-    );
-    write_closed_polyline(&mut out, "ALLOWANCE", &cal);
-    write_centered_text(
-        &mut out,
-        "TEXT",
-        Point2::new(10.0 + CALIBRATION_MM / 2.0, 10.0 + CALIBRATION_MM + 5.0),
-        3.0,
-        "100mm Calibration",
-    );
+    for sheet in 0..layout.sheet_count {
+        let sheet_y = sheet as f64 * (table_height_mm + SHEET_GAP_MM);
+        let outline = [
+            Point2::new(0.0, sheet_y),
+            Point2::new(table_width_mm, sheet_y),
+            Point2::new(table_width_mm, sheet_y + table_height_mm),
+            Point2::new(0.0, sheet_y + table_height_mm),
+        ];
+        write_closed_polyline(&mut out, "TEXT", &outline);
+    }
 
-    for (panel, placement) in panels.iter().zip(layout.placements.iter()) {
-        let (offset_x, offset_y) = (placement.offset_x, placement.offset_y);
+    for piece in &layout.pieces {
+        let panel = &piece.panel;
+        let (offset_x, offset_y) = (0.0, piece.sheet as f64 * (table_height_mm + SHEET_GAP_MM));
+        let placement = &piece.bounds;
 
         write_closed_polyline(&mut out, "STITCH", &shifted(&panel.stitch_line, offset_x, offset_y));
         write_closed_polyline(&mut out, "ALLOWANCE", &shifted(&panel.cut_line, offset_x, offset_y));
@@ -219,8 +215,8 @@ pub fn export_dxf(panels: &[Panel2D]) -> String {
 
         let label = panel.display_label();
         if !label.is_empty() {
-            let text_x = placement.bounds.center_x();
-            let text_y = placement.bounds.y_max + 15.0;
+            let text_x = placement.center_x();
+            let text_y = offset_y + (placement.y_min + placement.y_max) / 2.0;
             for (line_index, line) in label.lines().enumerate() {
                 write_centered_text(
                     &mut out,
@@ -269,7 +265,7 @@ mod tests {
 
     #[test]
     fn dxf_declares_millimetre_units() {
-        let dxf = export_dxf(&[panel()]);
+        let dxf = export_dxf(&[panel()], 600.0, 400.0);
         assert!(dxf.contains("$INSUNITS"));
         // INSUNITS group 70 value 4 means millimetres.
         assert!(dxf.contains("70\n4\n"));
@@ -278,7 +274,7 @@ mod tests {
 
     #[test]
     fn dxf_defines_every_layer_used_by_entities() {
-        let dxf = export_dxf(&[panel()]);
+        let dxf = export_dxf(&[panel()], 600.0, 400.0);
         for (name, _, _) in LAYERS {
             assert!(dxf.contains(&format!("LAYER\n2\n{name}\n")), "layer {name} missing");
         }
@@ -286,20 +282,20 @@ mod tests {
 
     #[test]
     fn dxf_terminates_with_eof() {
-        let dxf = export_dxf(&[panel()]);
+        let dxf = export_dxf(&[panel()], 600.0, 400.0);
         assert!(dxf.trim_end().ends_with("0\nEOF"));
     }
 
     #[test]
     fn dxf_writes_stitch_and_allowance_outlines() {
-        let dxf = export_dxf(&[panel()]);
+        let dxf = export_dxf(&[panel()], 600.0, 400.0);
         assert!(dxf.contains("LWPOLYLINE\n8\nSTITCH"));
         assert!(dxf.contains("LWPOLYLINE\n8\nALLOWANCE"));
     }
 
     #[test]
     fn linetypes_referenced_by_layers_are_defined() {
-        let dxf = export_dxf(&[panel()]);
+        let dxf = export_dxf(&[panel()], 600.0, 400.0);
         assert!(dxf.contains("LTYPE\n2\nDASHED"));
         assert!(dxf.contains("LTYPE\n2\nDASHDOT"));
         assert!(dxf.contains("LTYPE\n2\nCONTINUOUS"));

@@ -45,7 +45,10 @@ void main() {
       expect(hidden.isVisible(PatternLayer.notches), isFalse);
       expect(hidden.isVisible(PatternLayer.stitch), isTrue);
 
-      expect(hidden.toggle(PatternLayer.notches).isVisible(PatternLayer.notches), isTrue);
+      expect(
+        hidden.toggle(PatternLayer.notches).isVisible(PatternLayer.notches),
+        isTrue,
+      );
     });
 
     test('every production layer has a label', () {

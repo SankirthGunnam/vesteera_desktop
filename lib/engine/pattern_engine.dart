@@ -4,7 +4,7 @@ import 'package:vesteera_desktop/src/rust/drafting.dart';
 import 'package:vesteera_desktop/src/rust/frb_generated.dart';
 import 'package:vesteera_desktop/src/rust/geometry.dart';
 import 'package:vesteera_desktop/src/rust/gcode.dart';
-import 'package:vesteera_desktop/src/rust/layout.dart';
+import 'package:vesteera_desktop/src/rust/table.dart';
 import 'package:vesteera_desktop/src/rust/panel.dart';
 
 /// The drafting operations the studio needs.
@@ -15,11 +15,27 @@ import 'package:vesteera_desktop/src/rust/panel.dart';
 abstract interface class PatternEngine {
   Panel2D buildPanel(PanelInput input);
 
-  SheetLayout layoutPanels(List<Panel2D> panels);
+  /// Every piece of every panel, placed on cutting tables of the given size.
+  ///
+  /// Each copy, and each side of a mirrored pair, is its own piece. What does
+  /// not fit one page continues on the next.
+  TableLayout tableLayout(
+    List<Panel2D> panels, {
+    required double tableWidthMm,
+    required double tableHeightMm,
+  });
 
-  String exportSvg(List<Panel2D> panels);
+  String exportSvg(
+    List<Panel2D> panels, {
+    required double tableWidthMm,
+    required double tableHeightMm,
+  });
 
-  String exportDxf(List<Panel2D> panels);
+  String exportDxf(
+    List<Panel2D> panels, {
+    required double tableWidthMm,
+    required double tableHeightMm,
+  });
 
   /// Notch positions resolved onto the stitch line.
   List<Point2> notchPoints(Panel2D panel);
@@ -27,16 +43,22 @@ abstract interface class PatternEngine {
   /// The cut-room label written on the sheet.
   String panelLabel(Panel2D panel);
 
-  ToolpathPlan planGcode(
-    Panel2D panel, {
-    MachineProfile machine = defaultMachine,
+  /// The laser job for one page of the cutting table. The machine bed is the
+  /// cutting table, so [machine] also sets the page size.
+  ToolpathPlan planPage(
+    List<Panel2D> panels, {
+    required int page,
+    required MachineProfile machine,
     MaterialProfile material = defaultMaterial,
+    JobOptions options = defaultJobOptions,
   });
 
-  String buildGcode(
-    Panel2D panel, {
-    MachineProfile machine = defaultMachine,
+  String buildPageGcode(
+    List<Panel2D> panels, {
+    required int page,
+    required MachineProfile machine,
     MaterialProfile material = defaultMaterial,
+    JobOptions options = defaultJobOptions,
   });
 
   /// Starting measurements for [garment], in millimetres.
@@ -52,6 +74,13 @@ const MachineProfile defaultMachine = MachineProfile(
   bedHeightMm: 200,
   originCorner: 'bottom_left',
   pwmMax: 1000,
+);
+
+/// By default only the outer contour is cut. Scored marks and notch punches are
+/// opt-in, so nothing reaches the material that the tailor did not choose.
+const JobOptions defaultJobOptions = JobOptions(
+  scoreMarks: false,
+  punchNotches: false,
 );
 
 const MaterialProfile defaultMaterial = MaterialProfile(
@@ -73,13 +102,37 @@ class RustPatternEngine implements PatternEngine {
   Panel2D buildPanel(PanelInput input) => rust.buildPanel(input: input);
 
   @override
-  SheetLayout layoutPanels(List<Panel2D> panels) => rust.sheetLayout(panels: panels);
+  TableLayout tableLayout(
+    List<Panel2D> panels, {
+    required double tableWidthMm,
+    required double tableHeightMm,
+  }) => rust.tableLayout(
+    panels: panels,
+    tableWidthMm: tableWidthMm,
+    tableHeightMm: tableHeightMm,
+  );
 
   @override
-  String exportSvg(List<Panel2D> panels) => rust.exportSvg(panels: panels);
+  String exportSvg(
+    List<Panel2D> panels, {
+    required double tableWidthMm,
+    required double tableHeightMm,
+  }) => rust.exportSvg(
+    panels: panels,
+    tableWidthMm: tableWidthMm,
+    tableHeightMm: tableHeightMm,
+  );
 
   @override
-  String exportDxf(List<Panel2D> panels) => rust.exportDxf(panels: panels);
+  String exportDxf(
+    List<Panel2D> panels, {
+    required double tableWidthMm,
+    required double tableHeightMm,
+  }) => rust.exportDxf(
+    panels: panels,
+    tableWidthMm: tableWidthMm,
+    tableHeightMm: tableHeightMm,
+  );
 
   @override
   List<Point2> notchPoints(Panel2D panel) => rust.notchPoints(panel: panel);
@@ -88,18 +141,34 @@ class RustPatternEngine implements PatternEngine {
   String panelLabel(Panel2D panel) => rust.panelLabel(panel: panel);
 
   @override
-  ToolpathPlan planGcode(
-    Panel2D panel, {
-    MachineProfile machine = defaultMachine,
+  ToolpathPlan planPage(
+    List<Panel2D> panels, {
+    required int page,
+    required MachineProfile machine,
     MaterialProfile material = defaultMaterial,
-  }) => rust.planToolpaths(panel: panel, machine: machine, material: material);
+    JobOptions options = defaultJobOptions,
+  }) => rust.planSheet(
+    panels: panels,
+    machine: machine,
+    material: material,
+    options: options,
+    sheet: page,
+  );
 
   @override
-  String buildGcode(
-    Panel2D panel, {
-    MachineProfile machine = defaultMachine,
+  String buildPageGcode(
+    List<Panel2D> panels, {
+    required int page,
+    required MachineProfile machine,
     MaterialProfile material = defaultMaterial,
-  }) => rust.generateGcode(panel: panel, machine: machine, material: material);
+    JobOptions options = defaultJobOptions,
+  }) => rust.generateSheetGcode(
+    panels: panels,
+    machine: machine,
+    material: material,
+    options: options,
+    sheet: page,
+  );
 
   @override
   DraftRequest sampleDraftRequest(GarmentKind garment) =>

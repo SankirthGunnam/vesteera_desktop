@@ -5,10 +5,12 @@ import 'package:vesteera_desktop/render/sheet_geometry.dart';
 import 'package:vesteera_desktop/render/sheet_viewport.dart';
 import 'package:vesteera_desktop/src/rust/layout.dart';
 
-/// Map a canvas pointer onto a vertex handle or a panel body.
+/// Map a canvas pointer onto a vertex handle or a piece body.
 ///
-/// Vertex handles on the selected panel win over panel bodies, so a drafter
-/// can grab a corner without first missing it and selecting a neighbour.
+/// [selectedIndex] is a drafted panel's index, not a piece's. Only the first
+/// copy of the selected panel has handles, and they win over piece bodies, so a
+/// drafter can grab a corner without first missing it and selecting a
+/// neighbour. A hit on any copy selects the panel they all share.
 CanvasHit hitTestSheet({
   required Offset canvasPixels,
   required SheetViewport viewport,
@@ -18,18 +20,21 @@ CanvasHit hitTestSheet({
   final millimetres = viewport.toMillimetres(canvasPixels);
   final radiusMm = vertexHitRadiusPx / viewport.scale;
 
-  if (selectedIndex != null &&
-      selectedIndex >= 0 &&
-      selectedIndex < panels.length) {
-    final vertex = _hitVertex(millimetres, panels[selectedIndex], radiusMm);
-    if (vertex != null) {
-      return CanvasHitVertex(selectedIndex, vertex);
+  if (selectedIndex != null) {
+    for (final piece in panels) {
+      if (piece.panelIndex != selectedIndex || piece.copyIndex != 0) {
+        continue;
+      }
+      final vertex = _hitVertex(millimetres, piece, radiusMm);
+      if (vertex != null) {
+        return CanvasHitVertex(selectedIndex, vertex);
+      }
     }
   }
 
   for (var index = panels.length - 1; index >= 0; index--) {
     if (_hitPanel(millimetres, panels[index])) {
-      return CanvasHitPanel(index);
+      return CanvasHitPanel(panels[index].panelIndex);
     }
   }
 
@@ -56,7 +61,8 @@ int? _hitVertex(Offset millimetres, ResolvedPanel panel, double radiusMm) {
 bool _hitPanel(Offset millimetres, ResolvedPanel panel) {
   final placement = panel.placement;
   final cut = [
-    for (final point in panel.panel.cutLine) placedMillimetres(point, placement),
+    for (final point in panel.panel.cutLine)
+      placedMillimetres(point, placement),
   ];
   if (pointInRing(millimetres, cut)) {
     return true;

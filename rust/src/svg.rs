@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 
 use crate::geometry::{point_on_ring, Point2};
-use crate::layout::{layout_panels, CALIBRATION_MM};
+use crate::table::{layout_on_table, SHEET_GAP_MM};
 use crate::panel::Panel2D;
 
 /// SVG path data for a polyline, optionally closed.
@@ -74,19 +74,6 @@ fn grainline_group(start: Point2, end: Point2) -> String {
     format!(r#"<g id="layer-grain">{}</g>"#, out)
 }
 
-/// Printed 100 mm reference square so the sheet can be verified after printing.
-fn calibration_group() -> String {
-    format!(
-        r#"<g id="layer-calibration" transform="translate(10, 10)">
-      <rect x="0" y="0" width="{size}" height="{size}" fill="none" stroke="black" stroke-width="0.5"/>
-      <text class="text" x="{half}" y="{label_y}" text-anchor="middle">{size}mm Calibration</text>
-    </g>"#,
-        size = CALIBRATION_MM,
-        half = CALIBRATION_MM / 2.0,
-        label_y = CALIBRATION_MM + 15.0
-    )
-}
-
 /// Escape the five characters that are not safe in XML text content.
 fn escape(text: &str) -> String {
     text.replace('&', "&amp;")
@@ -96,9 +83,14 @@ fn escape(text: &str) -> String {
         .replace('\'', "&apos;")
 }
 
-/// Export every panel to one 1:1 SVG sheet.
-pub fn export_svg(panels: &[Panel2D]) -> String {
-    let layout = layout_panels(panels);
+/// Export every piece to a 1:1 SVG, one table outline per sheet, stacked.
+///
+/// Pieces are laid out on tables of `table_width_mm` x `table_height_mm`, so
+/// the file shows exactly what the studio and the laser job show.
+pub fn export_svg(panels: &[Panel2D], table_width_mm: f64, table_height_mm: f64) -> String {
+    let layout = layout_on_table(panels, table_width_mm, table_height_mm);
+    let sheets = layout.sheet_count as f64;
+    let total_height = sheets * table_height_mm + (sheets - 1.0) * SHEET_GAP_MM;
     let mut out = String::new();
 
     let _ = write!(
@@ -106,6 +98,7 @@ pub fn export_svg(panels: &[Panel2D]) -> String {
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="{:.2}mm" height="{:.2}mm" viewBox="0 0 {:.2} {:.2}">
 <defs><style>
+.table {{ fill: none; stroke: #888888; stroke-width: 0.5; }}
 .stitch {{ fill: none; stroke: blue; stroke-width: 0.3; }}
 .allowance {{ fill: none; stroke: red; stroke-width: 0.3; }}
 .notch {{ stroke: black; stroke-width: 0.2; fill: none; }}
@@ -114,71 +107,85 @@ pub fn export_svg(panels: &[Panel2D]) -> String {
 .text {{ font-family: Arial, sans-serif; font-size: 10px; fill: black; }}
 </style></defs>
 "#,
-        layout.width_mm, layout.height_mm, layout.width_mm, layout.height_mm
+        table_width_mm, total_height, table_width_mm, total_height
     );
 
-    out.push_str(&calibration_group());
-    out.push('\n');
-
-    for (panel, placement) in panels.iter().zip(layout.placements.iter()) {
-        let _ = write!(
+    for sheet in 0..layout.sheet_count {
+        let sheet_y = sheet as f64 * (table_height_mm + SHEET_GAP_MM);
+        let _ = writeln!(
             out,
-            r#"<g id="panel-{}" transform="translate({:.4}, {:.4})">"#,
-            escape(&panel.id),
-            placement.offset_x,
-            placement.offset_y
+            r#"<g id="table-{}" transform="translate(0, {:.4})"><rect class="table" x="0" y="0" width="{:.4}" height="{:.4}"/>"#,
+            sheet + 1,
+            sheet_y,
+            table_width_mm,
+            table_height_mm
         );
 
-        let _ = write!(
-            out,
-            r#"<g id="layer-allowance"><path class="allowance" d="{}"/></g>"#,
-            path_data(&panel.cut_line, true)
-        );
-        let _ = write!(
-            out,
-            r#"<g id="layer-stitch"><path class="stitch" d="{}"/></g>"#,
-            path_data(&panel.stitch_line, true)
-        );
-
-        if !panel.notches.is_empty() {
-            let mut notches = String::from(r#"<g id="layer-notches">"#);
-            for notch in &panel.notches {
-                if let Some(point) = point_on_ring(&panel.stitch_line, notch.t) {
-                    notches.push_str(&notch_symbol(point.x, point.y));
-                }
-            }
-            notches.push_str("</g>");
-            out.push_str(&notches);
-        }
-
-        if let Some(grain) = &panel.grainline {
-            out.push_str(&grainline_group(grain.start, grain.end));
-        }
-
-        if let Some(fold) = &panel.fold_line {
+        for piece in layout.pieces.iter().filter(|piece| piece.sheet == sheet) {
+            let panel = &piece.panel;
             let _ = write!(
                 out,
-                r#"<g id="layer-fold"><path class="fold" d="{}"/></g>"#,
-                path_data(fold, false)
+                r#"<g id="piece-{}-{}">"#,
+                escape(&panel.id),
+                piece.copy_index + 1
             );
-        }
 
-        let label = panel.display_label();
-        if !label.is_empty() {
-            let label_x = placement.bounds.center_x();
-            let label_y = placement.bounds.y_max + 15.0;
-            let mut text = String::from(r#"<g id="layer-text">"#);
-            for (line_index, line) in label.lines().enumerate() {
+            let _ = write!(
+                out,
+                r#"<g id="layer-allowance"><path class="allowance" d="{}"/></g>"#,
+                path_data(&panel.cut_line, true)
+            );
+            let _ = write!(
+                out,
+                r#"<g id="layer-stitch"><path class="stitch" d="{}"/></g>"#,
+                path_data(&panel.stitch_line, true)
+            );
+
+            if !panel.notches.is_empty() {
+                let mut notches = String::from(r#"<g id="layer-notches">"#);
+                for notch in &panel.notches {
+                    if let Some(point) = point_on_ring(&panel.stitch_line, notch.t) {
+                        notches.push_str(&notch_symbol(point.x, point.y));
+                    }
+                }
+                notches.push_str("</g>");
+                out.push_str(&notches);
+            }
+
+            if let Some(grain) = &panel.grainline {
+                out.push_str(&grainline_group(grain.start, grain.end));
+            }
+
+            if let Some(fold) = &panel.fold_line {
                 let _ = write!(
-                    text,
-                    r#"<text class="text" x="{:.2}" y="{:.2}" text-anchor="middle">{}</text>"#,
-                    label_x,
-                    label_y + line_index as f64 * 12.0,
-                    escape(line)
+                    out,
+                    r#"<g id="layer-fold"><path class="fold" d="{}"/></g>"#,
+                    path_data(fold, false)
                 );
             }
-            text.push_str("</g>");
-            out.push_str(&text);
+
+            // Each piece carries its own label, written across its middle.
+            let label = panel.display_label();
+            if !label.is_empty() {
+                let label_x = piece.bounds.center_x();
+                let lines: Vec<&str> = label.lines().collect();
+                let first_y = (piece.bounds.y_min + piece.bounds.y_max) / 2.0
+                    - (lines.len().saturating_sub(1)) as f64 * 6.0;
+                let mut text = String::from(r#"<g id="layer-text">"#);
+                for (line_index, line) in lines.iter().enumerate() {
+                    let _ = write!(
+                        text,
+                        r#"<text class="text" x="{:.2}" y="{:.2}" text-anchor="middle">{}</text>"#,
+                        label_x,
+                        first_y + line_index as f64 * 12.0,
+                        escape(line)
+                    );
+                }
+                text.push_str("</g>");
+                out.push_str(&text);
+            }
+
+            out.push_str("</g>\n");
         }
 
         out.push_str("</g>\n");
@@ -222,37 +229,46 @@ mod tests {
 
     #[test]
     fn svg_declares_millimetre_units_and_a_matching_view_box() {
-        let svg = export_svg(&[panel()]);
-        // 200 mm panel + 10 mm allowance each side + 20 mm padding each side.
-        assert!(svg.contains(r#"width="260.00mm""#), "sheet width missing: {}", svg);
-        assert!(svg.contains("viewBox=\"0 0 260.00 "));
+        let svg = export_svg(&[panel()], 600.0, 400.0);
+        // The file is exactly one table wide.
+        assert!(svg.contains(r#"width="600.00mm""#), "table width missing: {}", svg);
+        assert!(svg.contains("viewBox=\"0 0 600.00 400.00\""));
     }
 
     #[test]
     fn svg_carries_every_production_layer() {
-        let svg = export_svg(&[panel()]);
+        let svg = export_svg(&[panel()], 600.0, 400.0);
         for layer in [
             "layer-stitch",
             "layer-allowance",
             "layer-notches",
             "layer-grain",
             "layer-text",
-            "layer-calibration",
         ] {
             assert!(svg.contains(layer), "missing {} in {}", layer, svg);
         }
     }
 
     #[test]
-    fn calibration_square_is_one_hundred_millimetres() {
-        let svg = export_svg(&[panel()]);
-        assert!(svg.contains(r#"width="100" height="100""#));
-        assert!(svg.contains("100mm Calibration"));
+    fn every_copy_is_drawn_as_its_own_piece() {
+        let svg = export_svg(&[panel()], 900.0, 600.0);
+        // A mirrored panel with a cut count of 2 is a left and a right.
+        assert!(svg.contains(r#"id="piece-front-1""#));
+        assert!(svg.contains(r#"id="piece-front-2""#));
+    }
+
+    #[test]
+    fn a_full_table_continues_on_another_one() {
+        let svg = export_svg(&[panel()], 300.0, 400.0);
+        assert!(svg.contains(r#"id="table-1""#));
+        assert!(svg.contains(r#"id="table-2""#));
+        // Two tables stacked with a gap between them.
+        assert!(svg.contains("viewBox=\"0 0 300.00 860.00\""));
     }
 
     #[test]
     fn label_lines_are_emitted_separately() {
-        let svg = export_svg(&[panel()]);
+        let svg = export_svg(&[panel()], 600.0, 400.0);
         assert!(svg.contains(">Front bodice<"));
         assert!(svg.contains(">Cut 2<"));
     }
@@ -261,14 +277,14 @@ mod tests {
     fn markup_in_labels_is_escaped() {
         let mut source = panel();
         source.label = Some("Width < 50 & 100".to_string());
-        let svg = export_svg(&[source]);
+        let svg = export_svg(&[source], 600.0, 400.0);
         assert!(svg.contains("Width &lt; 50 &amp; 100"));
         assert!(!svg.contains("Width < 50"));
     }
 
     #[test]
     fn empty_export_is_still_a_valid_svg() {
-        let svg = export_svg(&[]);
+        let svg = export_svg(&[], 300.0, 200.0);
         assert!(svg.trim_start().starts_with("<?xml"));
         assert!(svg.trim_end().ends_with("</svg>"));
     }

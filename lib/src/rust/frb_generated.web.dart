@@ -21,6 +21,7 @@ import 'layout.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_web.dart';
 
 import 'panel.dart';
+import 'table.dart';
 
 abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RustLibApiImplPlatform({
@@ -44,6 +45,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   GrainLine dco_decode_box_autoadd_grain_line(dynamic raw);
+
+  @protected
+  JobOptions dco_decode_box_autoadd_job_options(dynamic raw);
 
   @protected
   MachineProfile dco_decode_box_autoadd_machine_profile(dynamic raw);
@@ -73,6 +77,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_i_32(dynamic raw);
 
   @protected
+  JobOptions dco_decode_job_options(dynamic raw);
+
+  @protected
   List<String> dco_decode_list_String(dynamic raw);
 
   @protected
@@ -83,6 +90,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<PanelInput> dco_decode_list_panel_input(dynamic raw);
+
+  @protected
+  List<PlacedPiece> dco_decode_list_placed_piece(dynamic raw);
 
   @protected
   List<Placement> dco_decode_list_placement(dynamic raw);
@@ -121,6 +131,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PanelInput dco_decode_panel_input(dynamic raw);
 
   @protected
+  PlacedPiece dco_decode_placed_piece(dynamic raw);
+
+  @protected
   Placement dco_decode_placement(dynamic raw);
 
   @protected
@@ -128,6 +141,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SheetLayout dco_decode_sheet_layout(dynamic raw);
+
+  @protected
+  TableLayout dco_decode_table_layout(dynamic raw);
 
   @protected
   Toolpath dco_decode_toolpath(dynamic raw);
@@ -165,6 +181,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   GrainLine sse_decode_box_autoadd_grain_line(SseDeserializer deserializer);
 
   @protected
+  JobOptions sse_decode_box_autoadd_job_options(SseDeserializer deserializer);
+
+  @protected
   MachineProfile sse_decode_box_autoadd_machine_profile(
     SseDeserializer deserializer,
   );
@@ -196,6 +215,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
+  JobOptions sse_decode_job_options(SseDeserializer deserializer);
+
+  @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
@@ -206,6 +228,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<PanelInput> sse_decode_list_panel_input(SseDeserializer deserializer);
+
+  @protected
+  List<PlacedPiece> sse_decode_list_placed_piece(SseDeserializer deserializer);
 
   @protected
   List<Placement> sse_decode_list_placement(SseDeserializer deserializer);
@@ -246,6 +271,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PanelInput sse_decode_panel_input(SseDeserializer deserializer);
 
   @protected
+  PlacedPiece sse_decode_placed_piece(SseDeserializer deserializer);
+
+  @protected
   Placement sse_decode_placement(SseDeserializer deserializer);
 
   @protected
@@ -253,6 +281,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SheetLayout sse_decode_sheet_layout(SseDeserializer deserializer);
+
+  @protected
+  TableLayout sse_decode_table_layout(SseDeserializer deserializer);
 
   @protected
   Toolpath sse_decode_toolpath(SseDeserializer deserializer);
@@ -294,6 +325,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_job_options(
+    JobOptions self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_machine_profile(
     MachineProfile self,
     SseSerializer serializer,
@@ -330,6 +367,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_job_options(JobOptions self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
@@ -341,6 +381,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_panel_input(
     List<PanelInput> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_placed_piece(
+    List<PlacedPiece> self,
     SseSerializer serializer,
   );
 
@@ -399,6 +445,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_panel_input(PanelInput self, SseSerializer serializer);
 
   @protected
+  void sse_encode_placed_piece(PlacedPiece self, SseSerializer serializer);
+
+  @protected
   void sse_encode_placement(Placement self, SseSerializer serializer);
 
   @protected
@@ -406,6 +455,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_sheet_layout(SheetLayout self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_table_layout(TableLayout self, SseSerializer serializer);
 
   @protected
   void sse_encode_toolpath(Toolpath self, SseSerializer serializer);

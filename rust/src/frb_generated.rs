@@ -27,19 +27,20 @@
 
 // Section: imports
 
-use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
-use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
+use flutter_rust_bridge::for_generated::{Lockable, transform_result_dco, Lifetimeable};
+use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, WriteBytesExt, ReadBytesExt};
 
 // Section: boilerplate
 
 flutter_rust_bridge::frb_generated_boilerplate!(
-    default_stream_sink_codec = SseCodec,
-    default_rust_opaque = RustOpaqueMoi,
-    default_rust_auto_opaque = RustAutoOpaqueMoi,
-);
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 687436116;
+                    default_stream_sink_codec = SseCodec,
+                    default_rust_opaque = RustOpaqueMoi,
+                    default_rust_auto_opaque = RustAutoOpaqueMoi,
+                );
+                pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
+                pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1821219491;
+            
 
 // Section: executor
 
@@ -47,1576 +48,1200 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
-fn wire__crate__api__pattern__build_panel_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "build_panel",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_input = <crate::panel::PanelInput>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::pattern::build_panel(api_input))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__pattern__export_dxf_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "export_dxf",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_panels = <Vec<crate::panel::Panel2D>>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::pattern::export_dxf(api_panels))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__pattern__export_svg_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "export_svg",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_panels = <Vec<crate::panel::Panel2D>>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::pattern::export_svg(api_panels))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__drafting__generate_garment_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "generate_garment",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_request = <crate::drafting::DraftRequest>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, String>((move || {
-                let output_ok = crate::api::drafting::generate_garment(api_request)?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__pattern__generate_gcode_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "generate_gcode",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_panel = <crate::panel::Panel2D>::sse_decode(&mut deserializer);
-            let api_machine = <crate::gcode::MachineProfile>::sse_decode(&mut deserializer);
-            let api_material = <crate::gcode::MaterialProfile>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::pattern::generate_gcode(
-                    api_panel,
-                    api_machine,
-                    api_material,
-                ))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__init_app_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "init_app",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            move |context| {
+fn wire__crate__api__pattern__build_panel_impl(ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "build_panel", port: None, mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_input = <crate::panel::PanelInput>::sse_decode(&mut deserializer);deserializer.end();
                 transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>({
-                        crate::api::init_app();
-                    })?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__crate__api__pattern__notch_points_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "notch_points",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_panel = <crate::panel::Panel2D>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::pattern::notch_points(api_panel))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__pattern__panel_bounds_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "panel_bounds",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_panel = <crate::panel::Panel2D>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::pattern::panel_bounds(api_panel))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__pattern__panel_label_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "panel_label",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_panel = <crate::panel::Panel2D>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::pattern::panel_label(api_panel))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__pattern__plan_toolpaths_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "plan_toolpaths",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_panel = <crate::panel::Panel2D>::sse_decode(&mut deserializer);
-            let api_machine = <crate::gcode::MachineProfile>::sse_decode(&mut deserializer);
-            let api_material = <crate::gcode::MaterialProfile>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::pattern::plan_toolpaths(
-                    api_panel,
-                    api_machine,
-                    api_material,
-                ))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__drafting__sample_draft_request_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "sample_draft_request",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_garment = <crate::drafting::GarmentKind>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok =
-                    Ok::<_, ()>(crate::api::drafting::sample_draft_request(api_garment))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__pattern__sheet_layout_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "sheet_layout",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+                     let output_ok = Ok::<_, ()>(crate::api::pattern::build_panel(api_input))?;   std::result::Result::Ok(output_ok)
+                })()) })
+            }fn wire__crate__api__pattern__export_dxf_impl(ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "export_dxf", port: None, mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_panels = <Vec<crate::panel::Panel2D>>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::pattern::sheet_layout(api_panels))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
+let api_table_width_mm = <f64>::sse_decode(&mut deserializer);
+let api_table_height_mm = <f64>::sse_decode(&mut deserializer);deserializer.end();
+                transform_result_sse::<_, ()>((move || {
+                     let output_ok = Ok::<_, ()>(crate::api::pattern::export_dxf(api_panels, api_table_width_mm, api_table_height_mm))?;   std::result::Result::Ok(output_ok)
+                })()) })
+            }fn wire__crate__api__pattern__export_svg_impl(ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "export_svg", port: None, mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_panels = <Vec<crate::panel::Panel2D>>::sse_decode(&mut deserializer);
+let api_table_width_mm = <f64>::sse_decode(&mut deserializer);
+let api_table_height_mm = <f64>::sse_decode(&mut deserializer);deserializer.end();
+                transform_result_sse::<_, ()>((move || {
+                     let output_ok = Ok::<_, ()>(crate::api::pattern::export_svg(api_panels, api_table_width_mm, api_table_height_mm))?;   std::result::Result::Ok(output_ok)
+                })()) })
+            }fn wire__crate__api__drafting__generate_garment_impl(ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "generate_garment", port: None, mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_request = <crate::drafting::DraftRequest>::sse_decode(&mut deserializer);deserializer.end();
+                transform_result_sse::<_, String>((move || {
+                     let output_ok = crate::api::drafting::generate_garment(api_request)?;   std::result::Result::Ok(output_ok)
+                })()) })
+            }fn wire__crate__api__pattern__generate_gcode_impl(ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "generate_gcode", port: None, mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_panel = <crate::panel::Panel2D>::sse_decode(&mut deserializer);
+let api_machine = <crate::gcode::MachineProfile>::sse_decode(&mut deserializer);
+let api_material = <crate::gcode::MaterialProfile>::sse_decode(&mut deserializer);deserializer.end();
+                transform_result_sse::<_, ()>((move || {
+                     let output_ok = Ok::<_, ()>(crate::api::pattern::generate_gcode(api_panel, api_machine, api_material))?;   std::result::Result::Ok(output_ok)
+                })()) })
+            }fn wire__crate__api__pattern__generate_sheet_gcode_impl(ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "generate_sheet_gcode", port: None, mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_panels = <Vec<crate::panel::Panel2D>>::sse_decode(&mut deserializer);
+let api_machine = <crate::gcode::MachineProfile>::sse_decode(&mut deserializer);
+let api_material = <crate::gcode::MaterialProfile>::sse_decode(&mut deserializer);
+let api_options = <crate::gcode::JobOptions>::sse_decode(&mut deserializer);
+let api_sheet = <u32>::sse_decode(&mut deserializer);deserializer.end();
+                transform_result_sse::<_, ()>((move || {
+                     let output_ok = Ok::<_, ()>(crate::api::pattern::generate_sheet_gcode(api_panels, api_machine, api_material, api_options, api_sheet))?;   std::result::Result::Ok(output_ok)
+                })()) })
+            }fn wire__crate__api__init_app_impl(port_: flutter_rust_bridge::for_generated::MessagePort,ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32)  {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec,_,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "init_app", port: Some(port_), mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end(); move |context|  {
+                    transform_result_sse::<_, ()>((move ||  {
+                         let output_ok = Ok::<_, ()>({ crate::api::init_app(); })?;   std::result::Result::Ok(output_ok)
+                    })())
+                } })
+            }fn wire__crate__api__pattern__notch_points_impl(ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "notch_points", port: None, mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_panel = <crate::panel::Panel2D>::sse_decode(&mut deserializer);deserializer.end();
+                transform_result_sse::<_, ()>((move || {
+                     let output_ok = Ok::<_, ()>(crate::api::pattern::notch_points(api_panel))?;   std::result::Result::Ok(output_ok)
+                })()) })
+            }fn wire__crate__api__pattern__panel_bounds_impl(ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "panel_bounds", port: None, mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_panel = <crate::panel::Panel2D>::sse_decode(&mut deserializer);deserializer.end();
+                transform_result_sse::<_, ()>((move || {
+                     let output_ok = Ok::<_, ()>(crate::api::pattern::panel_bounds(api_panel))?;   std::result::Result::Ok(output_ok)
+                })()) })
+            }fn wire__crate__api__pattern__panel_label_impl(ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "panel_label", port: None, mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_panel = <crate::panel::Panel2D>::sse_decode(&mut deserializer);deserializer.end();
+                transform_result_sse::<_, ()>((move || {
+                     let output_ok = Ok::<_, ()>(crate::api::pattern::panel_label(api_panel))?;   std::result::Result::Ok(output_ok)
+                })()) })
+            }fn wire__crate__api__pattern__plan_sheet_impl(ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "plan_sheet", port: None, mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_panels = <Vec<crate::panel::Panel2D>>::sse_decode(&mut deserializer);
+let api_machine = <crate::gcode::MachineProfile>::sse_decode(&mut deserializer);
+let api_material = <crate::gcode::MaterialProfile>::sse_decode(&mut deserializer);
+let api_options = <crate::gcode::JobOptions>::sse_decode(&mut deserializer);
+let api_sheet = <u32>::sse_decode(&mut deserializer);deserializer.end();
+                transform_result_sse::<_, ()>((move || {
+                     let output_ok = Ok::<_, ()>(crate::api::pattern::plan_sheet(api_panels, api_machine, api_material, api_options, api_sheet))?;   std::result::Result::Ok(output_ok)
+                })()) })
+            }fn wire__crate__api__pattern__plan_toolpaths_impl(ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "plan_toolpaths", port: None, mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_panel = <crate::panel::Panel2D>::sse_decode(&mut deserializer);
+let api_machine = <crate::gcode::MachineProfile>::sse_decode(&mut deserializer);
+let api_material = <crate::gcode::MaterialProfile>::sse_decode(&mut deserializer);deserializer.end();
+                transform_result_sse::<_, ()>((move || {
+                     let output_ok = Ok::<_, ()>(crate::api::pattern::plan_toolpaths(api_panel, api_machine, api_material))?;   std::result::Result::Ok(output_ok)
+                })()) })
+            }fn wire__crate__api__drafting__sample_draft_request_impl(ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "sample_draft_request", port: None, mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_garment = <crate::drafting::GarmentKind>::sse_decode(&mut deserializer);deserializer.end();
+                transform_result_sse::<_, ()>((move || {
+                     let output_ok = Ok::<_, ()>(crate::api::drafting::sample_draft_request(api_garment))?;   std::result::Result::Ok(output_ok)
+                })()) })
+            }fn wire__crate__api__pattern__sheet_layout_impl(ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "sheet_layout", port: None, mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_panels = <Vec<crate::panel::Panel2D>>::sse_decode(&mut deserializer);deserializer.end();
+                transform_result_sse::<_, ()>((move || {
+                     let output_ok = Ok::<_, ()>(crate::api::pattern::sheet_layout(api_panels))?;   std::result::Result::Ok(output_ok)
+                })()) })
+            }fn wire__crate__api__pattern__table_layout_impl(ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,rust_vec_len_: i32,data_len_: i32) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "table_layout", port: None, mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_panels = <Vec<crate::panel::Panel2D>>::sse_decode(&mut deserializer);
+let api_table_width_mm = <f64>::sse_decode(&mut deserializer);
+let api_table_height_mm = <f64>::sse_decode(&mut deserializer);deserializer.end();
+                transform_result_sse::<_, ()>((move || {
+                     let output_ok = Ok::<_, ()>(crate::api::pattern::table_layout(api_panels, api_table_width_mm, api_table_height_mm))?;   std::result::Result::Ok(output_ok)
+                })()) })
+            }
 
 // Section: dart2rust
 
-impl SseDecode for String {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut inner = <Vec<u8>>::sse_decode(deserializer);
-        return String::from_utf8(inner).unwrap();
-    }
-}
 
-impl SseDecode for bool {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_u8().unwrap() != 0
-    }
-}
-
-impl SseDecode for crate::layout::Bounds {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_xMin = <f64>::sse_decode(deserializer);
-        let mut var_yMin = <f64>::sse_decode(deserializer);
-        let mut var_xMax = <f64>::sse_decode(deserializer);
-        let mut var_yMax = <f64>::sse_decode(deserializer);
-        return crate::layout::Bounds {
-            x_min: var_xMin,
-            y_min: var_yMin,
-            x_max: var_xMax,
-            y_max: var_yMax,
-        };
-    }
-}
-
-impl SseDecode for crate::drafting::DraftRequest {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_garment = <crate::drafting::GarmentKind>::sse_decode(deserializer);
-        let mut var_bustMm = <f64>::sse_decode(deserializer);
-        let mut var_waistMm = <f64>::sse_decode(deserializer);
-        let mut var_hipMm = <f64>::sse_decode(deserializer);
-        let mut var_shoulderMm = <f64>::sse_decode(deserializer);
-        let mut var_blouseLengthMm = <f64>::sse_decode(deserializer);
-        let mut var_bustLevelMm = <f64>::sse_decode(deserializer);
-        let mut var_sleeveLengthMm = <f64>::sse_decode(deserializer);
-        let mut var_sleeveRoundMm = <f64>::sse_decode(deserializer);
-        let mut var_frontNeckMm = <f64>::sse_decode(deserializer);
-        let mut var_backNeckMm = <f64>::sse_decode(deserializer);
-        let mut var_armholeDepthMm = <f64>::sse_decode(deserializer);
-        let mut var_skirtLengthMm = <f64>::sse_decode(deserializer);
-        let mut var_kaliCount = <u32>::sse_decode(deserializer);
-        let mut var_gheraMm = <f64>::sse_decode(deserializer);
-        let mut var_waistEaseMm = <f64>::sse_decode(deserializer);
-        let mut var_panelCount = <u32>::sse_decode(deserializer);
-        let mut var_beltWidthMm = <f64>::sse_decode(deserializer);
-        let mut var_kameezLengthMm = <f64>::sse_decode(deserializer);
-        let mut var_acrossBackMm = <f64>::sse_decode(deserializer);
-        let mut var_slitLengthMm = <f64>::sse_decode(deserializer);
-        return crate::drafting::DraftRequest {
-            garment: var_garment,
-            bust_mm: var_bustMm,
-            waist_mm: var_waistMm,
-            hip_mm: var_hipMm,
-            shoulder_mm: var_shoulderMm,
-            blouse_length_mm: var_blouseLengthMm,
-            bust_level_mm: var_bustLevelMm,
-            sleeve_length_mm: var_sleeveLengthMm,
-            sleeve_round_mm: var_sleeveRoundMm,
-            front_neck_mm: var_frontNeckMm,
-            back_neck_mm: var_backNeckMm,
-            armhole_depth_mm: var_armholeDepthMm,
-            skirt_length_mm: var_skirtLengthMm,
-            kali_count: var_kaliCount,
-            ghera_mm: var_gheraMm,
-            waist_ease_mm: var_waistEaseMm,
-            panel_count: var_panelCount,
-            belt_width_mm: var_beltWidthMm,
-            kameez_length_mm: var_kameezLengthMm,
-            across_back_mm: var_acrossBackMm,
-            slit_length_mm: var_slitLengthMm,
-        };
-    }
-}
-
-impl SseDecode for f64 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_f64::<NativeEndian>().unwrap()
-    }
-}
-
-impl SseDecode for crate::drafting::GarmentKind {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut inner = <i32>::sse_decode(deserializer);
+                impl SseDecode for String {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut inner = <Vec<u8>>::sse_decode(deserializer);
+        return String::from_utf8(inner).unwrap();}
+                }
+                
+                impl SseDecode for bool {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {deserializer.cursor.read_u8().unwrap() != 0}
+                }
+                
+                impl SseDecode for crate::layout::Bounds {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_xMin = <f64>::sse_decode(deserializer);
+let mut var_yMin = <f64>::sse_decode(deserializer);
+let mut var_xMax = <f64>::sse_decode(deserializer);
+let mut var_yMax = <f64>::sse_decode(deserializer);
+return crate::layout::Bounds{x_min: var_xMin, y_min: var_yMin, x_max: var_xMax, y_max: var_yMax};}
+                }
+                
+                impl SseDecode for crate::drafting::DraftRequest {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_garment = <crate::drafting::GarmentKind>::sse_decode(deserializer);
+let mut var_bustMm = <f64>::sse_decode(deserializer);
+let mut var_waistMm = <f64>::sse_decode(deserializer);
+let mut var_hipMm = <f64>::sse_decode(deserializer);
+let mut var_shoulderMm = <f64>::sse_decode(deserializer);
+let mut var_blouseLengthMm = <f64>::sse_decode(deserializer);
+let mut var_bustLevelMm = <f64>::sse_decode(deserializer);
+let mut var_sleeveLengthMm = <f64>::sse_decode(deserializer);
+let mut var_sleeveRoundMm = <f64>::sse_decode(deserializer);
+let mut var_frontNeckMm = <f64>::sse_decode(deserializer);
+let mut var_backNeckMm = <f64>::sse_decode(deserializer);
+let mut var_armholeDepthMm = <f64>::sse_decode(deserializer);
+let mut var_skirtLengthMm = <f64>::sse_decode(deserializer);
+let mut var_kaliCount = <u32>::sse_decode(deserializer);
+let mut var_gheraMm = <f64>::sse_decode(deserializer);
+let mut var_waistEaseMm = <f64>::sse_decode(deserializer);
+let mut var_panelCount = <u32>::sse_decode(deserializer);
+let mut var_beltWidthMm = <f64>::sse_decode(deserializer);
+let mut var_kameezLengthMm = <f64>::sse_decode(deserializer);
+let mut var_acrossBackMm = <f64>::sse_decode(deserializer);
+let mut var_slitLengthMm = <f64>::sse_decode(deserializer);
+return crate::drafting::DraftRequest{garment: var_garment, bust_mm: var_bustMm, waist_mm: var_waistMm, hip_mm: var_hipMm, shoulder_mm: var_shoulderMm, blouse_length_mm: var_blouseLengthMm, bust_level_mm: var_bustLevelMm, sleeve_length_mm: var_sleeveLengthMm, sleeve_round_mm: var_sleeveRoundMm, front_neck_mm: var_frontNeckMm, back_neck_mm: var_backNeckMm, armhole_depth_mm: var_armholeDepthMm, skirt_length_mm: var_skirtLengthMm, kali_count: var_kaliCount, ghera_mm: var_gheraMm, waist_ease_mm: var_waistEaseMm, panel_count: var_panelCount, belt_width_mm: var_beltWidthMm, kameez_length_mm: var_kameezLengthMm, across_back_mm: var_acrossBackMm, slit_length_mm: var_slitLengthMm};}
+                }
+                
+                impl SseDecode for f64 {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {deserializer.cursor.read_f64::<NativeEndian>().unwrap()}
+                }
+                
+                impl SseDecode for crate::drafting::GarmentKind {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
             0 => crate::drafting::GarmentKind::SareeBlouse,
-            1 => crate::drafting::GarmentKind::Lehenga,
-            2 => crate::drafting::GarmentKind::Petticoat,
-            3 => crate::drafting::GarmentKind::Kameez,
+1 => crate::drafting::GarmentKind::Lehenga,
+2 => crate::drafting::GarmentKind::Petticoat,
+3 => crate::drafting::GarmentKind::Kameez,
             _ => unreachable!("Invalid variant for GarmentKind: {}", inner),
-        };
-    }
-}
-
-impl SseDecode for crate::panel::GrainLine {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_start = <crate::geometry::Point2>::sse_decode(deserializer);
-        let mut var_end = <crate::geometry::Point2>::sse_decode(deserializer);
-        return crate::panel::GrainLine {
-            start: var_start,
-            end: var_end,
-        };
-    }
-}
-
-impl SseDecode for i32 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_i32::<NativeEndian>().unwrap()
-    }
-}
-
-impl SseDecode for Vec<String> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
+        };}
+                }
+                
+                impl SseDecode for crate::panel::GrainLine {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_start = <crate::geometry::Point2>::sse_decode(deserializer);
+let mut var_end = <crate::geometry::Point2>::sse_decode(deserializer);
+return crate::panel::GrainLine{start: var_start, end: var_end};}
+                }
+                
+                impl SseDecode for i32 {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {deserializer.cursor.read_i32::<NativeEndian>().unwrap()}
+                }
+                
+                impl SseDecode for crate::gcode::JobOptions {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_scoreMarks = <bool>::sse_decode(deserializer);
+let mut var_punchNotches = <bool>::sse_decode(deserializer);
+return crate::gcode::JobOptions{score_marks: var_scoreMarks, punch_notches: var_punchNotches};}
+                }
+                
+                impl SseDecode for Vec<String> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<String>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::panel::Notch> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
+        for idx_ in 0..len_ { ans_.push(<String>::sse_decode(deserializer)); }
+        return ans_;}
+                }
+                
+                impl SseDecode for Vec<crate::panel::Notch> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::panel::Notch>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::panel::Panel2D> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
+        for idx_ in 0..len_ { ans_.push(<crate::panel::Notch>::sse_decode(deserializer)); }
+        return ans_;}
+                }
+                
+                impl SseDecode for Vec<crate::panel::Panel2D> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::panel::Panel2D>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::panel::PanelInput> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
+        for idx_ in 0..len_ { ans_.push(<crate::panel::Panel2D>::sse_decode(deserializer)); }
+        return ans_;}
+                }
+                
+                impl SseDecode for Vec<crate::panel::PanelInput> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::panel::PanelInput>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::layout::Placement> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
+        for idx_ in 0..len_ { ans_.push(<crate::panel::PanelInput>::sse_decode(deserializer)); }
+        return ans_;}
+                }
+                
+                impl SseDecode for Vec<crate::table::PlacedPiece> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::layout::Placement>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::geometry::Point2> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
+        for idx_ in 0..len_ { ans_.push(<crate::table::PlacedPiece>::sse_decode(deserializer)); }
+        return ans_;}
+                }
+                
+                impl SseDecode for Vec<crate::layout::Placement> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::geometry::Point2>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<u8> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
+        for idx_ in 0..len_ { ans_.push(<crate::layout::Placement>::sse_decode(deserializer)); }
+        return ans_;}
+                }
+                
+                impl SseDecode for Vec<crate::geometry::Point2> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<u8>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::gcode::Toolpath> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
+        for idx_ in 0..len_ { ans_.push(<crate::geometry::Point2>::sse_decode(deserializer)); }
+        return ans_;}
+                }
+                
+                impl SseDecode for Vec<u8> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::gcode::Toolpath>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for crate::gcode::MachineProfile {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_bedWidthMm = <f64>::sse_decode(deserializer);
-        let mut var_bedHeightMm = <f64>::sse_decode(deserializer);
-        let mut var_originCorner = <String>::sse_decode(deserializer);
-        let mut var_pwmMax = <u32>::sse_decode(deserializer);
-        return crate::gcode::MachineProfile {
-            bed_width_mm: var_bedWidthMm,
-            bed_height_mm: var_bedHeightMm,
-            origin_corner: var_originCorner,
-            pwm_max: var_pwmMax,
-        };
-    }
-}
-
-impl SseDecode for crate::gcode::MaterialProfile {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_kerfMm = <f64>::sse_decode(deserializer);
-        let mut var_feedCutMmMin = <f64>::sse_decode(deserializer);
-        let mut var_feedScoreMmMin = <f64>::sse_decode(deserializer);
-        let mut var_powerCut = <u32>::sse_decode(deserializer);
-        let mut var_powerScore = <u32>::sse_decode(deserializer);
-        return crate::gcode::MaterialProfile {
-            kerf_mm: var_kerfMm,
-            feed_cut_mm_min: var_feedCutMmMin,
-            feed_score_mm_min: var_feedScoreMmMin,
-            power_cut: var_powerCut,
-            power_score: var_powerScore,
-        };
-    }
-}
-
-impl SseDecode for crate::panel::Notch {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_t = <f64>::sse_decode(deserializer);
-        let mut var_id = <String>::sse_decode(deserializer);
-        return crate::panel::Notch {
-            t: var_t,
-            id: var_id,
-        };
-    }
-}
-
-impl SseDecode for Option<String> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<String>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::panel::GrainLine> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::panel::GrainLine>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<Vec<crate::geometry::Point2>> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<Vec<crate::geometry::Point2>>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for crate::panel::Panel2D {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_name = <String>::sse_decode(deserializer);
-        let mut var_stitchLine = <Vec<crate::geometry::Point2>>::sse_decode(deserializer);
-        let mut var_cutLine = <Vec<crate::geometry::Point2>>::sse_decode(deserializer);
-        let mut var_notches = <Vec<crate::panel::Notch>>::sse_decode(deserializer);
-        let mut var_grainline = <Option<crate::panel::GrainLine>>::sse_decode(deserializer);
-        let mut var_foldLine = <Option<Vec<crate::geometry::Point2>>>::sse_decode(deserializer);
-        let mut var_label = <Option<String>>::sse_decode(deserializer);
-        let mut var_cutCount = <u32>::sse_decode(deserializer);
-        let mut var_mirror = <bool>::sse_decode(deserializer);
-        let mut var_stitchLengthMm = <f64>::sse_decode(deserializer);
-        let mut var_cutLengthMm = <f64>::sse_decode(deserializer);
-        return crate::panel::Panel2D {
-            id: var_id,
-            name: var_name,
-            stitch_line: var_stitchLine,
-            cut_line: var_cutLine,
-            notches: var_notches,
-            grainline: var_grainline,
-            fold_line: var_foldLine,
-            label: var_label,
-            cut_count: var_cutCount,
-            mirror: var_mirror,
-            stitch_length_mm: var_stitchLengthMm,
-            cut_length_mm: var_cutLengthMm,
-        };
-    }
-}
-
-impl SseDecode for crate::panel::PanelInput {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_name = <String>::sse_decode(deserializer);
-        let mut var_stitchLine = <Vec<crate::geometry::Point2>>::sse_decode(deserializer);
-        let mut var_seamAllowanceMm = <f64>::sse_decode(deserializer);
-        let mut var_notches = <Vec<crate::panel::Notch>>::sse_decode(deserializer);
-        let mut var_grainline = <Option<crate::panel::GrainLine>>::sse_decode(deserializer);
-        let mut var_foldLine = <Option<Vec<crate::geometry::Point2>>>::sse_decode(deserializer);
-        let mut var_label = <Option<String>>::sse_decode(deserializer);
-        let mut var_cutCount = <u32>::sse_decode(deserializer);
-        let mut var_mirror = <bool>::sse_decode(deserializer);
-        return crate::panel::PanelInput {
-            id: var_id,
-            name: var_name,
-            stitch_line: var_stitchLine,
-            seam_allowance_mm: var_seamAllowanceMm,
-            notches: var_notches,
-            grainline: var_grainline,
-            fold_line: var_foldLine,
-            label: var_label,
-            cut_count: var_cutCount,
-            mirror: var_mirror,
-        };
-    }
-}
-
-impl SseDecode for crate::layout::Placement {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_offsetX = <f64>::sse_decode(deserializer);
-        let mut var_offsetY = <f64>::sse_decode(deserializer);
-        let mut var_bounds = <crate::layout::Bounds>::sse_decode(deserializer);
-        return crate::layout::Placement {
-            offset_x: var_offsetX,
-            offset_y: var_offsetY,
-            bounds: var_bounds,
-        };
-    }
-}
-
-impl SseDecode for crate::geometry::Point2 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_x = <f64>::sse_decode(deserializer);
-        let mut var_y = <f64>::sse_decode(deserializer);
-        return crate::geometry::Point2 { x: var_x, y: var_y };
-    }
-}
-
-impl SseDecode for crate::layout::SheetLayout {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_placements = <Vec<crate::layout::Placement>>::sse_decode(deserializer);
-        let mut var_widthMm = <f64>::sse_decode(deserializer);
-        let mut var_heightMm = <f64>::sse_decode(deserializer);
-        return crate::layout::SheetLayout {
-            placements: var_placements,
-            width_mm: var_widthMm,
-            height_mm: var_heightMm,
-        };
-    }
-}
-
-impl SseDecode for crate::gcode::Toolpath {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_intent = <crate::gcode::ToolpathIntent>::sse_decode(deserializer);
-        let mut var_points = <Vec<crate::geometry::Point2>>::sse_decode(deserializer);
-        let mut var_closed = <bool>::sse_decode(deserializer);
-        return crate::gcode::Toolpath {
-            intent: var_intent,
-            points: var_points,
-            closed: var_closed,
-        };
-    }
-}
-
-impl SseDecode for crate::gcode::ToolpathIntent {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut inner = <i32>::sse_decode(deserializer);
+        for idx_ in 0..len_ { ans_.push(<u8>::sse_decode(deserializer)); }
+        return ans_;}
+                }
+                
+                impl SseDecode for Vec<crate::gcode::Toolpath> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ { ans_.push(<crate::gcode::Toolpath>::sse_decode(deserializer)); }
+        return ans_;}
+                }
+                
+                impl SseDecode for crate::gcode::MachineProfile {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_bedWidthMm = <f64>::sse_decode(deserializer);
+let mut var_bedHeightMm = <f64>::sse_decode(deserializer);
+let mut var_originCorner = <String>::sse_decode(deserializer);
+let mut var_pwmMax = <u32>::sse_decode(deserializer);
+return crate::gcode::MachineProfile{bed_width_mm: var_bedWidthMm, bed_height_mm: var_bedHeightMm, origin_corner: var_originCorner, pwm_max: var_pwmMax};}
+                }
+                
+                impl SseDecode for crate::gcode::MaterialProfile {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_kerfMm = <f64>::sse_decode(deserializer);
+let mut var_feedCutMmMin = <f64>::sse_decode(deserializer);
+let mut var_feedScoreMmMin = <f64>::sse_decode(deserializer);
+let mut var_powerCut = <u32>::sse_decode(deserializer);
+let mut var_powerScore = <u32>::sse_decode(deserializer);
+return crate::gcode::MaterialProfile{kerf_mm: var_kerfMm, feed_cut_mm_min: var_feedCutMmMin, feed_score_mm_min: var_feedScoreMmMin, power_cut: var_powerCut, power_score: var_powerScore};}
+                }
+                
+                impl SseDecode for crate::panel::Notch {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_t = <f64>::sse_decode(deserializer);
+let mut var_id = <String>::sse_decode(deserializer);
+return crate::panel::Notch{t: var_t, id: var_id};}
+                }
+                
+                impl SseDecode for Option<String> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {if (<bool>::sse_decode(deserializer)) {
+                return Some(<String>::sse_decode(deserializer));
+            } else {
+                return None;
+            }}
+                }
+                
+                impl SseDecode for Option<crate::panel::GrainLine> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {if (<bool>::sse_decode(deserializer)) {
+                return Some(<crate::panel::GrainLine>::sse_decode(deserializer));
+            } else {
+                return None;
+            }}
+                }
+                
+                impl SseDecode for Option<Vec<crate::geometry::Point2>> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {if (<bool>::sse_decode(deserializer)) {
+                return Some(<Vec<crate::geometry::Point2>>::sse_decode(deserializer));
+            } else {
+                return None;
+            }}
+                }
+                
+                impl SseDecode for crate::panel::Panel2D {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_id = <String>::sse_decode(deserializer);
+let mut var_name = <String>::sse_decode(deserializer);
+let mut var_stitchLine = <Vec<crate::geometry::Point2>>::sse_decode(deserializer);
+let mut var_cutLine = <Vec<crate::geometry::Point2>>::sse_decode(deserializer);
+let mut var_notches = <Vec<crate::panel::Notch>>::sse_decode(deserializer);
+let mut var_grainline = <Option<crate::panel::GrainLine>>::sse_decode(deserializer);
+let mut var_foldLine = <Option<Vec<crate::geometry::Point2>>>::sse_decode(deserializer);
+let mut var_label = <Option<String>>::sse_decode(deserializer);
+let mut var_cutCount = <u32>::sse_decode(deserializer);
+let mut var_mirror = <bool>::sse_decode(deserializer);
+let mut var_stitchLengthMm = <f64>::sse_decode(deserializer);
+let mut var_cutLengthMm = <f64>::sse_decode(deserializer);
+return crate::panel::Panel2D{id: var_id, name: var_name, stitch_line: var_stitchLine, cut_line: var_cutLine, notches: var_notches, grainline: var_grainline, fold_line: var_foldLine, label: var_label, cut_count: var_cutCount, mirror: var_mirror, stitch_length_mm: var_stitchLengthMm, cut_length_mm: var_cutLengthMm};}
+                }
+                
+                impl SseDecode for crate::panel::PanelInput {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_id = <String>::sse_decode(deserializer);
+let mut var_name = <String>::sse_decode(deserializer);
+let mut var_stitchLine = <Vec<crate::geometry::Point2>>::sse_decode(deserializer);
+let mut var_seamAllowanceMm = <f64>::sse_decode(deserializer);
+let mut var_notches = <Vec<crate::panel::Notch>>::sse_decode(deserializer);
+let mut var_grainline = <Option<crate::panel::GrainLine>>::sse_decode(deserializer);
+let mut var_foldLine = <Option<Vec<crate::geometry::Point2>>>::sse_decode(deserializer);
+let mut var_label = <Option<String>>::sse_decode(deserializer);
+let mut var_cutCount = <u32>::sse_decode(deserializer);
+let mut var_mirror = <bool>::sse_decode(deserializer);
+return crate::panel::PanelInput{id: var_id, name: var_name, stitch_line: var_stitchLine, seam_allowance_mm: var_seamAllowanceMm, notches: var_notches, grainline: var_grainline, fold_line: var_foldLine, label: var_label, cut_count: var_cutCount, mirror: var_mirror};}
+                }
+                
+                impl SseDecode for crate::table::PlacedPiece {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_panel = <crate::panel::Panel2D>::sse_decode(deserializer);
+let mut var_panelIndex = <u32>::sse_decode(deserializer);
+let mut var_copyIndex = <u32>::sse_decode(deserializer);
+let mut var_copyTotal = <u32>::sse_decode(deserializer);
+let mut var_mirrored = <bool>::sse_decode(deserializer);
+let mut var_rotated = <bool>::sse_decode(deserializer);
+let mut var_sheet = <u32>::sse_decode(deserializer);
+let mut var_offsetX = <f64>::sse_decode(deserializer);
+let mut var_offsetY = <f64>::sse_decode(deserializer);
+let mut var_bounds = <crate::layout::Bounds>::sse_decode(deserializer);
+let mut var_fits = <bool>::sse_decode(deserializer);
+return crate::table::PlacedPiece{panel: var_panel, panel_index: var_panelIndex, copy_index: var_copyIndex, copy_total: var_copyTotal, mirrored: var_mirrored, rotated: var_rotated, sheet: var_sheet, offset_x: var_offsetX, offset_y: var_offsetY, bounds: var_bounds, fits: var_fits};}
+                }
+                
+                impl SseDecode for crate::layout::Placement {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_offsetX = <f64>::sse_decode(deserializer);
+let mut var_offsetY = <f64>::sse_decode(deserializer);
+let mut var_bounds = <crate::layout::Bounds>::sse_decode(deserializer);
+return crate::layout::Placement{offset_x: var_offsetX, offset_y: var_offsetY, bounds: var_bounds};}
+                }
+                
+                impl SseDecode for crate::geometry::Point2 {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_x = <f64>::sse_decode(deserializer);
+let mut var_y = <f64>::sse_decode(deserializer);
+return crate::geometry::Point2{x: var_x, y: var_y};}
+                }
+                
+                impl SseDecode for crate::layout::SheetLayout {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_placements = <Vec<crate::layout::Placement>>::sse_decode(deserializer);
+let mut var_widthMm = <f64>::sse_decode(deserializer);
+let mut var_heightMm = <f64>::sse_decode(deserializer);
+return crate::layout::SheetLayout{placements: var_placements, width_mm: var_widthMm, height_mm: var_heightMm};}
+                }
+                
+                impl SseDecode for crate::table::TableLayout {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_pieces = <Vec<crate::table::PlacedPiece>>::sse_decode(deserializer);
+let mut var_sheetCount = <u32>::sse_decode(deserializer);
+let mut var_widthMm = <f64>::sse_decode(deserializer);
+let mut var_heightMm = <f64>::sse_decode(deserializer);
+return crate::table::TableLayout{pieces: var_pieces, sheet_count: var_sheetCount, width_mm: var_widthMm, height_mm: var_heightMm};}
+                }
+                
+                impl SseDecode for crate::gcode::Toolpath {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_intent = <crate::gcode::ToolpathIntent>::sse_decode(deserializer);
+let mut var_points = <Vec<crate::geometry::Point2>>::sse_decode(deserializer);
+let mut var_closed = <bool>::sse_decode(deserializer);
+return crate::gcode::Toolpath{intent: var_intent, points: var_points, closed: var_closed};}
+                }
+                
+                impl SseDecode for crate::gcode::ToolpathIntent {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
             0 => crate::gcode::ToolpathIntent::Etch,
-            1 => crate::gcode::ToolpathIntent::Score,
-            2 => crate::gcode::ToolpathIntent::Hole,
-            3 => crate::gcode::ToolpathIntent::Cut,
+1 => crate::gcode::ToolpathIntent::Score,
+2 => crate::gcode::ToolpathIntent::Hole,
+3 => crate::gcode::ToolpathIntent::Cut,
             _ => unreachable!("Invalid variant for ToolpathIntent: {}", inner),
-        };
-    }
-}
-
-impl SseDecode for crate::gcode::ToolpathPlan {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_toolpaths = <Vec<crate::gcode::Toolpath>>::sse_decode(deserializer);
-        let mut var_totalLengthMm = <f64>::sse_decode(deserializer);
-        let mut var_estimatedTimeMin = <f64>::sse_decode(deserializer);
-        let mut var_fitsOnBed = <bool>::sse_decode(deserializer);
-        let mut var_issues = <Vec<String>>::sse_decode(deserializer);
-        return crate::gcode::ToolpathPlan {
-            toolpaths: var_toolpaths,
-            total_length_mm: var_totalLengthMm,
-            estimated_time_min: var_estimatedTimeMin,
-            fits_on_bed: var_fitsOnBed,
-            issues: var_issues,
-        };
-    }
-}
-
-impl SseDecode for u32 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_u32::<NativeEndian>().unwrap()
-    }
-}
-
-impl SseDecode for u8 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_u8().unwrap()
-    }
-}
-
-impl SseDecode for () {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {}
-}
-
-fn pde_ffi_dispatcher_primary_impl(
-    func_id: i32,
-    port: flutter_rust_bridge::for_generated::MessagePort,
-    ptr: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len: i32,
-    data_len: i32,
-) {
-    // Codec=Pde (Serialization + dispatch), see doc to use other codecs
-    match func_id {
-        6 => wire__crate__api__init_app_impl(port, ptr, rust_vec_len, data_len),
-        _ => unreachable!(),
-    }
-}
-
-fn pde_ffi_dispatcher_sync_impl(
-    func_id: i32,
-    ptr: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len: i32,
-    data_len: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    // Codec=Pde (Serialization + dispatch), see doc to use other codecs
-    match func_id {
-        1 => wire__crate__api__pattern__build_panel_impl(ptr, rust_vec_len, data_len),
-        2 => wire__crate__api__pattern__export_dxf_impl(ptr, rust_vec_len, data_len),
-        3 => wire__crate__api__pattern__export_svg_impl(ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__drafting__generate_garment_impl(ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__pattern__generate_gcode_impl(ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__pattern__notch_points_impl(ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__pattern__panel_bounds_impl(ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__pattern__panel_label_impl(ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__pattern__plan_toolpaths_impl(ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__drafting__sample_draft_request_impl(ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__pattern__sheet_layout_impl(ptr, rust_vec_len, data_len),
-        _ => unreachable!(),
-    }
-}
+        };}
+                }
+                
+                impl SseDecode for crate::gcode::ToolpathPlan {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {let mut var_toolpaths = <Vec<crate::gcode::Toolpath>>::sse_decode(deserializer);
+let mut var_totalLengthMm = <f64>::sse_decode(deserializer);
+let mut var_estimatedTimeMin = <f64>::sse_decode(deserializer);
+let mut var_fitsOnBed = <bool>::sse_decode(deserializer);
+let mut var_issues = <Vec<String>>::sse_decode(deserializer);
+return crate::gcode::ToolpathPlan{toolpaths: var_toolpaths, total_length_mm: var_totalLengthMm, estimated_time_min: var_estimatedTimeMin, fits_on_bed: var_fitsOnBed, issues: var_issues};}
+                }
+                
+                impl SseDecode for u32 {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {deserializer.cursor.read_u32::<NativeEndian>().unwrap()}
+                }
+                
+                impl SseDecode for u8 {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {deserializer.cursor.read_u8().unwrap()}
+                }
+                
+                impl SseDecode for () {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {}
+                }
+                
+                fn pde_ffi_dispatcher_primary_impl(
+                    func_id: i32,port: flutter_rust_bridge::for_generated::MessagePort,
+                    ptr: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+                    rust_vec_len: i32,
+                    data_len: i32,
+                )  {
+                    // Codec=Pde (Serialization + dispatch), see doc to use other codecs
+                    match func_id {
+                        7 => wire__crate__api__init_app_impl(port, ptr, rust_vec_len, data_len),
+                        _ => unreachable!(),
+                    }
+                }
+                
+                fn pde_ffi_dispatcher_sync_impl(
+                    func_id: i32,
+                    ptr: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+                    rust_vec_len: i32,
+                    data_len: i32,
+                ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+                    // Codec=Pde (Serialization + dispatch), see doc to use other codecs
+                    match func_id {
+                        1 => wire__crate__api__pattern__build_panel_impl(ptr, rust_vec_len, data_len),
+2 => wire__crate__api__pattern__export_dxf_impl(ptr, rust_vec_len, data_len),
+3 => wire__crate__api__pattern__export_svg_impl(ptr, rust_vec_len, data_len),
+4 => wire__crate__api__drafting__generate_garment_impl(ptr, rust_vec_len, data_len),
+5 => wire__crate__api__pattern__generate_gcode_impl(ptr, rust_vec_len, data_len),
+6 => wire__crate__api__pattern__generate_sheet_gcode_impl(ptr, rust_vec_len, data_len),
+8 => wire__crate__api__pattern__notch_points_impl(ptr, rust_vec_len, data_len),
+9 => wire__crate__api__pattern__panel_bounds_impl(ptr, rust_vec_len, data_len),
+10 => wire__crate__api__pattern__panel_label_impl(ptr, rust_vec_len, data_len),
+11 => wire__crate__api__pattern__plan_sheet_impl(ptr, rust_vec_len, data_len),
+12 => wire__crate__api__pattern__plan_toolpaths_impl(ptr, rust_vec_len, data_len),
+13 => wire__crate__api__drafting__sample_draft_request_impl(ptr, rust_vec_len, data_len),
+14 => wire__crate__api__pattern__sheet_layout_impl(ptr, rust_vec_len, data_len),
+15 => wire__crate__api__pattern__table_layout_impl(ptr, rust_vec_len, data_len),
+                        _ => unreachable!(),
+                    }
+                }
+                
 
 // Section: rust2dart
 
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::layout::Bounds {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.x_min.into_into_dart().into_dart(),
-            self.y_min.into_into_dart().into_dart(),
-            self.x_max.into_into_dart().into_dart(),
-            self.y_max.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::layout::Bounds {}
+            impl flutter_rust_bridge::IntoDart for crate::layout::Bounds {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.x_min.into_into_dart().into_dart(),
+self.y_min.into_into_dart().into_dart(),
+self.x_max.into_into_dart().into_dart(),
+self.y_max.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::layout::Bounds {}
 impl flutter_rust_bridge::IntoIntoDart<crate::layout::Bounds> for crate::layout::Bounds {
-    fn into_into_dart(self) -> crate::layout::Bounds {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::drafting::DraftRequest {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.garment.into_into_dart().into_dart(),
-            self.bust_mm.into_into_dart().into_dart(),
-            self.waist_mm.into_into_dart().into_dart(),
-            self.hip_mm.into_into_dart().into_dart(),
-            self.shoulder_mm.into_into_dart().into_dart(),
-            self.blouse_length_mm.into_into_dart().into_dart(),
-            self.bust_level_mm.into_into_dart().into_dart(),
-            self.sleeve_length_mm.into_into_dart().into_dart(),
-            self.sleeve_round_mm.into_into_dart().into_dart(),
-            self.front_neck_mm.into_into_dart().into_dart(),
-            self.back_neck_mm.into_into_dart().into_dart(),
-            self.armhole_depth_mm.into_into_dart().into_dart(),
-            self.skirt_length_mm.into_into_dart().into_dart(),
-            self.kali_count.into_into_dart().into_dart(),
-            self.ghera_mm.into_into_dart().into_dart(),
-            self.waist_ease_mm.into_into_dart().into_dart(),
-            self.panel_count.into_into_dart().into_dart(),
-            self.belt_width_mm.into_into_dart().into_dart(),
-            self.kameez_length_mm.into_into_dart().into_dart(),
-            self.across_back_mm.into_into_dart().into_dart(),
-            self.slit_length_mm.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::drafting::DraftRequest {}
-impl flutter_rust_bridge::IntoIntoDart<crate::drafting::DraftRequest>
-    for crate::drafting::DraftRequest
-{
-    fn into_into_dart(self) -> crate::drafting::DraftRequest {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::drafting::GarmentKind {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        match self {
-            Self::SareeBlouse => 0.into_dart(),
-            Self::Lehenga => 1.into_dart(),
-            Self::Petticoat => 2.into_dart(),
-            Self::Kameez => 3.into_dart(),
-            _ => unreachable!(),
+            fn into_into_dart(self) -> crate::layout::Bounds {
+                self
+            }
         }
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::drafting::GarmentKind {}
-impl flutter_rust_bridge::IntoIntoDart<crate::drafting::GarmentKind>
-    for crate::drafting::GarmentKind
-{
-    fn into_into_dart(self) -> crate::drafting::GarmentKind {
-        self
-    }
-}
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::panel::GrainLine {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.start.into_into_dart().into_dart(),
-            self.end.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::panel::GrainLine {}
+            impl flutter_rust_bridge::IntoDart for crate::drafting::DraftRequest {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.garment.into_into_dart().into_dart(),
+self.bust_mm.into_into_dart().into_dart(),
+self.waist_mm.into_into_dart().into_dart(),
+self.hip_mm.into_into_dart().into_dart(),
+self.shoulder_mm.into_into_dart().into_dart(),
+self.blouse_length_mm.into_into_dart().into_dart(),
+self.bust_level_mm.into_into_dart().into_dart(),
+self.sleeve_length_mm.into_into_dart().into_dart(),
+self.sleeve_round_mm.into_into_dart().into_dart(),
+self.front_neck_mm.into_into_dart().into_dart(),
+self.back_neck_mm.into_into_dart().into_dart(),
+self.armhole_depth_mm.into_into_dart().into_dart(),
+self.skirt_length_mm.into_into_dart().into_dart(),
+self.kali_count.into_into_dart().into_dart(),
+self.ghera_mm.into_into_dart().into_dart(),
+self.waist_ease_mm.into_into_dart().into_dart(),
+self.panel_count.into_into_dart().into_dart(),
+self.belt_width_mm.into_into_dart().into_dart(),
+self.kameez_length_mm.into_into_dart().into_dart(),
+self.across_back_mm.into_into_dart().into_dart(),
+self.slit_length_mm.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::drafting::DraftRequest {}
+impl flutter_rust_bridge::IntoIntoDart<crate::drafting::DraftRequest> for crate::drafting::DraftRequest {
+            fn into_into_dart(self) -> crate::drafting::DraftRequest {
+                self
+            }
+        }
+// Codec=Dco (DartCObject based), see doc to use other codecs
+            impl flutter_rust_bridge::IntoDart for crate::drafting::GarmentKind {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    match self {
+                    Self::SareeBlouse => 0.into_dart(),
+Self::Lehenga => 1.into_dart(),
+Self::Petticoat => 2.into_dart(),
+Self::Kameez => 3.into_dart(),
+                    _ => unreachable!(),
+                }
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::drafting::GarmentKind {}
+impl flutter_rust_bridge::IntoIntoDart<crate::drafting::GarmentKind> for crate::drafting::GarmentKind {
+            fn into_into_dart(self) -> crate::drafting::GarmentKind {
+                self
+            }
+        }
+// Codec=Dco (DartCObject based), see doc to use other codecs
+            impl flutter_rust_bridge::IntoDart for crate::panel::GrainLine {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.start.into_into_dart().into_dart(),
+self.end.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::panel::GrainLine {}
 impl flutter_rust_bridge::IntoIntoDart<crate::panel::GrainLine> for crate::panel::GrainLine {
-    fn into_into_dart(self) -> crate::panel::GrainLine {
-        self
-    }
-}
+            fn into_into_dart(self) -> crate::panel::GrainLine {
+                self
+            }
+        }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::gcode::MachineProfile {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.bed_width_mm.into_into_dart().into_dart(),
-            self.bed_height_mm.into_into_dart().into_dart(),
-            self.origin_corner.into_into_dart().into_dart(),
-            self.pwm_max.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::gcode::MachineProfile {}
-impl flutter_rust_bridge::IntoIntoDart<crate::gcode::MachineProfile>
-    for crate::gcode::MachineProfile
-{
-    fn into_into_dart(self) -> crate::gcode::MachineProfile {
-        self
-    }
-}
+            impl flutter_rust_bridge::IntoDart for crate::gcode::JobOptions {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.score_marks.into_into_dart().into_dart(),
+self.punch_notches.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::gcode::JobOptions {}
+impl flutter_rust_bridge::IntoIntoDart<crate::gcode::JobOptions> for crate::gcode::JobOptions {
+            fn into_into_dart(self) -> crate::gcode::JobOptions {
+                self
+            }
+        }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::gcode::MaterialProfile {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.kerf_mm.into_into_dart().into_dart(),
-            self.feed_cut_mm_min.into_into_dart().into_dart(),
-            self.feed_score_mm_min.into_into_dart().into_dart(),
-            self.power_cut.into_into_dart().into_dart(),
-            self.power_score.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::gcode::MaterialProfile {}
-impl flutter_rust_bridge::IntoIntoDart<crate::gcode::MaterialProfile>
-    for crate::gcode::MaterialProfile
-{
-    fn into_into_dart(self) -> crate::gcode::MaterialProfile {
-        self
-    }
-}
+            impl flutter_rust_bridge::IntoDart for crate::gcode::MachineProfile {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.bed_width_mm.into_into_dart().into_dart(),
+self.bed_height_mm.into_into_dart().into_dart(),
+self.origin_corner.into_into_dart().into_dart(),
+self.pwm_max.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::gcode::MachineProfile {}
+impl flutter_rust_bridge::IntoIntoDart<crate::gcode::MachineProfile> for crate::gcode::MachineProfile {
+            fn into_into_dart(self) -> crate::gcode::MachineProfile {
+                self
+            }
+        }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::panel::Notch {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.t.into_into_dart().into_dart(),
-            self.id.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::panel::Notch {}
+            impl flutter_rust_bridge::IntoDart for crate::gcode::MaterialProfile {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.kerf_mm.into_into_dart().into_dart(),
+self.feed_cut_mm_min.into_into_dart().into_dart(),
+self.feed_score_mm_min.into_into_dart().into_dart(),
+self.power_cut.into_into_dart().into_dart(),
+self.power_score.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::gcode::MaterialProfile {}
+impl flutter_rust_bridge::IntoIntoDart<crate::gcode::MaterialProfile> for crate::gcode::MaterialProfile {
+            fn into_into_dart(self) -> crate::gcode::MaterialProfile {
+                self
+            }
+        }
+// Codec=Dco (DartCObject based), see doc to use other codecs
+            impl flutter_rust_bridge::IntoDart for crate::panel::Notch {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.t.into_into_dart().into_dart(),
+self.id.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::panel::Notch {}
 impl flutter_rust_bridge::IntoIntoDart<crate::panel::Notch> for crate::panel::Notch {
-    fn into_into_dart(self) -> crate::panel::Notch {
-        self
-    }
-}
+            fn into_into_dart(self) -> crate::panel::Notch {
+                self
+            }
+        }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::panel::Panel2D {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.name.into_into_dart().into_dart(),
-            self.stitch_line.into_into_dart().into_dart(),
-            self.cut_line.into_into_dart().into_dart(),
-            self.notches.into_into_dart().into_dart(),
-            self.grainline.into_into_dart().into_dart(),
-            self.fold_line.into_into_dart().into_dart(),
-            self.label.into_into_dart().into_dart(),
-            self.cut_count.into_into_dart().into_dart(),
-            self.mirror.into_into_dart().into_dart(),
-            self.stitch_length_mm.into_into_dart().into_dart(),
-            self.cut_length_mm.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::panel::Panel2D {}
+            impl flutter_rust_bridge::IntoDart for crate::panel::Panel2D {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.id.into_into_dart().into_dart(),
+self.name.into_into_dart().into_dart(),
+self.stitch_line.into_into_dart().into_dart(),
+self.cut_line.into_into_dart().into_dart(),
+self.notches.into_into_dart().into_dart(),
+self.grainline.into_into_dart().into_dart(),
+self.fold_line.into_into_dart().into_dart(),
+self.label.into_into_dart().into_dart(),
+self.cut_count.into_into_dart().into_dart(),
+self.mirror.into_into_dart().into_dart(),
+self.stitch_length_mm.into_into_dart().into_dart(),
+self.cut_length_mm.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::panel::Panel2D {}
 impl flutter_rust_bridge::IntoIntoDart<crate::panel::Panel2D> for crate::panel::Panel2D {
-    fn into_into_dart(self) -> crate::panel::Panel2D {
-        self
-    }
-}
+            fn into_into_dart(self) -> crate::panel::Panel2D {
+                self
+            }
+        }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::panel::PanelInput {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.name.into_into_dart().into_dart(),
-            self.stitch_line.into_into_dart().into_dart(),
-            self.seam_allowance_mm.into_into_dart().into_dart(),
-            self.notches.into_into_dart().into_dart(),
-            self.grainline.into_into_dart().into_dart(),
-            self.fold_line.into_into_dart().into_dart(),
-            self.label.into_into_dart().into_dart(),
-            self.cut_count.into_into_dart().into_dart(),
-            self.mirror.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::panel::PanelInput {}
+            impl flutter_rust_bridge::IntoDart for crate::panel::PanelInput {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.id.into_into_dart().into_dart(),
+self.name.into_into_dart().into_dart(),
+self.stitch_line.into_into_dart().into_dart(),
+self.seam_allowance_mm.into_into_dart().into_dart(),
+self.notches.into_into_dart().into_dart(),
+self.grainline.into_into_dart().into_dart(),
+self.fold_line.into_into_dart().into_dart(),
+self.label.into_into_dart().into_dart(),
+self.cut_count.into_into_dart().into_dart(),
+self.mirror.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::panel::PanelInput {}
 impl flutter_rust_bridge::IntoIntoDart<crate::panel::PanelInput> for crate::panel::PanelInput {
-    fn into_into_dart(self) -> crate::panel::PanelInput {
-        self
-    }
-}
+            fn into_into_dart(self) -> crate::panel::PanelInput {
+                self
+            }
+        }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::layout::Placement {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.offset_x.into_into_dart().into_dart(),
-            self.offset_y.into_into_dart().into_dart(),
-            self.bounds.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::layout::Placement {}
+            impl flutter_rust_bridge::IntoDart for crate::table::PlacedPiece {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.panel.into_into_dart().into_dart(),
+self.panel_index.into_into_dart().into_dart(),
+self.copy_index.into_into_dart().into_dart(),
+self.copy_total.into_into_dart().into_dart(),
+self.mirrored.into_into_dart().into_dart(),
+self.rotated.into_into_dart().into_dart(),
+self.sheet.into_into_dart().into_dart(),
+self.offset_x.into_into_dart().into_dart(),
+self.offset_y.into_into_dart().into_dart(),
+self.bounds.into_into_dart().into_dart(),
+self.fits.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::table::PlacedPiece {}
+impl flutter_rust_bridge::IntoIntoDart<crate::table::PlacedPiece> for crate::table::PlacedPiece {
+            fn into_into_dart(self) -> crate::table::PlacedPiece {
+                self
+            }
+        }
+// Codec=Dco (DartCObject based), see doc to use other codecs
+            impl flutter_rust_bridge::IntoDart for crate::layout::Placement {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.offset_x.into_into_dart().into_dart(),
+self.offset_y.into_into_dart().into_dart(),
+self.bounds.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::layout::Placement {}
 impl flutter_rust_bridge::IntoIntoDart<crate::layout::Placement> for crate::layout::Placement {
-    fn into_into_dart(self) -> crate::layout::Placement {
-        self
-    }
-}
+            fn into_into_dart(self) -> crate::layout::Placement {
+                self
+            }
+        }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::geometry::Point2 {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.x.into_into_dart().into_dart(),
-            self.y.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::geometry::Point2 {}
+            impl flutter_rust_bridge::IntoDart for crate::geometry::Point2 {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.x.into_into_dart().into_dart(),
+self.y.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::geometry::Point2 {}
 impl flutter_rust_bridge::IntoIntoDart<crate::geometry::Point2> for crate::geometry::Point2 {
-    fn into_into_dart(self) -> crate::geometry::Point2 {
-        self
-    }
-}
+            fn into_into_dart(self) -> crate::geometry::Point2 {
+                self
+            }
+        }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::layout::SheetLayout {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.placements.into_into_dart().into_dart(),
-            self.width_mm.into_into_dart().into_dart(),
-            self.height_mm.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::layout::SheetLayout {}
+            impl flutter_rust_bridge::IntoDart for crate::layout::SheetLayout {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.placements.into_into_dart().into_dart(),
+self.width_mm.into_into_dart().into_dart(),
+self.height_mm.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::layout::SheetLayout {}
 impl flutter_rust_bridge::IntoIntoDart<crate::layout::SheetLayout> for crate::layout::SheetLayout {
-    fn into_into_dart(self) -> crate::layout::SheetLayout {
-        self
-    }
-}
+            fn into_into_dart(self) -> crate::layout::SheetLayout {
+                self
+            }
+        }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::gcode::Toolpath {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.intent.into_into_dart().into_dart(),
-            self.points.into_into_dart().into_dart(),
-            self.closed.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::gcode::Toolpath {}
+            impl flutter_rust_bridge::IntoDart for crate::table::TableLayout {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.pieces.into_into_dart().into_dart(),
+self.sheet_count.into_into_dart().into_dart(),
+self.width_mm.into_into_dart().into_dart(),
+self.height_mm.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::table::TableLayout {}
+impl flutter_rust_bridge::IntoIntoDart<crate::table::TableLayout> for crate::table::TableLayout {
+            fn into_into_dart(self) -> crate::table::TableLayout {
+                self
+            }
+        }
+// Codec=Dco (DartCObject based), see doc to use other codecs
+            impl flutter_rust_bridge::IntoDart for crate::gcode::Toolpath {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.intent.into_into_dart().into_dart(),
+self.points.into_into_dart().into_dart(),
+self.closed.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::gcode::Toolpath {}
 impl flutter_rust_bridge::IntoIntoDart<crate::gcode::Toolpath> for crate::gcode::Toolpath {
-    fn into_into_dart(self) -> crate::gcode::Toolpath {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::gcode::ToolpathIntent {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        match self {
-            Self::Etch => 0.into_dart(),
-            Self::Score => 1.into_dart(),
-            Self::Hole => 2.into_dart(),
-            Self::Cut => 3.into_dart(),
-            _ => unreachable!(),
+            fn into_into_dart(self) -> crate::gcode::Toolpath {
+                self
+            }
         }
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::gcode::ToolpathIntent {}
-impl flutter_rust_bridge::IntoIntoDart<crate::gcode::ToolpathIntent>
-    for crate::gcode::ToolpathIntent
-{
-    fn into_into_dart(self) -> crate::gcode::ToolpathIntent {
-        self
-    }
-}
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::gcode::ToolpathPlan {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.toolpaths.into_into_dart().into_dart(),
-            self.total_length_mm.into_into_dart().into_dart(),
-            self.estimated_time_min.into_into_dart().into_dart(),
-            self.fits_on_bed.into_into_dart().into_dart(),
-            self.issues.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::gcode::ToolpathPlan {}
+            impl flutter_rust_bridge::IntoDart for crate::gcode::ToolpathIntent {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    match self {
+                    Self::Etch => 0.into_dart(),
+Self::Score => 1.into_dart(),
+Self::Hole => 2.into_dart(),
+Self::Cut => 3.into_dart(),
+                    _ => unreachable!(),
+                }
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::gcode::ToolpathIntent {}
+impl flutter_rust_bridge::IntoIntoDart<crate::gcode::ToolpathIntent> for crate::gcode::ToolpathIntent {
+            fn into_into_dart(self) -> crate::gcode::ToolpathIntent {
+                self
+            }
+        }
+// Codec=Dco (DartCObject based), see doc to use other codecs
+            impl flutter_rust_bridge::IntoDart for crate::gcode::ToolpathPlan {
+                fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+                    [
+                    self.toolpaths.into_into_dart().into_dart(),
+self.total_length_mm.into_into_dart().into_dart(),
+self.estimated_time_min.into_into_dart().into_dart(),
+self.fits_on_bed.into_into_dart().into_dart(),
+self.issues.into_into_dart().into_dart()
+                ].into_dart()
+                }
+            }
+            impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::gcode::ToolpathPlan {}
 impl flutter_rust_bridge::IntoIntoDart<crate::gcode::ToolpathPlan> for crate::gcode::ToolpathPlan {
-    fn into_into_dart(self) -> crate::gcode::ToolpathPlan {
-        self
-    }
-}
+            fn into_into_dart(self) -> crate::gcode::ToolpathPlan {
+                self
+            }
+        }
 
-impl SseEncode for String {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<u8>>::sse_encode(self.into_bytes(), serializer);
-    }
-}
-
-impl SseEncode for bool {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_u8(self as _).unwrap();
-    }
-}
-
-impl SseEncode for crate::layout::Bounds {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <f64>::sse_encode(self.x_min, serializer);
-        <f64>::sse_encode(self.y_min, serializer);
-        <f64>::sse_encode(self.x_max, serializer);
-        <f64>::sse_encode(self.y_max, serializer);
-    }
-}
-
-impl SseEncode for crate::drafting::DraftRequest {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <crate::drafting::GarmentKind>::sse_encode(self.garment, serializer);
-        <f64>::sse_encode(self.bust_mm, serializer);
-        <f64>::sse_encode(self.waist_mm, serializer);
-        <f64>::sse_encode(self.hip_mm, serializer);
-        <f64>::sse_encode(self.shoulder_mm, serializer);
-        <f64>::sse_encode(self.blouse_length_mm, serializer);
-        <f64>::sse_encode(self.bust_level_mm, serializer);
-        <f64>::sse_encode(self.sleeve_length_mm, serializer);
-        <f64>::sse_encode(self.sleeve_round_mm, serializer);
-        <f64>::sse_encode(self.front_neck_mm, serializer);
-        <f64>::sse_encode(self.back_neck_mm, serializer);
-        <f64>::sse_encode(self.armhole_depth_mm, serializer);
-        <f64>::sse_encode(self.skirt_length_mm, serializer);
-        <u32>::sse_encode(self.kali_count, serializer);
-        <f64>::sse_encode(self.ghera_mm, serializer);
-        <f64>::sse_encode(self.waist_ease_mm, serializer);
-        <u32>::sse_encode(self.panel_count, serializer);
-        <f64>::sse_encode(self.belt_width_mm, serializer);
-        <f64>::sse_encode(self.kameez_length_mm, serializer);
-        <f64>::sse_encode(self.across_back_mm, serializer);
-        <f64>::sse_encode(self.slit_length_mm, serializer);
-    }
-}
-
-impl SseEncode for f64 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_f64::<NativeEndian>(self).unwrap();
-    }
-}
-
-impl SseEncode for crate::drafting::GarmentKind {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(
-            match self {
-                crate::drafting::GarmentKind::SareeBlouse => 0,
-                crate::drafting::GarmentKind::Lehenga => 1,
-                crate::drafting::GarmentKind::Petticoat => 2,
-                crate::drafting::GarmentKind::Kameez => 3,
-                _ => {
-                    unimplemented!("");
+                impl SseEncode for String {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<Vec<u8>>::sse_encode(self.into_bytes(), serializer);}
                 }
-            },
-            serializer,
-        );
-    }
-}
-
-impl SseEncode for crate::panel::GrainLine {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <crate::geometry::Point2>::sse_encode(self.start, serializer);
-        <crate::geometry::Point2>::sse_encode(self.end, serializer);
-    }
-}
-
-impl SseEncode for i32 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_i32::<NativeEndian>(self).unwrap();
-    }
-}
-
-impl SseEncode for Vec<String> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <String>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::panel::Notch> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::panel::Notch>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::panel::Panel2D> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::panel::Panel2D>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::panel::PanelInput> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::panel::PanelInput>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::layout::Placement> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::layout::Placement>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::geometry::Point2> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::geometry::Point2>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<u8> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <u8>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::gcode::Toolpath> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::gcode::Toolpath>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for crate::gcode::MachineProfile {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <f64>::sse_encode(self.bed_width_mm, serializer);
-        <f64>::sse_encode(self.bed_height_mm, serializer);
-        <String>::sse_encode(self.origin_corner, serializer);
-        <u32>::sse_encode(self.pwm_max, serializer);
-    }
-}
-
-impl SseEncode for crate::gcode::MaterialProfile {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <f64>::sse_encode(self.kerf_mm, serializer);
-        <f64>::sse_encode(self.feed_cut_mm_min, serializer);
-        <f64>::sse_encode(self.feed_score_mm_min, serializer);
-        <u32>::sse_encode(self.power_cut, serializer);
-        <u32>::sse_encode(self.power_score, serializer);
-    }
-}
-
-impl SseEncode for crate::panel::Notch {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <f64>::sse_encode(self.t, serializer);
-        <String>::sse_encode(self.id, serializer);
-    }
-}
-
-impl SseEncode for Option<String> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <String>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::panel::GrainLine> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::panel::GrainLine>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<Vec<crate::geometry::Point2>> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <Vec<crate::geometry::Point2>>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for crate::panel::Panel2D {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.name, serializer);
-        <Vec<crate::geometry::Point2>>::sse_encode(self.stitch_line, serializer);
-        <Vec<crate::geometry::Point2>>::sse_encode(self.cut_line, serializer);
-        <Vec<crate::panel::Notch>>::sse_encode(self.notches, serializer);
-        <Option<crate::panel::GrainLine>>::sse_encode(self.grainline, serializer);
-        <Option<Vec<crate::geometry::Point2>>>::sse_encode(self.fold_line, serializer);
-        <Option<String>>::sse_encode(self.label, serializer);
-        <u32>::sse_encode(self.cut_count, serializer);
-        <bool>::sse_encode(self.mirror, serializer);
-        <f64>::sse_encode(self.stitch_length_mm, serializer);
-        <f64>::sse_encode(self.cut_length_mm, serializer);
-    }
-}
-
-impl SseEncode for crate::panel::PanelInput {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.name, serializer);
-        <Vec<crate::geometry::Point2>>::sse_encode(self.stitch_line, serializer);
-        <f64>::sse_encode(self.seam_allowance_mm, serializer);
-        <Vec<crate::panel::Notch>>::sse_encode(self.notches, serializer);
-        <Option<crate::panel::GrainLine>>::sse_encode(self.grainline, serializer);
-        <Option<Vec<crate::geometry::Point2>>>::sse_encode(self.fold_line, serializer);
-        <Option<String>>::sse_encode(self.label, serializer);
-        <u32>::sse_encode(self.cut_count, serializer);
-        <bool>::sse_encode(self.mirror, serializer);
-    }
-}
-
-impl SseEncode for crate::layout::Placement {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <f64>::sse_encode(self.offset_x, serializer);
-        <f64>::sse_encode(self.offset_y, serializer);
-        <crate::layout::Bounds>::sse_encode(self.bounds, serializer);
-    }
-}
-
-impl SseEncode for crate::geometry::Point2 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <f64>::sse_encode(self.x, serializer);
-        <f64>::sse_encode(self.y, serializer);
-    }
-}
-
-impl SseEncode for crate::layout::SheetLayout {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::layout::Placement>>::sse_encode(self.placements, serializer);
-        <f64>::sse_encode(self.width_mm, serializer);
-        <f64>::sse_encode(self.height_mm, serializer);
-    }
-}
-
-impl SseEncode for crate::gcode::Toolpath {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <crate::gcode::ToolpathIntent>::sse_encode(self.intent, serializer);
-        <Vec<crate::geometry::Point2>>::sse_encode(self.points, serializer);
-        <bool>::sse_encode(self.closed, serializer);
-    }
-}
-
-impl SseEncode for crate::gcode::ToolpathIntent {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(
-            match self {
-                crate::gcode::ToolpathIntent::Etch => 0,
-                crate::gcode::ToolpathIntent::Score => 1,
-                crate::gcode::ToolpathIntent::Hole => 2,
-                crate::gcode::ToolpathIntent::Cut => 3,
-                _ => {
-                    unimplemented!("");
+                
+                impl SseEncode for bool {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {serializer.cursor.write_u8(self as _).unwrap();}
                 }
-            },
-            serializer,
-        );
-    }
-}
+                
+                impl SseEncode for crate::layout::Bounds {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<f64>::sse_encode(self.x_min, serializer);
+<f64>::sse_encode(self.y_min, serializer);
+<f64>::sse_encode(self.x_max, serializer);
+<f64>::sse_encode(self.y_max, serializer);}
+                }
+                
+                impl SseEncode for crate::drafting::DraftRequest {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<crate::drafting::GarmentKind>::sse_encode(self.garment, serializer);
+<f64>::sse_encode(self.bust_mm, serializer);
+<f64>::sse_encode(self.waist_mm, serializer);
+<f64>::sse_encode(self.hip_mm, serializer);
+<f64>::sse_encode(self.shoulder_mm, serializer);
+<f64>::sse_encode(self.blouse_length_mm, serializer);
+<f64>::sse_encode(self.bust_level_mm, serializer);
+<f64>::sse_encode(self.sleeve_length_mm, serializer);
+<f64>::sse_encode(self.sleeve_round_mm, serializer);
+<f64>::sse_encode(self.front_neck_mm, serializer);
+<f64>::sse_encode(self.back_neck_mm, serializer);
+<f64>::sse_encode(self.armhole_depth_mm, serializer);
+<f64>::sse_encode(self.skirt_length_mm, serializer);
+<u32>::sse_encode(self.kali_count, serializer);
+<f64>::sse_encode(self.ghera_mm, serializer);
+<f64>::sse_encode(self.waist_ease_mm, serializer);
+<u32>::sse_encode(self.panel_count, serializer);
+<f64>::sse_encode(self.belt_width_mm, serializer);
+<f64>::sse_encode(self.kameez_length_mm, serializer);
+<f64>::sse_encode(self.across_back_mm, serializer);
+<f64>::sse_encode(self.slit_length_mm, serializer);}
+                }
+                
+                impl SseEncode for f64 {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {serializer.cursor.write_f64::<NativeEndian>(self).unwrap();}
+                }
+                
+                impl SseEncode for crate::drafting::GarmentKind {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<i32>::sse_encode(match self {crate::drafting::GarmentKind::SareeBlouse => { 0 }
+crate::drafting::GarmentKind::Lehenga => { 1 }
+crate::drafting::GarmentKind::Petticoat => { 2 }
+crate::drafting::GarmentKind::Kameez => { 3 }
+ _ => { unimplemented!(""); }}, serializer);}
+                }
+                
+                impl SseEncode for crate::panel::GrainLine {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<crate::geometry::Point2>::sse_encode(self.start, serializer);
+<crate::geometry::Point2>::sse_encode(self.end, serializer);}
+                }
+                
+                impl SseEncode for i32 {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {serializer.cursor.write_i32::<NativeEndian>(self).unwrap();}
+                }
+                
+                impl SseEncode for crate::gcode::JobOptions {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<bool>::sse_encode(self.score_marks, serializer);
+<bool>::sse_encode(self.punch_notches, serializer);}
+                }
+                
+                impl SseEncode for Vec<String> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<i32>::sse_encode(self.len() as _, serializer);
+        for item in self { <String>::sse_encode(item, serializer); }}
+                }
+                
+                impl SseEncode for Vec<crate::panel::Notch> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<i32>::sse_encode(self.len() as _, serializer);
+        for item in self { <crate::panel::Notch>::sse_encode(item, serializer); }}
+                }
+                
+                impl SseEncode for Vec<crate::panel::Panel2D> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<i32>::sse_encode(self.len() as _, serializer);
+        for item in self { <crate::panel::Panel2D>::sse_encode(item, serializer); }}
+                }
+                
+                impl SseEncode for Vec<crate::panel::PanelInput> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<i32>::sse_encode(self.len() as _, serializer);
+        for item in self { <crate::panel::PanelInput>::sse_encode(item, serializer); }}
+                }
+                
+                impl SseEncode for Vec<crate::table::PlacedPiece> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<i32>::sse_encode(self.len() as _, serializer);
+        for item in self { <crate::table::PlacedPiece>::sse_encode(item, serializer); }}
+                }
+                
+                impl SseEncode for Vec<crate::layout::Placement> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<i32>::sse_encode(self.len() as _, serializer);
+        for item in self { <crate::layout::Placement>::sse_encode(item, serializer); }}
+                }
+                
+                impl SseEncode for Vec<crate::geometry::Point2> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<i32>::sse_encode(self.len() as _, serializer);
+        for item in self { <crate::geometry::Point2>::sse_encode(item, serializer); }}
+                }
+                
+                impl SseEncode for Vec<u8> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<i32>::sse_encode(self.len() as _, serializer);
+        for item in self { <u8>::sse_encode(item, serializer); }}
+                }
+                
+                impl SseEncode for Vec<crate::gcode::Toolpath> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<i32>::sse_encode(self.len() as _, serializer);
+        for item in self { <crate::gcode::Toolpath>::sse_encode(item, serializer); }}
+                }
+                
+                impl SseEncode for crate::gcode::MachineProfile {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<f64>::sse_encode(self.bed_width_mm, serializer);
+<f64>::sse_encode(self.bed_height_mm, serializer);
+<String>::sse_encode(self.origin_corner, serializer);
+<u32>::sse_encode(self.pwm_max, serializer);}
+                }
+                
+                impl SseEncode for crate::gcode::MaterialProfile {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<f64>::sse_encode(self.kerf_mm, serializer);
+<f64>::sse_encode(self.feed_cut_mm_min, serializer);
+<f64>::sse_encode(self.feed_score_mm_min, serializer);
+<u32>::sse_encode(self.power_cut, serializer);
+<u32>::sse_encode(self.power_score, serializer);}
+                }
+                
+                impl SseEncode for crate::panel::Notch {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<f64>::sse_encode(self.t, serializer);
+<String>::sse_encode(self.id, serializer);}
+                }
+                
+                impl SseEncode for Option<String> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<bool>::sse_encode(self.is_some(), serializer);
+                if let Some(value) = self {
+                    <String>::sse_encode(value, serializer);
+                }}
+                }
+                
+                impl SseEncode for Option<crate::panel::GrainLine> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<bool>::sse_encode(self.is_some(), serializer);
+                if let Some(value) = self {
+                    <crate::panel::GrainLine>::sse_encode(value, serializer);
+                }}
+                }
+                
+                impl SseEncode for Option<Vec<crate::geometry::Point2>> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<bool>::sse_encode(self.is_some(), serializer);
+                if let Some(value) = self {
+                    <Vec<crate::geometry::Point2>>::sse_encode(value, serializer);
+                }}
+                }
+                
+                impl SseEncode for crate::panel::Panel2D {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<String>::sse_encode(self.id, serializer);
+<String>::sse_encode(self.name, serializer);
+<Vec<crate::geometry::Point2>>::sse_encode(self.stitch_line, serializer);
+<Vec<crate::geometry::Point2>>::sse_encode(self.cut_line, serializer);
+<Vec<crate::panel::Notch>>::sse_encode(self.notches, serializer);
+<Option<crate::panel::GrainLine>>::sse_encode(self.grainline, serializer);
+<Option<Vec<crate::geometry::Point2>>>::sse_encode(self.fold_line, serializer);
+<Option<String>>::sse_encode(self.label, serializer);
+<u32>::sse_encode(self.cut_count, serializer);
+<bool>::sse_encode(self.mirror, serializer);
+<f64>::sse_encode(self.stitch_length_mm, serializer);
+<f64>::sse_encode(self.cut_length_mm, serializer);}
+                }
+                
+                impl SseEncode for crate::panel::PanelInput {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<String>::sse_encode(self.id, serializer);
+<String>::sse_encode(self.name, serializer);
+<Vec<crate::geometry::Point2>>::sse_encode(self.stitch_line, serializer);
+<f64>::sse_encode(self.seam_allowance_mm, serializer);
+<Vec<crate::panel::Notch>>::sse_encode(self.notches, serializer);
+<Option<crate::panel::GrainLine>>::sse_encode(self.grainline, serializer);
+<Option<Vec<crate::geometry::Point2>>>::sse_encode(self.fold_line, serializer);
+<Option<String>>::sse_encode(self.label, serializer);
+<u32>::sse_encode(self.cut_count, serializer);
+<bool>::sse_encode(self.mirror, serializer);}
+                }
+                
+                impl SseEncode for crate::table::PlacedPiece {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<crate::panel::Panel2D>::sse_encode(self.panel, serializer);
+<u32>::sse_encode(self.panel_index, serializer);
+<u32>::sse_encode(self.copy_index, serializer);
+<u32>::sse_encode(self.copy_total, serializer);
+<bool>::sse_encode(self.mirrored, serializer);
+<bool>::sse_encode(self.rotated, serializer);
+<u32>::sse_encode(self.sheet, serializer);
+<f64>::sse_encode(self.offset_x, serializer);
+<f64>::sse_encode(self.offset_y, serializer);
+<crate::layout::Bounds>::sse_encode(self.bounds, serializer);
+<bool>::sse_encode(self.fits, serializer);}
+                }
+                
+                impl SseEncode for crate::layout::Placement {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<f64>::sse_encode(self.offset_x, serializer);
+<f64>::sse_encode(self.offset_y, serializer);
+<crate::layout::Bounds>::sse_encode(self.bounds, serializer);}
+                }
+                
+                impl SseEncode for crate::geometry::Point2 {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<f64>::sse_encode(self.x, serializer);
+<f64>::sse_encode(self.y, serializer);}
+                }
+                
+                impl SseEncode for crate::layout::SheetLayout {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<Vec<crate::layout::Placement>>::sse_encode(self.placements, serializer);
+<f64>::sse_encode(self.width_mm, serializer);
+<f64>::sse_encode(self.height_mm, serializer);}
+                }
+                
+                impl SseEncode for crate::table::TableLayout {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<Vec<crate::table::PlacedPiece>>::sse_encode(self.pieces, serializer);
+<u32>::sse_encode(self.sheet_count, serializer);
+<f64>::sse_encode(self.width_mm, serializer);
+<f64>::sse_encode(self.height_mm, serializer);}
+                }
+                
+                impl SseEncode for crate::gcode::Toolpath {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<crate::gcode::ToolpathIntent>::sse_encode(self.intent, serializer);
+<Vec<crate::geometry::Point2>>::sse_encode(self.points, serializer);
+<bool>::sse_encode(self.closed, serializer);}
+                }
+                
+                impl SseEncode for crate::gcode::ToolpathIntent {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<i32>::sse_encode(match self {crate::gcode::ToolpathIntent::Etch => { 0 }
+crate::gcode::ToolpathIntent::Score => { 1 }
+crate::gcode::ToolpathIntent::Hole => { 2 }
+crate::gcode::ToolpathIntent::Cut => { 3 }
+ _ => { unimplemented!(""); }}, serializer);}
+                }
+                
+                impl SseEncode for crate::gcode::ToolpathPlan {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<Vec<crate::gcode::Toolpath>>::sse_encode(self.toolpaths, serializer);
+<f64>::sse_encode(self.total_length_mm, serializer);
+<f64>::sse_encode(self.estimated_time_min, serializer);
+<bool>::sse_encode(self.fits_on_bed, serializer);
+<Vec<String>>::sse_encode(self.issues, serializer);}
+                }
+                
+                impl SseEncode for u32 {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {serializer.cursor.write_u32::<NativeEndian>(self).unwrap();}
+                }
+                
+                impl SseEncode for u8 {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {serializer.cursor.write_u8(self).unwrap();}
+                }
+                
+                impl SseEncode for () {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {}
+                }
+                
 
-impl SseEncode for crate::gcode::ToolpathPlan {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::gcode::Toolpath>>::sse_encode(self.toolpaths, serializer);
-        <f64>::sse_encode(self.total_length_mm, serializer);
-        <f64>::sse_encode(self.estimated_time_min, serializer);
-        <bool>::sse_encode(self.fits_on_bed, serializer);
-        <Vec<String>>::sse_encode(self.issues, serializer);
-    }
-}
 
-impl SseEncode for u32 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_u32::<NativeEndian>(self).unwrap();
-    }
-}
+        
+        
+        #[cfg(not(target_family = "wasm"))]
+        mod io {
+            // This file is automatically generated, so please do not edit it.
+// @generated by `flutter_rust_bridge`@ 2.13.0.
 
-impl SseEncode for u8 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_u8(self).unwrap();
-    }
-}
 
-impl SseEncode for () {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {}
-}
 
-#[cfg(not(target_family = "wasm"))]
-mod io {
-    // This file is automatically generated, so please do not edit it.
-    // @generated by `flutter_rust_bridge`@ 2.13.0.
+// Section: imports
 
-    // Section: imports
+use flutter_rust_bridge::{Handler, IntoIntoDart};
+use flutter_rust_bridge::for_generated::{Lockable, transform_result_dco, Lifetimeable};
+use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, WriteBytesExt, ReadBytesExt};use super::*;
 
-    use super::*;
-    use flutter_rust_bridge::for_generated::byteorder::{
-        NativeEndian, ReadBytesExt, WriteBytesExt,
-    };
-    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
-    use flutter_rust_bridge::{Handler, IntoIntoDart};
+// Section: boilerplate
 
-    // Section: boilerplate
+flutter_rust_bridge::frb_generated_boilerplate_io!();
 
-    flutter_rust_bridge::frb_generated_boilerplate_io!();
-}
-#[cfg(not(target_family = "wasm"))]
-pub use io::*;
 
-/// cbindgen:ignore
-#[cfg(target_family = "wasm")]
-mod web {
-    // This file is automatically generated, so please do not edit it.
-    // @generated by `flutter_rust_bridge`@ 2.13.0.
+        }
+        #[cfg(not(target_family = "wasm"))]
+        pub use io::*;
+        
+        
+        /// cbindgen:ignore
+        #[cfg(target_family = "wasm")]
+        mod web {
+            // This file is automatically generated, so please do not edit it.
+// @generated by `flutter_rust_bridge`@ 2.13.0.
 
-    // Section: imports
 
-    use super::*;
-    use flutter_rust_bridge::for_generated::byteorder::{
-        NativeEndian, ReadBytesExt, WriteBytesExt,
-    };
-    use flutter_rust_bridge::for_generated::wasm_bindgen;
-    use flutter_rust_bridge::for_generated::wasm_bindgen::prelude::*;
-    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
-    use flutter_rust_bridge::{Handler, IntoIntoDart};
 
-    // Section: boilerplate
+// Section: imports
 
-    flutter_rust_bridge::frb_generated_boilerplate_web!();
-}
-#[cfg(target_family = "wasm")]
-pub use web::*;
+use flutter_rust_bridge::{Handler, IntoIntoDart};
+use flutter_rust_bridge::for_generated::{Lockable, transform_result_dco, Lifetimeable};
+use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, WriteBytesExt, ReadBytesExt};use super::*;
+                use flutter_rust_bridge::for_generated::wasm_bindgen;
+                use flutter_rust_bridge::for_generated::wasm_bindgen::prelude::*;
+
+
+// Section: boilerplate
+
+flutter_rust_bridge::frb_generated_boilerplate_web!();
+
+
+        }
+        #[cfg(target_family = "wasm")]
+        pub use web::*;
+        

@@ -6,6 +6,8 @@ import 'package:vesteera_desktop/theme/vesteera_theme.dart';
 import 'support/fake_pattern_engine.dart';
 
 void main() {
+  // The tooltip carries the platform's shortcut label, so match by prefix.
+  final laserTooltip = RegExp(r'^Laser job');
   Future<void> pumpStudio(WidgetTester tester, FakePatternEngine engine) {
     return tester.pumpWidget(
       MaterialApp(
@@ -40,10 +42,115 @@ void main() {
     expect(find.text('Panel 3'), findsWidgets);
   });
 
-  testWidgets('an oversized panel warns before writing a laser job', (tester) async {
+  testWidgets('an oversized panel warns before writing a laser job', (
+    tester,
+  ) async {
     await pumpStudio(tester, FakePatternEngine(fitsOnBed: false));
     await tester.pumpAndSettle();
 
-    expect(find.text('Does not fit the bed'), findsOneWidget);
+    expect(find.text('Too big for the table'), findsOneWidget);
+  });
+
+  testWidgets('the laser page previews the job and runs a dry run', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const job =
+        'G21\nM5\nG0 X10 Y10\nM3 S800\nG1 F1200\nG1 X70 Y10\nG1 X70 Y50\nM5\nM2\n';
+    await pumpStudio(tester, FakePatternEngine(gcode: job));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip(laserTooltip));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Laser job'), findsOneWidget);
+    expect(find.text('Preview only'), findsOneWidget);
+    expect(find.text('G1 X70 Y50'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Run simulation'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byTooltip('Pause'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pump();
+    expect(find.byTooltip('Run simulation'), findsOneWidget);
+  });
+
+  testWidgets('a laser job that does not fit cannot be saved', (tester) async {
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpStudio(
+      tester,
+      FakePatternEngine(
+        fitsOnBed: false,
+        gcode: 'G0 X10 Y10\nM3 S800\nG1 X20 Y20\n',
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(laserTooltip));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Does not fit the table.'), findsOneWidget);
+    final save = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Save G-code'),
+    );
+    expect(save.onPressed, isNull);
+  });
+
+  testWidgets('each copy is its own piece, and extra pages are offered', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    // One piece to a page, so the garment needs several pages.
+    await pumpStudio(tester, FakePatternEngine(piecesPerPage: 1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(laserTooltip));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Page 1'), findsOneWidget);
+    expect(find.text('Page 2'), findsOneWidget);
+    expect(find.textContaining('Cut page 1, then feed page 2'), findsOneWidget);
+    expect(find.text('Save page 1 G-code'), findsOneWidget);
+
+    await tester.tap(find.text('Page 2'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save page 2 G-code'), findsOneWidget);
+    expect(find.textContaining('this is the last page'), findsOneWidget);
+  });
+
+  testWidgets('the laser page says what is cut and what is left out', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final engine = FakePatternEngine();
+    await pumpStudio(tester, engine);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(laserTooltip));
+    await tester.pumpAndSettle();
+
+    expect(find.text('In the cut file'), findsOneWidget);
+    expect(find.text('Cut outline'), findsOneWidget);
+    expect(find.text('Not cut: on screen only'), findsOneWidget);
+    expect(find.text('Stitch line'), findsOneWidget);
+    expect(find.text('Labels'), findsOneWidget);
+    // Marks and punches are off until the tailor asks for them.
+    expect(engine.lastOptions!.scoreMarks, isFalse);
+    expect(engine.lastOptions!.punchNotches, isFalse);
   });
 }

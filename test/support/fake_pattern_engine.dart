@@ -2,7 +2,9 @@ import 'package:vesteera_desktop/engine/pattern_engine.dart';
 import 'package:vesteera_desktop/src/rust/drafting.dart';
 import 'package:vesteera_desktop/src/rust/geometry.dart';
 import 'package:vesteera_desktop/src/rust/gcode.dart';
+import 'package:vesteera_desktop/domain/piece_transform.dart';
 import 'package:vesteera_desktop/src/rust/layout.dart';
+import 'package:vesteera_desktop/src/rust/table.dart';
 import 'package:vesteera_desktop/src/rust/panel.dart';
 import 'package:vesteera_desktop/state/draft_controller.dart';
 
@@ -12,11 +14,30 @@ import 'package:vesteera_desktop/state/draft_controller.dart';
 /// The allowance here is a bounding-box expansion, not a true offset: these
 /// tests cover app behaviour, and the real geometry is tested in Rust.
 class FakePatternEngine implements PatternEngine {
-  FakePatternEngine({this.fitsOnBed = true});
+  FakePatternEngine({
+    this.fitsOnBed = true,
+    this.gcode,
+    this.piecesPerPage = 1000,
+  });
 
   final bool fitsOnBed;
 
+  /// What [buildPageGcode] returns. By default a comment naming the page,
+  /// which has no moves.
+  final String? gcode;
+
+  /// How many pieces the fake puts on a page before starting the next, so
+  /// tests can reach the multi-page flow without real packing.
+  final int piecesPerPage;
+
+  /// The table size the last layout or export was made for.
+  double? lastTableWidth;
+  double? lastTableHeight;
+
   int buildCalls = 0;
+
+  /// The bed the last G-code plan was made for.
+  MachineProfile? lastMachine;
 
   /// Seam allowance used the last time each panel id was built.
   final Map<String, double> allowanceById = <String, double>{};
@@ -43,64 +64,149 @@ class FakePatternEngine implements PatternEngine {
   }
 
   @override
-  SheetLayout layoutPanels(List<Panel2D> panels) {
-    final placements = <Placement>[];
-    var y = 0.0;
-    var width = 100.0;
-    for (final panel in panels) {
+  TableLayout tableLayout(
+    List<Panel2D> panels, {
+    required double tableWidthMm,
+    required double tableHeightMm,
+  }) {
+    lastTableWidth = tableWidthMm;
+    lastTableHeight = tableHeightMm;
+
+    // One piece per copy, stacked down the page. Mirrored panels make a pair.
+    final pieces = <PlacedPiece>[];
+    var slot = 0;
+    for (var index = 0; index < panels.length; index++) {
+      final panel = panels[index];
+      final total = panel.mirror
+          ? (panel.cutCount < 2 ? 2 : panel.cutCount)
+          : (panel.cutCount < 1 ? 1 : panel.cutCount);
       final bounds = _bounds(panel.stitchLine);
-      placements.add(
-        Placement(offsetX: 0, offsetY: y, bounds: bounds),
-      );
-      y += (bounds.yMax - bounds.yMin) + 50;
-      final panelWidth = bounds.xMax - bounds.xMin;
-      if (panelWidth > width) {
-        width = panelWidth;
+      final height = bounds.yMax - bounds.yMin;
+      for (var copy = 0; copy < total; copy++) {
+        final page = slot ~/ piecesPerPage;
+        final row = slot % piecesPerPage;
+        final mirrored = panel.mirror && copy.isOdd;
+        final offsetY = row * (height + 50) - bounds.yMin;
+        final raw = PlacedPiece(
+          panel: panel,
+          panelIndex: index,
+          copyIndex: copy,
+          copyTotal: total,
+          mirrored: mirrored,
+          rotated: false,
+          sheet: page,
+          offsetX: -bounds.xMin,
+          offsetY: offsetY,
+          bounds: bounds,
+          fits: fitsOnBed,
+        );
+        final placed = placePanel(panel, raw);
+        pieces.add(
+          PlacedPiece(
+            panel: Panel2D(
+              id: placed.id,
+              name: placed.name,
+              stitchLine: placed.stitchLine,
+              cutLine: placed.cutLine,
+              notches: placed.notches,
+              grainline: placed.grainline,
+              foldLine: placed.foldLine,
+              label: total > 1
+                  ? '${panel.name}\n${copy + 1} of $total'
+                  : panel.label,
+              cutCount: 1,
+              mirror: false,
+              stitchLengthMm: placed.stitchLengthMm,
+              cutLengthMm: placed.cutLengthMm,
+            ),
+            panelIndex: index,
+            copyIndex: copy,
+            copyTotal: total,
+            mirrored: mirrored,
+            rotated: false,
+            sheet: page,
+            offsetX: raw.offsetX,
+            offsetY: raw.offsetY,
+            bounds: _bounds(placed.stitchLine),
+            fits: fitsOnBed,
+          ),
+        );
+        slot++;
       }
     }
-    return SheetLayout(
-      placements: placements,
-      widthMm: width,
-      heightMm: y == 0 ? 800 : y,
+
+    return TableLayout(
+      pieces: pieces,
+      sheetCount: slot == 0 ? 1 : ((slot - 1) ~/ piecesPerPage) + 1,
+      widthMm: tableWidthMm,
+      heightMm: tableHeightMm,
     );
   }
 
   @override
-  String exportSvg(List<Panel2D> panels) => 'svg:${panels.length}';
+  String exportSvg(
+    List<Panel2D> panels, {
+    required double tableWidthMm,
+    required double tableHeightMm,
+  }) {
+    lastTableWidth = tableWidthMm;
+    lastTableHeight = tableHeightMm;
+    return 'svg:${panels.length}';
+  }
 
   @override
-  String exportDxf(List<Panel2D> panels) => 'dxf:${panels.length}';
+  String exportDxf(
+    List<Panel2D> panels, {
+    required double tableWidthMm,
+    required double tableHeightMm,
+  }) {
+    lastTableWidth = tableWidthMm;
+    lastTableHeight = tableHeightMm;
+    return 'dxf:${panels.length}';
+  }
 
   @override
   List<Point2> notchPoints(Panel2D panel) => [
-    for (final notch in panel.notches)
-      _pointAlong(panel.stitchLine, notch.t),
+    for (final notch in panel.notches) _pointAlong(panel.stitchLine, notch.t),
   ];
 
   @override
   String panelLabel(Panel2D panel) => panel.label ?? panel.name;
 
-  @override
-  ToolpathPlan planGcode(
-    Panel2D panel, {
-    MachineProfile machine = defaultMachine,
-    MaterialProfile material = defaultMaterial,
-  }) => ToolpathPlan(
-    toolpaths: const [],
-    totalLengthMm: 1200,
-    estimatedTimeMin: 0.6,
-    fitsOnBed: fitsOnBed,
-    issues: fitsOnBed
-        ? const <String>[]
-        : const ['X maximum 420.00 exceeds bed width 300.00'],
-  );
+  /// The job options the last plan was made with.
+  JobOptions? lastOptions;
 
   @override
-  String buildGcode(
-    Panel2D panel, {
-    MachineProfile machine = defaultMachine,
+  ToolpathPlan planPage(
+    List<Panel2D> panels, {
+    required int page,
+    required MachineProfile machine,
     MaterialProfile material = defaultMaterial,
-  }) => '; fake gcode for ${panel.id}';
+    JobOptions options = defaultJobOptions,
+  }) {
+    lastMachine = machine;
+    lastOptions = options;
+    return ToolpathPlan(
+      toolpaths: const [],
+      totalLengthMm: 1200,
+      estimatedTimeMin: 0.6,
+      fitsOnBed: fitsOnBed,
+      issues: fitsOnBed
+          ? const <String>[]
+          : const [
+              'Front bodice is 420 x 600 mm, larger than the 300 x 200 mm cutting table',
+            ],
+    );
+  }
+
+  @override
+  String buildPageGcode(
+    List<Panel2D> panels, {
+    required int page,
+    required MachineProfile machine,
+    MaterialProfile material = defaultMaterial,
+    JobOptions options = defaultJobOptions,
+  }) => gcode ?? '; fake gcode page ${page + 1}';
 
   @override
   DraftRequest sampleDraftRequest(GarmentKind garment) => DraftRequest(
@@ -133,7 +239,10 @@ class FakePatternEngine implements PatternEngine {
       throw StateError('Bust must be greater than zero');
     }
     return [
-      DraftController.blankPanel(name: 'Generated ${request.garment.name}', xOffset: 0),
+      DraftController.blankPanel(
+        name: 'Generated ${request.garment.name}',
+        xOffset: 0,
+      ),
     ];
   }
 

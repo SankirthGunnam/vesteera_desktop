@@ -2,21 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vesteera_desktop/domain/resolved_panel.dart';
 import 'package:vesteera_desktop/render/sheet_geometry.dart';
 import 'package:vesteera_desktop/render/sheet_viewport.dart';
+import 'package:vesteera_desktop/render/table_view.dart';
 import 'package:vesteera_desktop/src/rust/geometry.dart';
 import 'package:vesteera_desktop/src/rust/layout.dart';
 import 'package:vesteera_desktop/state/layer_visibility.dart';
 import 'package:vesteera_desktop/theme/vesteera_theme.dart';
 
-/// Calibration square origin, matching the SVG exporter.
-const Offset calibrationOriginMm = Offset(10, 10);
-
-/// Size of the printed calibration square, matching `layout.rs`.
-const double calibrationSizeMm = 100.0;
-
-/// Paints the drafting sheet: paper, grid, calibration, panels, and handles.
+/// Paints the cutting table: each page, its grid, every piece, and handles.
 ///
-/// Panels are drawn at the same sheet placement the SVG and DXF exporters use,
-/// so what is on screen is what will be cut. Everything is painted in pixels;
+/// Pieces are drawn where the SVG, DXF and laser job place them, so what is on
+/// screen is what will be cut. Everything is painted in pixels;
 /// millimetre coordinates are converted once through [viewport].
 class PatternPainter extends CustomPainter {
   const PatternPainter({
@@ -25,7 +20,7 @@ class PatternPainter extends CustomPainter {
     required this.layers,
     required this.selectedIndex,
     required this.selectedVertex,
-    required this.sheet,
+    required this.table,
     required this.colors,
   });
 
@@ -34,65 +29,99 @@ class PatternPainter extends CustomPainter {
   final LayerVisibility layers;
   final int? selectedIndex;
   final int? selectedVertex;
-  final SheetLayout sheet;
+  final TableView table;
   final StudioColors colors;
 
   Offset _pixels(Point2 point, Placement placement) =>
       viewport.toPixels(placedMillimetres(point, placement));
 
+  Rect _pageRect(int page) => Rect.fromPoints(
+    viewport.toPixels(Offset(0, table.topOf(page))),
+    viewport.toPixels(
+      Offset(table.widthMm, table.topOf(page) + table.heightMm),
+    ),
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = colors.raised);
+    canvas.drawRect(Offset.zero & size, Paint()..color = colors.background);
 
-    final sheetRect = Rect.fromPoints(
-      viewport.toPixels(const Offset(0, 0)),
-      viewport.toPixels(Offset(sheet.widthMm, sheet.heightMm)),
-    );
+    for (var page = 0; page < table.pageCount; page++) {
+      final sheetRect = _pageRect(page);
+      canvas.drawRect(sheetRect, Paint()..color = PatternLayerColors.sheet);
+      _paintGrid(canvas, size, sheetRect, page);
+      canvas.drawRect(
+        sheetRect,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = colors.border,
+      );
+      if (table.pageCount > 1) {
+        _paintPageCaption(canvas, sheetRect, page);
+      }
+    }
 
-    canvas.drawRect(sheetRect, Paint()..color = PatternLayerColors.sheet);
-    _paintGrid(canvas, size, sheetRect);
-    canvas.drawRect(
-      sheetRect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = colors.border,
-    );
-
-    canvas.save();
-    canvas.clipRect(sheetRect);
-    _paintCalibration(canvas);
-    for (var index = 0; index < panels.length; index++) {
+    // Pieces are not clipped to their page, so one that is too big for the
+    // table is seen hanging over the edge rather than hidden.
+    for (final piece in panels) {
       _paintPanel(
         canvas,
-        panels[index],
-        index == selectedIndex,
-        index == selectedIndex ? selectedVertex : null,
+        piece,
+        piece.panelIndex == selectedIndex,
+        piece.panelIndex == selectedIndex && piece.copyIndex == 0
+            ? selectedVertex
+            : null,
       );
     }
-    canvas.restore();
+  }
+
+  void _paintPageCaption(Canvas canvas, Rect sheetRect, int page) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: 'Page ${page + 1} of ${table.pageCount}',
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: colors.textSecondary,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    painter.paint(
+      canvas,
+      Offset(sheetRect.left, sheetRect.top - painter.height - 6),
+    );
   }
 
   /// Mild grid in millimetres, coarsened when zoomed out so it stays readable.
-  void _paintGrid(Canvas canvas, Size size, Rect sheetRect) {
+  void _paintGrid(Canvas canvas, Size size, Rect sheetRect, int page) {
     final minorStep = viewport.scale * 10 >= 6 ? 10.0 : 50.0;
     final majorStep = minorStep * 5;
-    final visible = viewport.visibleMillimetres(size).intersect(
-      Rect.fromLTWH(0, 0, sheet.widthMm, sheet.heightMm),
-    );
+    final top = table.topOf(page);
+    // Work in the page's own millimetres, then shift down to its place.
+    final visible = viewport
+        .visibleMillimetres(size)
+        .shift(Offset(0, -top))
+        .intersect(Rect.fromLTWH(0, 0, table.widthMm, table.heightMm));
     if (visible.isEmpty) {
       return;
     }
 
+    // Thin on purpose: layer colours must stay at 3:1 against the major grid.
     final minorPaint = Paint()
-      ..color = colors.border.withValues(alpha: 0.55)
-      ..strokeWidth = 1;
+      ..color = PatternLayerColors.gridMinor
+      ..strokeWidth = 0.5;
     final majorPaint = Paint()
-      ..color = colors.border
-      ..strokeWidth = 1;
+      ..color = PatternLayerColors.gridMajor
+      ..strokeWidth = 0.9;
 
-    for (var x = visible.left - visible.left % minorStep; x <= visible.right; x += minorStep) {
-      if (x < 0 || x > sheet.widthMm) {
+    for (
+      var x = visible.left - visible.left % minorStep;
+      x <= visible.right;
+      x += minorStep
+    ) {
+      if (x < 0 || x > table.widthMm) {
         continue;
       }
       final px = viewport.toPixels(Offset(x, 0)).dx;
@@ -104,11 +133,15 @@ class PatternPainter extends CustomPainter {
       );
     }
 
-    for (var y = visible.top - visible.top % minorStep; y <= visible.bottom; y += minorStep) {
-      if (y < 0 || y > sheet.heightMm) {
+    for (
+      var y = visible.top - visible.top % minorStep;
+      y <= visible.bottom;
+      y += minorStep
+    ) {
+      if (y < 0 || y > table.heightMm) {
         continue;
       }
-      final py = viewport.toPixels(Offset(0, y)).dy;
+      final py = viewport.toPixels(Offset(0, top + y)).dy;
       final isMajor = (y % majorStep).abs() < 1e-6;
       canvas.drawLine(
         Offset(sheetRect.left, py),
@@ -116,39 +149,6 @@ class PatternPainter extends CustomPainter {
         isMajor ? majorPaint : minorPaint,
       );
     }
-  }
-
-  void _paintCalibration(Canvas canvas) {
-    final rect = Rect.fromPoints(
-      viewport.toPixels(calibrationOriginMm),
-      viewport.toPixels(
-        calibrationOriginMm + const Offset(calibrationSizeMm, calibrationSizeMm),
-      ),
-    );
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = PatternLayerColors.text,
-    );
-
-    final painter = TextPainter(
-      text: const TextSpan(
-        text: '100mm Calibration',
-        style: TextStyle(
-          fontSize: 11,
-          color: PatternLayerColors.text,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      textAlign: TextAlign.center,
-      textDirection: TextDirection.ltr,
-    )..layout();
-    painter.paint(
-      canvas,
-      Offset(rect.center.dx - painter.width / 2, rect.bottom + 6),
-    );
   }
 
   void _paintPanel(
@@ -159,6 +159,15 @@ class PatternPainter extends CustomPainter {
   ) {
     final panel = resolved.panel;
     final placement = resolved.placement;
+
+    if (!resolved.fits) {
+      final pixels = [
+        for (final point in panel.cutLine) _pixels(point, placement),
+      ];
+      if (pixels.isNotEmpty) {
+        _paintSelectionBox(canvas, _bounds(pixels), VesteeraPalette.error);
+      }
+    }
 
     if (layers.isVisible(PatternLayer.allowance)) {
       canvas.drawPath(
@@ -181,7 +190,9 @@ class PatternPainter extends CustomPainter {
     }
 
     final foldLine = panel.foldLine;
-    if (layers.isVisible(PatternLayer.fold) && foldLine != null && foldLine.length >= 2) {
+    if (layers.isVisible(PatternLayer.fold) &&
+        foldLine != null &&
+        foldLine.length >= 2) {
       _drawDashedPolyline(
         canvas,
         foldLine,
@@ -209,26 +220,85 @@ class PatternPainter extends CustomPainter {
     }
 
     if (selected) {
-      canvas.drawPath(
-        _closedPath(panel.stitchLine, placement),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = colors.accent,
-      );
-      final handlePaint = Paint()..color = colors.accent;
-      for (var i = 0; i < panel.stitchLine.length; i++) {
-        final px = _pixels(panel.stitchLine[i], placement);
-        final selectedHandle = i == selectedVertex;
-        canvas.drawRect(
-          Rect.fromCenter(
-            center: px,
-            width: selectedHandle ? 10 : 6,
-            height: selectedHandle ? 10 : 6,
-          ),
-          handlePaint,
+      final pixels = [
+        for (final point in panel.stitchLine) _pixels(point, placement),
+      ];
+      if (pixels.isNotEmpty) {
+        _paintSelectionBox(
+          canvas,
+          _bounds(pixels),
+          PatternLayerColors.selectionBox,
         );
       }
+      // Only the first copy is edited; the others follow it.
+      if (resolved.copyIndex != 0) {
+        return;
+      }
+      // Yellow is only 1.3:1 on the sheet, so handles carry a dark outline.
+      final fill = Paint()..color = colors.accent;
+      final outline = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..color = PatternLayerColors.dimension;
+      for (var i = 0; i < pixels.length; i++) {
+        final size = i == selectedVertex ? 13.0 : 9.0;
+        final rect = Rect.fromCenter(
+          center: pixels[i],
+          width: size,
+          height: size,
+        );
+        canvas.drawRect(rect, fill);
+        canvas.drawRect(rect, outline);
+      }
+    }
+  }
+
+  Rect _bounds(List<Offset> points) {
+    var rect = Rect.fromPoints(points.first, points.first);
+    for (final point in points) {
+      rect = rect.expandToInclude(Rect.fromPoints(point, point));
+    }
+    return rect;
+  }
+
+  /// Dashed box with corner ticks around the selected panel.
+  void _paintSelectionBox(Canvas canvas, Rect rect, Color color) {
+    final box = rect.inflate(10);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = color;
+    const dash = 5.0;
+    const gap = 4.0;
+    void line(Offset from, Offset to) {
+      final length = (to - from).distance;
+      final direction = (to - from) / length;
+      for (var d = 0.0; d < length; d += dash + gap) {
+        canvas.drawLine(
+          from + direction * d,
+          from + direction * (d + dash).clamp(0, length),
+          paint,
+        );
+      }
+    }
+
+    line(box.topLeft, box.topRight);
+    line(box.topRight, box.bottomRight);
+    line(box.bottomRight, box.bottomLeft);
+    line(box.bottomLeft, box.topLeft);
+    final tick = Paint()
+      ..strokeWidth = 2
+      ..color = color;
+    for (final corner in [
+      box.topLeft,
+      box.topRight,
+      box.bottomLeft,
+      box.bottomRight,
+    ]) {
+      canvas.drawRect(
+        Rect.fromCenter(center: corner, width: 4, height: 4),
+        tick,
+      );
     }
   }
 
@@ -295,10 +365,21 @@ class PatternPainter extends CustomPainter {
     }
   }
 
-  void _drawGrainline(Canvas canvas, Point2 start, Point2 end, Placement placement) {
+  void _drawGrainline(
+    Canvas canvas,
+    Point2 start,
+    Point2 end,
+    Placement placement,
+  ) {
     final from = _pixels(start, placement);
     final to = _pixels(end, placement);
-    _drawDashedPolyline(canvas, [start, end], placement, PatternLayerColors.grain, const [5, 5]);
+    _drawDashedPolyline(
+      canvas,
+      [start, end],
+      placement,
+      PatternLayerColors.grain,
+      const [5, 5],
+    );
 
     final delta = to - from;
     final length = delta.distance;
@@ -337,8 +418,8 @@ class PatternPainter extends CustomPainter {
   }
 
   void _drawLabel(Canvas canvas, ResolvedPanel resolved) {
+    // Already in pixels: _boundsOf maps every point through the viewport.
     final bounds = _boundsOf(resolved.panel.stitchLine, resolved.placement);
-    final position = viewport.toPixels(Offset(bounds.center.dx, bounds.bottom));
 
     final painter = TextPainter(
       text: TextSpan(
@@ -354,10 +435,23 @@ class PatternPainter extends CustomPainter {
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: 220);
 
-    final origin = Offset(
-      position.dx - painter.width / 2,
-      position.dy + 10,
-    );
+    // Sit inside the panel when the label fits there, so it cannot be mistaken
+    // for a neighbour's; thin panels such as belts and plackets hang it below.
+    final fitsInside =
+        bounds.width >= painter.width + 24 &&
+        bounds.height >= painter.height + 24;
+    final paper = _pageRect(resolved.page);
+    final centredX = bounds.center.dx - painter.width / 2;
+    final below = bounds.bottom + 10;
+    final above = bounds.top - 10 - painter.height;
+    final double y = fitsInside
+        ? bounds.center.dy - painter.height / 2
+        // Hang it below, unless that runs off the sheet, then go above.
+        : (below + painter.height + 4 <= paper.bottom ? below : above);
+    // Keep the whole plate on the paper so the sheet edge never cuts a label.
+    final minX = paper.left + 6;
+    final maxX = paper.right - painter.width - 6;
+    final origin = Offset(maxX < minX ? minX : centredX.clamp(minX, maxX), y);
 
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -400,7 +494,7 @@ class PatternPainter extends CustomPainter {
         oldDelegate.layers != layers ||
         oldDelegate.selectedIndex != selectedIndex ||
         oldDelegate.selectedVertex != selectedVertex ||
-        oldDelegate.sheet != sheet ||
+        oldDelegate.table != table ||
         oldDelegate.colors != colors;
   }
 }

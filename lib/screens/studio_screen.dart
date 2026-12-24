@@ -1,13 +1,18 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vesteera_desktop/engine/pattern_engine.dart';
 import 'package:vesteera_desktop/render/hit_testing.dart';
+import 'package:vesteera_desktop/domain/piece_transform.dart';
 import 'package:vesteera_desktop/render/pattern_painter.dart';
 import 'package:vesteera_desktop/render/sheet_geometry.dart';
 import 'package:vesteera_desktop/render/sheet_viewport.dart';
 import 'package:vesteera_desktop/services/export_service.dart';
 import 'package:vesteera_desktop/src/rust/panel.dart';
+import 'package:vesteera_desktop/screens/laser_screen.dart';
 import 'package:vesteera_desktop/state/draft_controller.dart';
+import 'package:vesteera_desktop/state/machine_settings.dart';
 import 'package:vesteera_desktop/theme/vesteera_theme.dart';
 import 'package:vesteera_desktop/widgets/inspector_panel.dart';
 import 'package:vesteera_desktop/widgets/layer_toggles.dart';
@@ -35,6 +40,7 @@ class _StudioScreenState extends State<StudioScreen> {
   late final DraftController _controller = DraftController(
     widget.engine,
     panels: widget.panels,
+    settings: MachineScope.maybeOf(context),
   );
 
   SheetViewport? _viewport;
@@ -43,11 +49,80 @@ class _StudioScreenState extends State<StudioScreen> {
   double _gestureBaseScale = 1;
   int? _dragVertex;
   MouseCursor _canvasCursor = SystemMouseCursors.precise;
+  final FocusNode _shortcutFocus = FocusNode(debugLabel: 'studio shortcuts');
+
+  @override
+  void initState() {
+    super.initState();
+    final drafted = widget.panels;
+    if (drafted != null && drafted.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        _showMessage(
+          'Drafted ${drafted.length} panels for ${widget.title}. '
+          'Drag a handle on the canvas to fit the pattern to the customer.',
+        );
+      });
+    }
+  }
 
   @override
   void dispose() {
+    _shortcutFocus.dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  void _runCommand(_StudioIntent intent) {
+    switch (intent.command) {
+      case _StudioCommand.undo:
+        _undo();
+      case _StudioCommand.redo:
+        _controller.redo();
+      case _StudioCommand.zoomIn:
+        _zoom(SheetViewport.defaultZoomStep);
+      case _StudioCommand.zoomOut:
+        _zoom(1 / SheetViewport.defaultZoomStep);
+      case _StudioCommand.fit:
+        setState(() => _fitRequested = true);
+      case _StudioCommand.laser:
+        _openLaser();
+      case _StudioCommand.deletePanel:
+        if (_controller.hasPanels) {
+          deleteSelectedWithUndo(context, _controller);
+        }
+      case _StudioCommand.nudge:
+        _controller.nudgeSelectedVertex(intent.dx, intent.dy);
+    }
+  }
+
+  /// Undo, and drop a lingering "Deleted ... Undo" prompt it has made stale.
+  void _undo() {
+    _controller.undo();
+    ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+  }
+
+  bool _commandEnabled(_StudioIntent intent) {
+    if (_isEditingText()) {
+      return false;
+    }
+    switch (intent.command) {
+      case _StudioCommand.nudge:
+        return _controller.selectedVertex != null;
+      case _StudioCommand.undo:
+        return _controller.canUndo;
+      case _StudioCommand.redo:
+        return _controller.canRedo;
+      case _StudioCommand.deletePanel:
+      case _StudioCommand.laser:
+        return _controller.hasPanels;
+      case _StudioCommand.zoomIn:
+      case _StudioCommand.zoomOut:
+      case _StudioCommand.fit:
+        return true;
+    }
   }
 
   void _zoom(double factor) {
@@ -113,43 +188,6 @@ class _StudioScreenState extends State<StudioScreen> {
     }
   }
 
-  Future<void> _exportGcode() async {
-    final panel = _controller.selectedPanel;
-    if (panel == null) {
-      _showMessage('Select a panel to write a laser job.');
-      return;
-    }
-    final plan = _controller.planSelectedGcode();
-    if (plan == null) {
-      return;
-    }
-    if (!plan.fitsOnBed) {
-      _showMessage('Panel does not fit the bed: ${plan.issues.join('; ')}');
-      return;
-    }
-    final gcode = _controller.buildSelectedGcode();
-    if (gcode == null) {
-      return;
-    }
-    try {
-      final file = await ExportService.save(
-        suggestedName: '${panel.id}.nc',
-        contents: gcode,
-        typeLabel: 'G-code',
-        extensions: const ['nc', 'gcode'],
-      );
-      if (!mounted || file == null) {
-        return;
-      }
-      _showMessage('G-code saved to ${file.path}');
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-      _showMessage('G-code export failed: $error');
-    }
-  }
-
   CanvasHit _hitAt(Offset canvasPixels, SheetViewport viewport) {
     return hitTestSheet(
       canvasPixels: canvasPixels,
@@ -172,6 +210,8 @@ class _StudioScreenState extends State<StudioScreen> {
   }
 
   void _onScaleStart(ScaleStartDetails details, SheetViewport viewport) {
+    // Clicking the canvas leaves any text field and returns the keyboard here.
+    _shortcutFocus.requestFocus();
     _gestureBaseScale = viewport.scale;
     final hit = _hitAt(details.localFocalPoint, viewport);
     switch (hit) {
@@ -210,14 +250,27 @@ class _StudioScreenState extends State<StudioScreen> {
     Offset canvasPixels,
     SheetViewport viewport,
   ) {
-    final resolved = _controller.resolved;
     final selected = _controller.selectedIndex;
-    if (selected == null || selected < 0 || selected >= resolved.length) {
+    if (selected == null) {
       return;
     }
-    final sheet = viewport.toMillimetres(canvasPixels);
-    final point = panelMillimetres(sheet, resolved[selected].placement);
-    _controller.moveSelectedVertex(vertexIndex, point);
+    // Handles live on the first copy; every copy follows the edit.
+    final handleSide = _controller.resolved.where(
+      (piece) => piece.panelIndex == selected && piece.copyIndex == 0,
+    );
+    if (handleSide.isEmpty || handleSide.first.piece == null) {
+      return;
+    }
+    final resolved = handleSide.first;
+    final canvasMm = viewport.toMillimetres(canvasPixels);
+    // Undo the page's place on the canvas, then the piece's turn and shift.
+    final onTable =
+        canvasMm -
+        Offset(resolved.placement.offsetX, resolved.placement.offsetY);
+    _controller.moveSelectedVertex(
+      vertexIndex,
+      panelPointFor(resolved.piece!, onTable),
+    );
   }
 
   void _onScaleEnd() {
@@ -228,10 +281,32 @@ class _StudioScreenState extends State<StudioScreen> {
     setState(() => _canvasCursor = SystemMouseCursors.precise);
   }
 
+  void _openLaser() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LaserScreen(controller: _controller),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = StudioColors.of(context);
 
+    return Shortcuts(
+      shortcuts: _studioShortcuts,
+      child: Actions(
+        actions: {_StudioIntent: _StudioAction(_runCommand, _commandEnabled)},
+        child: Focus(
+          focusNode: _shortcutFocus,
+          autofocus: true,
+          child: _buildScaffold(colors),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScaffold(StudioColors colors) {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: Space.md,
@@ -272,18 +347,43 @@ class _StudioScreenState extends State<StudioScreen> {
           ],
         ),
         actions: [
+          ListenableBuilder(
+            listenable: _controller,
+            builder: (context, _) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'Undo (${_modifierLabel}Z)',
+                  onPressed: _controller.canUndo ? _undo : null,
+                  icon: const Icon(Icons.undo),
+                ),
+                IconButton(
+                  tooltip: 'Redo (${_modifierLabel}Shift+Z)',
+                  onPressed: _controller.canRedo ? _controller.redo : null,
+                  icon: const Icon(Icons.redo),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: Space.sm),
           IconButton(
-            tooltip: 'Zoom out',
+            tooltip: 'Zoom out ($_modifierLabel-)',
             onPressed: () => _zoom(1 / SheetViewport.defaultZoomStep),
             icon: const Icon(Icons.zoom_out),
           ),
           IconButton(
-            tooltip: 'Zoom in',
+            tooltip: 'Zoom in ($_modifierLabel+)',
             onPressed: () => _zoom(SheetViewport.defaultZoomStep),
             icon: const Icon(Icons.zoom_in),
           ),
           IconButton(
-            tooltip: 'Fit sheet to window',
+            tooltip:
+                'Laser job (${_modifierLabel}L): preview the cut and its G-code',
+            onPressed: _controller.hasPanels ? _openLaser : null,
+            icon: const Icon(Icons.bolt_outlined),
+          ),
+          IconButton(
+            tooltip: 'Fit sheet to window (${_modifierLabel}0)',
             onPressed: () => setState(() => _fitRequested = true),
             icon: const Icon(Icons.center_focus_strong),
           ),
@@ -296,22 +396,43 @@ class _StudioScreenState extends State<StudioScreen> {
                   _exportSvg();
                 case 'dxf':
                   _exportDxf();
-                case 'gcode':
-                  _exportGcode();
+                case 'laser':
+                  _openLaser();
               }
             },
             itemBuilder: (context) => const [
               PopupMenuItem(value: 'svg', child: Text('Export SVG (1:1)')),
               PopupMenuItem(value: 'dxf', child: Text('Export DXF')),
-              PopupMenuItem(value: 'gcode', child: Text('Export laser G-code')),
+              PopupMenuItem(
+                value: 'laser',
+                child: Text('Laser job and G-code...'),
+              ),
             ],
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.md),
-              child: Row(
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Space.md,
+                vertical: Space.sm,
+              ),
+              decoration: BoxDecoration(
+                color: VesteeraPalette.primary,
+                borderRadius: BorderRadius.circular(Corners.sm),
+              ),
+              child: const Row(
                 children: [
-                  const Icon(Icons.file_download_outlined, size: 18),
-                  const SizedBox(width: Space.xs),
-                  Text('Export', style: TextStyle(fontSize: 13, color: colors.textPrimary)),
+                  Icon(
+                    Icons.file_download_outlined,
+                    size: 18,
+                    color: Colors.white,
+                  ),
+                  SizedBox(width: Space.xs),
+                  Text(
+                    'Export',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -324,27 +445,14 @@ class _StudioScreenState extends State<StudioScreen> {
         builder: (context, _) => Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              width: 250,
-              child: PanelList(controller: _controller),
-            ),
+            SizedBox(width: 250, child: PanelList(controller: _controller)),
             const VerticalDivider(width: 1),
             Expanded(child: _buildCanvas(colors)),
             const VerticalDivider(width: 1),
             SizedBox(
               width: 320,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: InspectorPanel(controller: _controller),
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  LayerToggles(controller: _controller),
-                  const SizedBox(height: Space.sm),
-                ],
+              child: SingleChildScrollView(
+                child: InspectorPanel(controller: _controller),
               ),
             ),
           ],
@@ -358,8 +466,8 @@ class _StudioScreenState extends State<StudioScreen> {
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth, constraints.maxHeight);
         _canvasSize = size;
-        final layout = _controller.layout;
-        final sheetBounds = Rect.fromLTWH(0, 0, layout.widthMm, layout.heightMm);
+        final table = _controller.tableView;
+        final sheetBounds = Offset.zero & table.stackedMm;
 
         if (_fitRequested || _viewport == null) {
           _viewport = SheetViewport.fit(canvas: size, bounds: sheetBounds);
@@ -367,18 +475,22 @@ class _StudioScreenState extends State<StudioScreen> {
         }
         final viewport = _viewport!;
 
-        return Listener(
+        final canvas = Listener(
           onPointerSignal: (event) {
             if (event is PointerScrollEvent) {
               final factor = event.scrollDelta.dy > 0
                   ? 1 / SheetViewport.defaultZoomStep
                   : SheetViewport.defaultZoomStep;
-              setState(() => _viewport = viewport.zoomedAt(event.localPosition, factor));
+              setState(
+                () =>
+                    _viewport = viewport.zoomedAt(event.localPosition, factor),
+              );
             }
           },
           child: MouseRegion(
             cursor: _canvasCursor,
-            onHover: (event) => _updateHoverCursor(event.localPosition, viewport),
+            onHover: (event) =>
+                _updateHoverCursor(event.localPosition, viewport),
             child: GestureDetector(
               onScaleStart: (details) => _onScaleStart(details, viewport),
               onScaleUpdate: (details) => _onScaleUpdate(details, viewport),
@@ -391,14 +503,143 @@ class _StudioScreenState extends State<StudioScreen> {
                   layers: _controller.layers,
                   selectedIndex: _controller.selectedIndex,
                   selectedVertex: _controller.selectedVertex,
-                  sheet: layout,
+                  table: table,
                   colors: colors,
                 ),
               ),
             ),
           ),
         );
+
+        return Stack(
+          children: [
+            Positioned.fill(child: canvas),
+            Positioned(
+              top: Space.sm,
+              left: Space.sm,
+              right: Space.sm,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: LayerToggles(controller: _controller),
+              ),
+            ),
+          ],
+        );
       },
     );
   }
 }
+
+String get _modifierLabel =>
+    defaultTargetPlatform == TargetPlatform.macOS ? '\u2318' : 'Ctrl+';
+
+bool _isEditingText() {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null) {
+    return false;
+  }
+  return context.widget is EditableText ||
+      context.findAncestorWidgetOfExactType<EditableText>() != null;
+}
+
+enum _StudioCommand {
+  undo,
+  redo,
+  zoomIn,
+  zoomOut,
+  fit,
+  deletePanel,
+  nudge,
+  laser,
+}
+
+class _StudioIntent extends Intent {
+  const _StudioIntent(this.command, {this.dx = 0, this.dy = 0});
+
+  final _StudioCommand command;
+  final double dx;
+  final double dy;
+}
+
+/// Runs a studio command, but stands down while a text field has focus so
+/// typing, arrow keys and undo inside a field keep working.
+class _StudioAction extends Action<_StudioIntent> {
+  _StudioAction(this._run, this._enabled);
+
+  final void Function(_StudioIntent intent) _run;
+  final bool Function(_StudioIntent intent) _enabled;
+
+  @override
+  bool isEnabled(_StudioIntent intent, [BuildContext? context]) =>
+      _enabled(intent);
+
+  @override
+  Object? invoke(_StudioIntent intent) {
+    _run(intent);
+    return null;
+  }
+}
+
+final Map<ShortcutActivator, Intent> _studioShortcuts = {
+  for (final meta in [true, false]) ...{
+    SingleActivator(LogicalKeyboardKey.keyL, meta: meta, control: !meta):
+        const _StudioIntent(_StudioCommand.laser),
+    SingleActivator(LogicalKeyboardKey.keyZ, meta: meta, control: !meta):
+        const _StudioIntent(_StudioCommand.undo),
+    SingleActivator(
+      LogicalKeyboardKey.keyZ,
+      meta: meta,
+      control: !meta,
+      shift: true,
+    ): const _StudioIntent(
+      _StudioCommand.redo,
+    ),
+    SingleActivator(LogicalKeyboardKey.equal, meta: meta, control: !meta):
+        const _StudioIntent(_StudioCommand.zoomIn),
+    SingleActivator(LogicalKeyboardKey.numpadAdd, meta: meta, control: !meta):
+        const _StudioIntent(_StudioCommand.zoomIn),
+    SingleActivator(LogicalKeyboardKey.minus, meta: meta, control: !meta):
+        const _StudioIntent(_StudioCommand.zoomOut),
+    SingleActivator(
+      LogicalKeyboardKey.numpadSubtract,
+      meta: meta,
+      control: !meta,
+    ): const _StudioIntent(
+      _StudioCommand.zoomOut,
+    ),
+    SingleActivator(LogicalKeyboardKey.digit0, meta: meta, control: !meta):
+        const _StudioIntent(_StudioCommand.fit),
+    SingleActivator(LogicalKeyboardKey.backspace, meta: meta, control: !meta):
+        const _StudioIntent(_StudioCommand.deletePanel),
+    SingleActivator(LogicalKeyboardKey.delete, meta: meta, control: !meta):
+        const _StudioIntent(_StudioCommand.deletePanel),
+  },
+  const SingleActivator(LogicalKeyboardKey.keyY, control: true):
+      const _StudioIntent(_StudioCommand.redo),
+  // One millimetre per press, ten with Shift. Screen y grows downwards, as
+  // does sheet y.
+  const SingleActivator(LogicalKeyboardKey.arrowLeft): const _StudioIntent(
+    _StudioCommand.nudge,
+    dx: -1,
+  ),
+  const SingleActivator(LogicalKeyboardKey.arrowRight): const _StudioIntent(
+    _StudioCommand.nudge,
+    dx: 1,
+  ),
+  const SingleActivator(LogicalKeyboardKey.arrowUp): const _StudioIntent(
+    _StudioCommand.nudge,
+    dy: -1,
+  ),
+  const SingleActivator(LogicalKeyboardKey.arrowDown): const _StudioIntent(
+    _StudioCommand.nudge,
+    dy: 1,
+  ),
+  const SingleActivator(LogicalKeyboardKey.arrowLeft, shift: true):
+      const _StudioIntent(_StudioCommand.nudge, dx: -10),
+  const SingleActivator(LogicalKeyboardKey.arrowRight, shift: true):
+      const _StudioIntent(_StudioCommand.nudge, dx: 10),
+  const SingleActivator(LogicalKeyboardKey.arrowUp, shift: true):
+      const _StudioIntent(_StudioCommand.nudge, dy: -10),
+  const SingleActivator(LogicalKeyboardKey.arrowDown, shift: true):
+      const _StudioIntent(_StudioCommand.nudge, dy: 10),
+};
