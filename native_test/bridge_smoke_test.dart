@@ -4,7 +4,9 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
     show ExternalLibrary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vesteera_desktop/engine/pattern_engine.dart';
+import 'package:vesteera_desktop/src/rust/api/drafting.dart';
 import 'package:vesteera_desktop/src/rust/api/pattern.dart';
+import 'package:vesteera_desktop/src/rust/drafting.dart';
 import 'package:vesteera_desktop/src/rust/frb_generated.dart';
 import 'package:vesteera_desktop/src/rust/geometry.dart';
 import 'package:vesteera_desktop/src/rust/panel.dart';
@@ -119,6 +121,14 @@ void main() {
     expect(gcode.trimRight(), endsWith('M2 ; end program'));
     // The laser must be off before the first rapid move.
     expect(gcode.indexOf('M5'), lessThan(gcode.indexOf('G0')));
+  });
+
+  test('drafts a saree blouse from the sample measurements', () {
+    final panels = generateGarment(
+      request: sampleDraftRequest(garment: GarmentKind.sareeBlouse),
+    );
+    expect(panels.map((panel) => panel.name), contains('Blouse front'));
+    expect(panels.first.stitchLine.length, greaterThan(8));
   });
 
   test('sheet layout covers every exported panel', () {

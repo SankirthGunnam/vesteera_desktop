@@ -1,8 +1,10 @@
 import 'package:vesteera_desktop/engine/pattern_engine.dart';
+import 'package:vesteera_desktop/src/rust/drafting.dart';
 import 'package:vesteera_desktop/src/rust/geometry.dart';
 import 'package:vesteera_desktop/src/rust/gcode.dart';
 import 'package:vesteera_desktop/src/rust/layout.dart';
 import 'package:vesteera_desktop/src/rust/panel.dart';
+import 'package:vesteera_desktop/state/draft_controller.dart';
 
 /// A stand-in for the Rust engine so the studio can be tested without loading
 /// the native library.
@@ -44,15 +46,21 @@ class FakePatternEngine implements PatternEngine {
   SheetLayout layoutPanels(List<Panel2D> panels) {
     final placements = <Placement>[];
     var y = 0.0;
+    var width = 100.0;
     for (final panel in panels) {
+      final bounds = _bounds(panel.stitchLine);
       placements.add(
-        Placement(offsetX: 0, offsetY: y, bounds: _bounds(panel.stitchLine)),
+        Placement(offsetX: 0, offsetY: y, bounds: bounds),
       );
-      y += 800;
+      y += (bounds.yMax - bounds.yMin) + 50;
+      final panelWidth = bounds.xMax - bounds.xMin;
+      if (panelWidth > width) {
+        width = panelWidth;
+      }
     }
     return SheetLayout(
       placements: placements,
-      widthMm: 1000,
+      widthMm: width,
       heightMm: y == 0 ? 800 : y,
     );
   }
@@ -93,6 +101,41 @@ class FakePatternEngine implements PatternEngine {
     MachineProfile machine = defaultMachine,
     MaterialProfile material = defaultMaterial,
   }) => '; fake gcode for ${panel.id}';
+
+  @override
+  DraftRequest sampleDraftRequest(GarmentKind garment) => DraftRequest(
+    garment: garment,
+    bustMm: 920,
+    waistMm: 720,
+    hipMm: 960,
+    shoulderMm: 380,
+    blouseLengthMm: 380,
+    bustLevelMm: 250,
+    sleeveLengthMm: 250,
+    sleeveRoundMm: 280,
+    frontNeckMm: 0,
+    backNeckMm: 0,
+    armholeDepthMm: 0,
+    skirtLengthMm: 1050,
+    kaliCount: 12,
+    gheraMm: 3600,
+    waistEaseMm: 40,
+    panelCount: 8,
+    beltWidthMm: 75,
+    kameezLengthMm: 1020,
+    acrossBackMm: 350,
+    slitLengthMm: 0,
+  );
+
+  @override
+  List<PanelInput> generateGarment(DraftRequest request) {
+    if (request.bustMm <= 0 && request.garment == GarmentKind.sareeBlouse) {
+      throw StateError('Bust must be greater than zero');
+    }
+    return [
+      DraftController.blankPanel(name: 'Generated ${request.garment.name}', xOffset: 0),
+    ];
+  }
 
   static List<Point2> _expand(List<Point2> ring, double amount) {
     final bounds = _bounds(ring);

@@ -3,11 +3,13 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/drafting.dart';
 import 'api/pattern.dart';
 
 import 'dart:async';
 import 'dart:convert';
 
+import 'drafting.dart';
 import 'frb_generated.dart';
 import 'frb_generated.io.dart'
     if (dart.library.js_interop) 'frb_generated.web.dart';
@@ -74,7 +76,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1886224449;
+  int get rustContentHash => 687436116;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -91,6 +93,10 @@ abstract class RustLibApi extends BaseApi {
   String crateApiPatternExportDxf({required List<Panel2D> panels});
 
   String crateApiPatternExportSvg({required List<Panel2D> panels});
+
+  List<PanelInput> crateApiDraftingGenerateGarment({
+    required DraftRequest request,
+  });
 
   String crateApiPatternGenerateGcode({
     required Panel2D panel,
@@ -110,6 +116,10 @@ abstract class RustLibApi extends BaseApi {
     required Panel2D panel,
     required MachineProfile machine,
     required MaterialProfile material,
+  });
+
+  DraftRequest crateApiDraftingSampleDraftRequest({
+    required GarmentKind garment,
   });
 
   SheetLayout crateApiPatternSheetLayout({required List<Panel2D> panels});
@@ -193,6 +203,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "export_svg", argNames: ["panels"]);
 
   @override
+  List<PanelInput> crateApiDraftingGenerateGarment({
+    required DraftRequest request,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_draft_request(request, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_panel_input,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiDraftingGenerateGarmentConstMeta,
+        argValues: [request],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiDraftingGenerateGarmentConstMeta =>
+      const TaskConstMeta(debugName: "generate_garment", argNames: ["request"]);
+
+  @override
   String crateApiPatternGenerateGcode({
     required Panel2D panel,
     required MachineProfile machine,
@@ -205,7 +240,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_box_autoadd_panel_2_d(panel, serializer);
           sse_encode_box_autoadd_machine_profile(machine, serializer);
           sse_encode_box_autoadd_material_profile(material, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -233,7 +268,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 6,
             port: port_,
           );
         },
@@ -258,7 +293,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_panel_2_d(panel, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_point_2,
@@ -281,7 +316,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_panel_2_d(panel, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_bounds,
@@ -304,7 +339,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_panel_2_d(panel, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -333,7 +368,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_box_autoadd_panel_2_d(panel, serializer);
           sse_encode_box_autoadd_machine_profile(machine, serializer);
           sse_encode_box_autoadd_material_profile(material, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_toolpath_plan,
@@ -353,13 +388,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  DraftRequest crateApiDraftingSampleDraftRequest({
+    required GarmentKind garment,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_garment_kind(garment, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_draft_request,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiDraftingSampleDraftRequestConstMeta,
+        argValues: [garment],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiDraftingSampleDraftRequestConstMeta =>
+      const TaskConstMeta(
+        debugName: "sample_draft_request",
+        argNames: ["garment"],
+      );
+
+  @override
   SheetLayout crateApiPatternSheetLayout({required List<Panel2D> panels}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_panel_2_d(panels, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sheet_layout,
@@ -402,6 +465,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DraftRequest dco_decode_box_autoadd_draft_request(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_draft_request(raw);
+  }
+
+  @protected
   GrainLine dco_decode_box_autoadd_grain_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_grain_line(raw);
@@ -432,9 +501,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DraftRequest dco_decode_draft_request(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 21)
+      throw Exception('unexpected arr length: expect 21 but see ${arr.length}');
+    return DraftRequest(
+      garment: dco_decode_garment_kind(arr[0]),
+      bustMm: dco_decode_f_64(arr[1]),
+      waistMm: dco_decode_f_64(arr[2]),
+      hipMm: dco_decode_f_64(arr[3]),
+      shoulderMm: dco_decode_f_64(arr[4]),
+      blouseLengthMm: dco_decode_f_64(arr[5]),
+      bustLevelMm: dco_decode_f_64(arr[6]),
+      sleeveLengthMm: dco_decode_f_64(arr[7]),
+      sleeveRoundMm: dco_decode_f_64(arr[8]),
+      frontNeckMm: dco_decode_f_64(arr[9]),
+      backNeckMm: dco_decode_f_64(arr[10]),
+      armholeDepthMm: dco_decode_f_64(arr[11]),
+      skirtLengthMm: dco_decode_f_64(arr[12]),
+      kaliCount: dco_decode_u_32(arr[13]),
+      gheraMm: dco_decode_f_64(arr[14]),
+      waistEaseMm: dco_decode_f_64(arr[15]),
+      panelCount: dco_decode_u_32(arr[16]),
+      beltWidthMm: dco_decode_f_64(arr[17]),
+      kameezLengthMm: dco_decode_f_64(arr[18]),
+      acrossBackMm: dco_decode_f_64(arr[19]),
+      slitLengthMm: dco_decode_f_64(arr[20]),
+    );
+  }
+
+  @protected
   double dco_decode_f_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as double;
+  }
+
+  @protected
+  GarmentKind dco_decode_garment_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return GarmentKind.values[raw as int];
   }
 
   @protected
@@ -471,6 +577,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<Panel2D> dco_decode_list_panel_2_d(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_panel_2_d).toList();
+  }
+
+  @protected
+  List<PanelInput> dco_decode_list_panel_input(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_panel_input).toList();
   }
 
   @protected
@@ -711,6 +823,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DraftRequest sse_decode_box_autoadd_draft_request(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_draft_request(deserializer));
+  }
+
+  @protected
   GrainLine sse_decode_box_autoadd_grain_line(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_grain_line(deserializer));
@@ -745,9 +865,65 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DraftRequest sse_decode_draft_request(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_garment = sse_decode_garment_kind(deserializer);
+    var var_bustMm = sse_decode_f_64(deserializer);
+    var var_waistMm = sse_decode_f_64(deserializer);
+    var var_hipMm = sse_decode_f_64(deserializer);
+    var var_shoulderMm = sse_decode_f_64(deserializer);
+    var var_blouseLengthMm = sse_decode_f_64(deserializer);
+    var var_bustLevelMm = sse_decode_f_64(deserializer);
+    var var_sleeveLengthMm = sse_decode_f_64(deserializer);
+    var var_sleeveRoundMm = sse_decode_f_64(deserializer);
+    var var_frontNeckMm = sse_decode_f_64(deserializer);
+    var var_backNeckMm = sse_decode_f_64(deserializer);
+    var var_armholeDepthMm = sse_decode_f_64(deserializer);
+    var var_skirtLengthMm = sse_decode_f_64(deserializer);
+    var var_kaliCount = sse_decode_u_32(deserializer);
+    var var_gheraMm = sse_decode_f_64(deserializer);
+    var var_waistEaseMm = sse_decode_f_64(deserializer);
+    var var_panelCount = sse_decode_u_32(deserializer);
+    var var_beltWidthMm = sse_decode_f_64(deserializer);
+    var var_kameezLengthMm = sse_decode_f_64(deserializer);
+    var var_acrossBackMm = sse_decode_f_64(deserializer);
+    var var_slitLengthMm = sse_decode_f_64(deserializer);
+    return DraftRequest(
+      garment: var_garment,
+      bustMm: var_bustMm,
+      waistMm: var_waistMm,
+      hipMm: var_hipMm,
+      shoulderMm: var_shoulderMm,
+      blouseLengthMm: var_blouseLengthMm,
+      bustLevelMm: var_bustLevelMm,
+      sleeveLengthMm: var_sleeveLengthMm,
+      sleeveRoundMm: var_sleeveRoundMm,
+      frontNeckMm: var_frontNeckMm,
+      backNeckMm: var_backNeckMm,
+      armholeDepthMm: var_armholeDepthMm,
+      skirtLengthMm: var_skirtLengthMm,
+      kaliCount: var_kaliCount,
+      gheraMm: var_gheraMm,
+      waistEaseMm: var_waistEaseMm,
+      panelCount: var_panelCount,
+      beltWidthMm: var_beltWidthMm,
+      kameezLengthMm: var_kameezLengthMm,
+      acrossBackMm: var_acrossBackMm,
+      slitLengthMm: var_slitLengthMm,
+    );
+  }
+
+  @protected
   double sse_decode_f_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getFloat64();
+  }
+
+  @protected
+  GarmentKind sse_decode_garment_kind(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return GarmentKind.values[inner];
   }
 
   @protected
@@ -796,6 +972,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <Panel2D>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_panel_2_d(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<PanelInput> sse_decode_list_panel_input(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <PanelInput>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_panel_input(deserializer));
     }
     return ans_;
   }
@@ -1082,6 +1270,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_draft_request(
+    DraftRequest self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_draft_request(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_grain_line(
     GrainLine self,
     SseSerializer serializer,
@@ -1127,9 +1324,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_draft_request(DraftRequest self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_garment_kind(self.garment, serializer);
+    sse_encode_f_64(self.bustMm, serializer);
+    sse_encode_f_64(self.waistMm, serializer);
+    sse_encode_f_64(self.hipMm, serializer);
+    sse_encode_f_64(self.shoulderMm, serializer);
+    sse_encode_f_64(self.blouseLengthMm, serializer);
+    sse_encode_f_64(self.bustLevelMm, serializer);
+    sse_encode_f_64(self.sleeveLengthMm, serializer);
+    sse_encode_f_64(self.sleeveRoundMm, serializer);
+    sse_encode_f_64(self.frontNeckMm, serializer);
+    sse_encode_f_64(self.backNeckMm, serializer);
+    sse_encode_f_64(self.armholeDepthMm, serializer);
+    sse_encode_f_64(self.skirtLengthMm, serializer);
+    sse_encode_u_32(self.kaliCount, serializer);
+    sse_encode_f_64(self.gheraMm, serializer);
+    sse_encode_f_64(self.waistEaseMm, serializer);
+    sse_encode_u_32(self.panelCount, serializer);
+    sse_encode_f_64(self.beltWidthMm, serializer);
+    sse_encode_f_64(self.kameezLengthMm, serializer);
+    sse_encode_f_64(self.acrossBackMm, serializer);
+    sse_encode_f_64(self.slitLengthMm, serializer);
+  }
+
+  @protected
   void sse_encode_f_64(double self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putFloat64(self);
+  }
+
+  @protected
+  void sse_encode_garment_kind(GarmentKind self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected
@@ -1169,6 +1398,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_panel_2_d(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_panel_input(
+    List<PanelInput> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_panel_input(item, serializer);
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vesteera_desktop/src/rust/geometry.dart';
 import 'package:vesteera_desktop/state/draft_controller.dart';
 import 'package:vesteera_desktop/state/layer_visibility.dart';
 
@@ -104,5 +105,43 @@ void main() {
     final plan = controller.planSelectedGcode()!;
     expect(plan.fitsOnBed, isFalse);
     expect(plan.issues, isNotEmpty);
+  });
+
+  test('resolved panels carry the sheet placement used by export', () {
+    final controller = DraftController(engine);
+    expect(controller.resolved, hasLength(2));
+    expect(controller.resolved.first.placement, controller.layout.placements.first);
+    expect(controller.resolved.last.placement, controller.layout.placements.last);
+  });
+
+  test('moving a vertex rebuilds the panel through the engine', () {
+    final controller = DraftController(engine);
+    final before = controller.selectedPanel!.stitchLengthMm;
+
+    controller.moveSelectedVertex(1, const Point2(x: 200, y: 0));
+
+    expect(controller.selectedInput!.stitchLine[1], const Point2(x: 200, y: 0));
+    expect(controller.selectedPanel!.stitchLengthMm, isNot(before));
+    expect(engine.buildCalls, greaterThan(2));
+  });
+
+  test('typed vertex coordinates personalize a generated point', () {
+    final controller = DraftController(engine);
+    controller.selectVertex(0);
+    controller.setSelectedVertex(x: 12, y: 34);
+    expect(controller.selectedInput!.stitchLine.first.x, 12);
+    expect(controller.selectedInput!.stitchLine.first.y, 34);
+  });
+
+  test('a vertex drag freezes the sheet layout until the drag ends', () {
+    final controller = DraftController(engine);
+    final frozen = controller.layout;
+
+    controller.beginGeometryEdit();
+    controller.moveSelectedVertex(2, const Point2(x: 800, y: 900));
+    expect(controller.layout, frozen);
+
+    controller.endGeometryEdit();
+    expect(controller.layout.heightMm, isNot(frozen.heightMm));
   });
 }

@@ -1,4 +1,6 @@
+import 'package:vesteera_desktop/src/rust/api/drafting.dart' as drafting;
 import 'package:vesteera_desktop/src/rust/api/pattern.dart' as rust;
+import 'package:vesteera_desktop/src/rust/drafting.dart';
 import 'package:vesteera_desktop/src/rust/frb_generated.dart';
 import 'package:vesteera_desktop/src/rust/geometry.dart';
 import 'package:vesteera_desktop/src/rust/gcode.dart';
@@ -36,6 +38,12 @@ abstract interface class PatternEngine {
     MachineProfile machine = defaultMachine,
     MaterialProfile material = defaultMaterial,
   });
+
+  /// Starting measurements for [garment], in millimetres.
+  DraftRequest sampleDraftRequest(GarmentKind garment);
+
+  /// Draft stitch-line panels from the measurement form.
+  List<PanelInput> generateGarment(DraftRequest request);
 }
 
 /// Laser defaults matching the Vesteera server's GRBL profile.
@@ -92,4 +100,12 @@ class RustPatternEngine implements PatternEngine {
     MachineProfile machine = defaultMachine,
     MaterialProfile material = defaultMaterial,
   }) => rust.generateGcode(panel: panel, machine: machine, material: material);
+
+  @override
+  DraftRequest sampleDraftRequest(GarmentKind garment) =>
+      drafting.sampleDraftRequest(garment: garment);
+
+  @override
+  List<PanelInput> generateGarment(DraftRequest request) =>
+      drafting.generateGarment(request: request);
 }

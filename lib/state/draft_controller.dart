@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:vesteera_desktop/domain/panel_input_ops.dart';
 import 'package:vesteera_desktop/domain/resolved_panel.dart';
 import 'package:vesteera_desktop/engine/pattern_engine.dart';
+import 'package:vesteera_desktop/render/hit_testing.dart';
 import 'package:vesteera_desktop/src/rust/geometry.dart';
 import 'package:vesteera_desktop/src/rust/gcode.dart';
 import 'package:vesteera_desktop/src/rust/layout.dart';
@@ -28,7 +30,12 @@ class DraftController extends ChangeNotifier {
   late SheetLayout _layout;
   late List<ResolvedPanel> _resolved;
   int? _selectedIndex;
+  int? _selectedVertex;
   LayerVisibility _layers = LayerVisibility.all;
+
+  /// While a vertex is being dragged the sheet layout stays put, so the
+  /// handle remains under the pointer even as the panel bounds change.
+  bool _layoutFrozen = false;
 
   /// A front/back bodice block to start from, drawn in millimetres.
   static List<PanelInput> defaultPanels() => [
@@ -76,6 +83,7 @@ class DraftController extends ChangeNotifier {
   List<ResolvedPanel> get resolved => List.unmodifiable(_resolved);
   SheetLayout get layout => _layout;
   int? get selectedIndex => _selectedIndex;
+  int? get selectedVertex => _selectedVertex;
   LayerVisibility get layers => _layers;
   bool get hasPanels => _panels.isNotEmpty;
 
@@ -103,7 +111,30 @@ class DraftController extends ChangeNotifier {
       return;
     }
     _selectedIndex = index;
+    _selectedVertex = null;
     notifyListeners();
+  }
+
+  void selectVertex(int? vertexIndex) {
+    final input = selectedInput;
+    if (vertexIndex != null &&
+        (input == null || vertexIndex < 0 || vertexIndex >= input.stitchLine.length)) {
+      return;
+    }
+    if (_selectedVertex == vertexIndex) {
+      return;
+    }
+    _selectedVertex = vertexIndex;
+    notifyListeners();
+  }
+
+  /// Replace the whole document, used after generating from measurements.
+  void replacePanels(List<PanelInput> panels) {
+    _inputs = List<PanelInput>.of(panels);
+    _selectedIndex = _inputs.isEmpty ? null : 0;
+    _selectedVertex = null;
+    _layoutFrozen = false;
+    _rebuild();
   }
 
   /// Replace the selected panel's input, then rebuild it through the engine.
@@ -118,20 +149,7 @@ class DraftController extends ChangeNotifier {
 
   void setSeamAllowance(double millimetres) {
     final clamped = millimetres.clamp(0.0, 50.0);
-    updateSelected(
-      (current) => PanelInput(
-        id: current.id,
-        name: current.name,
-        stitchLine: current.stitchLine,
-        seamAllowanceMm: clamped,
-        notches: current.notches,
-        grainline: current.grainline,
-        foldLine: current.foldLine,
-        label: current.label,
-        cutCount: current.cutCount,
-        mirror: current.mirror,
-      ),
-    );
+    updateSelected((current) => current.copyWith(seamAllowanceMm: clamped));
   }
 
   void rename(String name) {
@@ -139,55 +157,16 @@ class DraftController extends ChangeNotifier {
     if (trimmed.isEmpty) {
       return;
     }
-    updateSelected(
-      (current) => PanelInput(
-        id: current.id,
-        name: trimmed,
-        stitchLine: current.stitchLine,
-        seamAllowanceMm: current.seamAllowanceMm,
-        notches: current.notches,
-        grainline: current.grainline,
-        foldLine: current.foldLine,
-        label: current.label,
-        cutCount: current.cutCount,
-        mirror: current.mirror,
-      ),
-    );
+    updateSelected((current) => current.copyWith(name: trimmed));
   }
 
   void setCutCount(int count) {
     final clamped = count.clamp(1, 99);
-    updateSelected(
-      (current) => PanelInput(
-        id: current.id,
-        name: current.name,
-        stitchLine: current.stitchLine,
-        seamAllowanceMm: current.seamAllowanceMm,
-        notches: current.notches,
-        grainline: current.grainline,
-        foldLine: current.foldLine,
-        label: current.label,
-        cutCount: clamped,
-        mirror: current.mirror,
-      ),
-    );
+    updateSelected((current) => current.copyWith(cutCount: clamped));
   }
 
   void setMirror(bool mirror) {
-    updateSelected(
-      (current) => PanelInput(
-        id: current.id,
-        name: current.name,
-        stitchLine: current.stitchLine,
-        seamAllowanceMm: current.seamAllowanceMm,
-        notches: current.notches,
-        grainline: current.grainline,
-        foldLine: current.foldLine,
-        label: current.label,
-        cutCount: current.cutCount,
-        mirror: mirror,
-      ),
-    );
+    updateSelected((current) => current.copyWith(mirror: mirror));
   }
 
   void addPanel() {
@@ -195,11 +174,57 @@ class DraftController extends ChangeNotifier {
     _inputs.add(
       blankPanel(
         name: 'Panel ${index + 1}',
-        xOffset: (index % 2) * 520.0,
+        xOffset: 0,
       ),
     );
     _selectedIndex = _inputs.length - 1;
     _rebuild();
+  }
+
+  /// Keep the current sheet placement until [endGeometryEdit].
+  void beginGeometryEdit() {
+    _layoutFrozen = true;
+  }
+
+  /// Recompute the sheet layout after a drag finishes.
+  void endGeometryEdit() {
+    if (!_layoutFrozen) {
+      return;
+    }
+    _layoutFrozen = false;
+    _layout = _engine.layoutPanels(_panels);
+    _resolved = _resolve(_panels, _layout);
+    notifyListeners();
+  }
+
+  /// Move one stitch-line vertex of the selected panel, in panel millimetres.
+  void moveSelectedVertex(int vertexIndex, Point2 point) {
+    final current = selectedInput;
+    if (current == null) {
+      return;
+    }
+    if (vertexIndex < 0 || vertexIndex >= current.stitchLine.length) {
+      return;
+    }
+    if (current.stitchLine[vertexIndex] == point) {
+      return;
+    }
+    _selectedVertex = vertexIndex;
+    updateSelected((input) => input.withVertex(vertexIndex, point));
+  }
+
+  /// Set the selected vertex from typed millimetre coordinates.
+  void setSelectedVertex({double? x, double? y}) {
+    final input = selectedInput;
+    final vertexIndex = _selectedVertex;
+    if (input == null || vertexIndex == null) {
+      return;
+    }
+    final current = input.stitchLine[vertexIndex];
+    moveSelectedVertex(
+      vertexIndex,
+      Point2(x: x ?? current.x, y: y ?? current.y),
+    );
   }
 
   void removeSelected() {
@@ -250,16 +275,24 @@ class DraftController extends ChangeNotifier {
 
   void _rebuild() {
     _panels = _inputs.map(_engine.buildPanel).toList(growable: false);
-    _resolved = _panels
-        .map(
-          (panel) => ResolvedPanel(
-            panel: panel,
-            notchPoints: _engine.notchPoints(panel),
-            label: _engine.panelLabel(panel),
-          ),
-        )
-        .toList(growable: false);
-    _layout = _engine.layoutPanels(_panels);
+    if (!_layoutFrozen) {
+      _layout = _engine.layoutPanels(_panels);
+    }
+    _resolved = _resolve(_panels, _layout);
     notifyListeners();
+  }
+
+  List<ResolvedPanel> _resolve(List<Panel2D> panels, SheetLayout layout) {
+    return [
+      for (var i = 0; i < panels.length; i++)
+        ResolvedPanel(
+          panel: panels[i],
+          notchPoints: _engine.notchPoints(panels[i]),
+          label: _engine.panelLabel(panels[i]),
+          placement: i < layout.placements.length
+              ? layout.placements[i]
+              : fallbackPlacement(),
+        ),
+    ];
   }
 }

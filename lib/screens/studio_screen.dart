@@ -1,9 +1,12 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vesteera_desktop/engine/pattern_engine.dart';
+import 'package:vesteera_desktop/render/hit_testing.dart';
 import 'package:vesteera_desktop/render/pattern_painter.dart';
+import 'package:vesteera_desktop/render/sheet_geometry.dart';
 import 'package:vesteera_desktop/render/sheet_viewport.dart';
 import 'package:vesteera_desktop/services/export_service.dart';
+import 'package:vesteera_desktop/src/rust/panel.dart';
 import 'package:vesteera_desktop/state/draft_controller.dart';
 import 'package:vesteera_desktop/theme/vesteera_theme.dart';
 import 'package:vesteera_desktop/widgets/inspector_panel.dart';
@@ -13,21 +16,33 @@ import 'package:vesteera_desktop/widgets/panel_list.dart';
 /// The drafting workspace: panels on the left, sheet in the middle, and the
 /// selected panel's settings on the right.
 class StudioScreen extends StatefulWidget {
-  const StudioScreen({super.key, required this.engine});
+  const StudioScreen({
+    super.key,
+    required this.engine,
+    this.panels,
+    this.title = '2D pattern drafting',
+  });
 
   final PatternEngine engine;
+  final List<PanelInput>? panels;
+  final String title;
 
   @override
   State<StudioScreen> createState() => _StudioScreenState();
 }
 
 class _StudioScreenState extends State<StudioScreen> {
-  late final DraftController _controller = DraftController(widget.engine);
+  late final DraftController _controller = DraftController(
+    widget.engine,
+    panels: widget.panels,
+  );
 
   SheetViewport? _viewport;
   bool _fitRequested = true;
   Size _canvasSize = Size.zero;
   double _gestureBaseScale = 1;
+  int? _dragVertex;
+  MouseCursor _canvasCursor = SystemMouseCursors.precise;
 
   @override
   void dispose() {
@@ -56,8 +71,13 @@ class _StudioScreenState extends State<StudioScreen> {
       return;
     }
     try {
-      final file = await ExportService.save('pattern.svg', _controller.exportSvg());
-      if (!mounted) {
+      final file = await ExportService.save(
+        suggestedName: 'pattern.svg',
+        contents: _controller.exportSvg(),
+        typeLabel: 'SVG',
+        extensions: const ['svg'],
+      );
+      if (!mounted || file == null) {
         return;
       }
       _showMessage('SVG saved to ${file.path}');
@@ -75,8 +95,13 @@ class _StudioScreenState extends State<StudioScreen> {
       return;
     }
     try {
-      final file = await ExportService.save('pattern.dxf', _controller.exportDxf());
-      if (!mounted) {
+      final file = await ExportService.save(
+        suggestedName: 'pattern.dxf',
+        contents: _controller.exportDxf(),
+        typeLabel: 'DXF',
+        extensions: const ['dxf'],
+      );
+      if (!mounted || file == null) {
         return;
       }
       _showMessage('DXF saved to ${file.path}');
@@ -107,8 +132,13 @@ class _StudioScreenState extends State<StudioScreen> {
       return;
     }
     try {
-      final file = await ExportService.save('${panel.id}.nc', gcode);
-      if (!mounted) {
+      final file = await ExportService.save(
+        suggestedName: '${panel.id}.nc',
+        contents: gcode,
+        typeLabel: 'G-code',
+        extensions: const ['nc', 'gcode'],
+      );
+      if (!mounted || file == null) {
         return;
       }
       _showMessage('G-code saved to ${file.path}');
@@ -118,6 +148,84 @@ class _StudioScreenState extends State<StudioScreen> {
       }
       _showMessage('G-code export failed: $error');
     }
+  }
+
+  CanvasHit _hitAt(Offset canvasPixels, SheetViewport viewport) {
+    return hitTestSheet(
+      canvasPixels: canvasPixels,
+      viewport: viewport,
+      panels: _controller.resolved,
+      selectedIndex: _controller.selectedIndex,
+    );
+  }
+
+  void _updateHoverCursor(Offset canvasPixels, SheetViewport viewport) {
+    final hit = _hitAt(canvasPixels, viewport);
+    final next = switch (hit) {
+      CanvasHitVertex() => SystemMouseCursors.grab,
+      CanvasHitPanel() => SystemMouseCursors.click,
+      CanvasHitNone() => SystemMouseCursors.precise,
+    };
+    if (next != _canvasCursor) {
+      setState(() => _canvasCursor = next);
+    }
+  }
+
+  void _onScaleStart(ScaleStartDetails details, SheetViewport viewport) {
+    _gestureBaseScale = viewport.scale;
+    final hit = _hitAt(details.localFocalPoint, viewport);
+    switch (hit) {
+      case CanvasHitVertex(:final vertexIndex):
+        _dragVertex = vertexIndex;
+        _controller.selectVertex(vertexIndex);
+        _controller.beginGeometryEdit();
+        setState(() => _canvasCursor = SystemMouseCursors.grabbing);
+      case CanvasHitPanel(:final panelIndex):
+        _dragVertex = null;
+        _controller.select(panelIndex);
+      case CanvasHitNone():
+        _dragVertex = null;
+    }
+  }
+
+  void _onScaleUpdate(ScaleUpdateDetails details, SheetViewport viewport) {
+    final vertexIndex = _dragVertex;
+    if (vertexIndex != null) {
+      _moveDraggedVertex(vertexIndex, details.localFocalPoint, viewport);
+      return;
+    }
+
+    setState(() {
+      if ((details.scale - 1).abs() > 0.001) {
+        final factor = (_gestureBaseScale * details.scale) / viewport.scale;
+        _viewport = viewport.zoomedAt(details.localFocalPoint, factor);
+      } else if (details.focalPointDelta != Offset.zero) {
+        _viewport = viewport.panBy(details.focalPointDelta);
+      }
+    });
+  }
+
+  void _moveDraggedVertex(
+    int vertexIndex,
+    Offset canvasPixels,
+    SheetViewport viewport,
+  ) {
+    final resolved = _controller.resolved;
+    final selected = _controller.selectedIndex;
+    if (selected == null || selected < 0 || selected >= resolved.length) {
+      return;
+    }
+    final sheet = viewport.toMillimetres(canvasPixels);
+    final point = panelMillimetres(sheet, resolved[selected].placement);
+    _controller.moveSelectedVertex(vertexIndex, point);
+  }
+
+  void _onScaleEnd() {
+    if (_dragVertex != null) {
+      _controller.endGeometryEdit();
+    }
+    _dragVertex = null;
+    setState(() => _canvasCursor = SystemMouseCursors.precise);
   }
 
   @override
@@ -156,7 +264,7 @@ class _StudioScreenState extends State<StudioScreen> {
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  '2D pattern drafting',
+                  widget.title,
                   style: TextStyle(fontSize: 11, color: colors.textSecondary),
                 ),
               ],
@@ -269,19 +377,12 @@ class _StudioScreenState extends State<StudioScreen> {
             }
           },
           child: MouseRegion(
-            cursor: SystemMouseCursors.precise,
+            cursor: _canvasCursor,
+            onHover: (event) => _updateHoverCursor(event.localPosition, viewport),
             child: GestureDetector(
-              onScaleStart: (_) => _gestureBaseScale = viewport.scale,
-              onScaleUpdate: (details) {
-                setState(() {
-                  if ((details.scale - 1).abs() > 0.001) {
-                    final factor = (_gestureBaseScale * details.scale) / viewport.scale;
-                    _viewport = viewport.zoomedAt(details.localFocalPoint, factor);
-                  } else if (details.focalPointDelta != Offset.zero) {
-                    _viewport = viewport.panBy(details.focalPointDelta);
-                  }
-                });
-              },
+              onScaleStart: (details) => _onScaleStart(details, viewport),
+              onScaleUpdate: (details) => _onScaleUpdate(details, viewport),
+              onScaleEnd: (_) => _onScaleEnd(),
               child: CustomPaint(
                 size: size,
                 painter: PatternPainter(
@@ -289,6 +390,7 @@ class _StudioScreenState extends State<StudioScreen> {
                   viewport: viewport,
                   layers: _controller.layers,
                   selectedIndex: _controller.selectedIndex,
+                  selectedVertex: _controller.selectedVertex,
                   sheet: layout,
                   colors: colors,
                 ),

@@ -6,6 +6,7 @@
 //! exports stay interchangeable.
 
 pub mod api;
+pub mod drafting;
 pub mod dxf;
 pub mod gcode;
 pub mod geometry;

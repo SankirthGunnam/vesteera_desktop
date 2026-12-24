@@ -26,16 +26,22 @@ lib/
   app.dart                     MaterialApp and theme wiring
   theme/vesteera_theme.dart    brand palette, spacing, layer colours
   domain/resolved_panel.dart   a built panel ready to paint
+  domain/panel_input_ops.dart  copies and vertex edits for PanelInput
+  domain/draft_request_ops.dart copies for the measurement request
   engine/pattern_engine.dart   the only place that calls into Rust
-  state/draft_controller.dart  panels, selection, layers
+  state/draft_controller.dart  panels, selection, layers, vertex drags
   state/layer_visibility.dart  which layers are shown
   render/sheet_viewport.dart   millimetre <-> pixel mapping, zoom and pan
+  render/sheet_geometry.dart   sheet placement helpers and point-in-ring
+  render/hit_testing.dart      canvas hits for panels and vertex handles
   render/pattern_painter.dart  paints paper, grid, panels, selection
+  screens/measure_screen.dart  garment and measurement form
   screens/studio_screen.dart   the workspace
   widgets/                     panel list, inspector, layer toggles
-  services/export_service.dart writes exported files to Documents/Vesteera
+  services/export_service.dart native save dialog for SVG, DXF, and G-code
   src/rust/                    generated Rust-on-Dart bindings (do not edit)
 rust/
+  src/drafting/                measurement-to-pattern generators
   src/geometry.rs              points, mitre offsets, arc-length sampling
   src/panel.rs                 stitch line + seam allowance -> panel
   src/layout.rs                shared 1:1 sheet layout for SVG and DXF
@@ -100,13 +106,14 @@ flutter_rust_bridge_codegen generate
 
 ## Status
 
-Working: a 2D drafting studio that builds panels through Rust, draws them on a
-millimetre sheet with the production layer stack, edits seam allowance, cut
-count and mirroring, and exports 1:1 SVG, DXF, and GRBL laser G-code.
+Working: a measurement form that drafts a saree blouse, lehenga, petticoat, or
+kameez, then opens the studio so the drafter can personalize the fit. The
+canvas uses the same sheet placement as export, seam allowance and cut counts
+are editable, stitch-line vertices can be dragged or typed in millimetres, and
+SVG, DXF, and GRBL laser G-code export through a native save dialog.
 
-Not built yet: the 3D mesh unwrap from `api/pattern_gen` (parameterization,
-distortion metrics), order workflow, and in-app geometry editing (points can be
-selected but not yet dragged).
+Leave neck or armhole depth at 0 to use the drafting formula. After generation,
+move the handles that do not match the customer.
 
-Exports are written to `Documents/Vesteera` because a native save dialog needs a
-platform plugin; adding one is the next UI step.
+Not built yet: 3D body scanning, the original mesh unwrap pipeline, order
+workflow, adding or removing vertices, and saving the drafting document itself.

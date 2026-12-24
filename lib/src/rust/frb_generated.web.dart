@@ -6,11 +6,13 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/drafting.dart';
 import 'api/pattern.dart';
 
 import 'dart:async';
 import 'dart:convert';
 
+import 'drafting.dart';
 import 'frb_generated.dart';
 import 'gcode.dart';
 import 'geometry.dart';
@@ -38,6 +40,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Bounds dco_decode_bounds(dynamic raw);
 
   @protected
+  DraftRequest dco_decode_box_autoadd_draft_request(dynamic raw);
+
+  @protected
   GrainLine dco_decode_box_autoadd_grain_line(dynamic raw);
 
   @protected
@@ -53,7 +58,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PanelInput dco_decode_box_autoadd_panel_input(dynamic raw);
 
   @protected
+  DraftRequest dco_decode_draft_request(dynamic raw);
+
+  @protected
   double dco_decode_f_64(dynamic raw);
+
+  @protected
+  GarmentKind dco_decode_garment_kind(dynamic raw);
 
   @protected
   GrainLine dco_decode_grain_line(dynamic raw);
@@ -69,6 +80,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Panel2D> dco_decode_list_panel_2_d(dynamic raw);
+
+  @protected
+  List<PanelInput> dco_decode_list_panel_input(dynamic raw);
 
   @protected
   List<Placement> dco_decode_list_placement(dynamic raw);
@@ -143,6 +157,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Bounds sse_decode_bounds(SseDeserializer deserializer);
 
   @protected
+  DraftRequest sse_decode_box_autoadd_draft_request(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   GrainLine sse_decode_box_autoadd_grain_line(SseDeserializer deserializer);
 
   @protected
@@ -162,7 +181,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PanelInput sse_decode_box_autoadd_panel_input(SseDeserializer deserializer);
 
   @protected
+  DraftRequest sse_decode_draft_request(SseDeserializer deserializer);
+
+  @protected
   double sse_decode_f_64(SseDeserializer deserializer);
+
+  @protected
+  GarmentKind sse_decode_garment_kind(SseDeserializer deserializer);
 
   @protected
   GrainLine sse_decode_grain_line(SseDeserializer deserializer);
@@ -178,6 +203,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Panel2D> sse_decode_list_panel_2_d(SseDeserializer deserializer);
+
+  @protected
+  List<PanelInput> sse_decode_list_panel_input(SseDeserializer deserializer);
 
   @protected
   List<Placement> sse_decode_list_placement(SseDeserializer deserializer);
@@ -254,6 +282,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bounds(Bounds self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_draft_request(
+    DraftRequest self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_grain_line(
     GrainLine self,
     SseSerializer serializer,
@@ -281,7 +315,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_draft_request(DraftRequest self, SseSerializer serializer);
+
+  @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_garment_kind(GarmentKind self, SseSerializer serializer);
 
   @protected
   void sse_encode_grain_line(GrainLine self, SseSerializer serializer);
@@ -297,6 +337,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_panel_2_d(List<Panel2D> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_panel_input(
+    List<PanelInput> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_placement(

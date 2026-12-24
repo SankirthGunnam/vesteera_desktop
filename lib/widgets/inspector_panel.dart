@@ -119,6 +119,67 @@ class _InspectorPanelState extends State<InspectorPanel> {
           ),
 
           const SizedBox(height: Space.sm),
+          const _SectionTitle('Personalize'),
+          Text(
+            'Drag a handle on the canvas, or type a vertex position. Use this when an armhole or neck does not match the customer.',
+            style: TextStyle(fontSize: 12, color: colors.textSecondary),
+          ),
+          const SizedBox(height: Space.sm),
+          if (controller.selectedVertex == null)
+            Text(
+              'Select a stitch-line handle to edit its millimetre position.',
+              style: TextStyle(fontSize: 12, color: colors.textSecondary),
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    key: ValueKey(
+                      'vx-${panel.id}-${controller.selectedVertex}-${input.stitchLine[controller.selectedVertex!].x}',
+                    ),
+                    initialValue: input.stitchLine[controller.selectedVertex!].x
+                        .toStringAsFixed(1),
+                    decoration: const InputDecoration(
+                      labelText: 'X mm',
+                      isDense: true,
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    onFieldSubmitted: (raw) {
+                      final value = double.tryParse(raw.trim());
+                      if (value != null) {
+                        controller.setSelectedVertex(x: value);
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: Space.sm),
+                Expanded(
+                  child: TextFormField(
+                    key: ValueKey(
+                      'vy-${panel.id}-${controller.selectedVertex}-${input.stitchLine[controller.selectedVertex!].y}',
+                    ),
+                    initialValue: input.stitchLine[controller.selectedVertex!].y
+                        .toStringAsFixed(1),
+                    decoration: const InputDecoration(
+                      labelText: 'Y mm',
+                      isDense: true,
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    onFieldSubmitted: (raw) {
+                      final value = double.tryParse(raw.trim());
+                      if (value != null) {
+                        controller.setSelectedVertex(y: value);
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
+
+          const SizedBox(height: Space.md),
           const _SectionTitle('Measurements'),
           _StatRow(label: 'Stitch length', value: '${panel.stitchLengthMm.toStringAsFixed(1)} mm'),
           _StatRow(label: 'Cut length', value: '${panel.cutLengthMm.toStringAsFixed(1)} mm'),

@@ -1,0 +1,76 @@
+import 'dart:ui';
+
+import 'package:vesteera_desktop/domain/resolved_panel.dart';
+import 'package:vesteera_desktop/render/sheet_geometry.dart';
+import 'package:vesteera_desktop/render/sheet_viewport.dart';
+import 'package:vesteera_desktop/src/rust/layout.dart';
+
+/// Map a canvas pointer onto a vertex handle or a panel body.
+///
+/// Vertex handles on the selected panel win over panel bodies, so a drafter
+/// can grab a corner without first missing it and selecting a neighbour.
+CanvasHit hitTestSheet({
+  required Offset canvasPixels,
+  required SheetViewport viewport,
+  required List<ResolvedPanel> panels,
+  required int? selectedIndex,
+}) {
+  final millimetres = viewport.toMillimetres(canvasPixels);
+  final radiusMm = vertexHitRadiusPx / viewport.scale;
+
+  if (selectedIndex != null &&
+      selectedIndex >= 0 &&
+      selectedIndex < panels.length) {
+    final vertex = _hitVertex(millimetres, panels[selectedIndex], radiusMm);
+    if (vertex != null) {
+      return CanvasHitVertex(selectedIndex, vertex);
+    }
+  }
+
+  for (var index = panels.length - 1; index >= 0; index--) {
+    if (_hitPanel(millimetres, panels[index])) {
+      return CanvasHitPanel(index);
+    }
+  }
+
+  return const CanvasHitNone();
+}
+
+int? _hitVertex(Offset millimetres, ResolvedPanel panel, double radiusMm) {
+  final placement = panel.placement;
+  var bestIndex = -1;
+  var bestDistance = radiusMm;
+
+  for (var i = 0; i < panel.panel.stitchLine.length; i++) {
+    final vertex = placedMillimetres(panel.panel.stitchLine[i], placement);
+    final distance = (vertex - millimetres).distance;
+    if (distance <= bestDistance) {
+      bestDistance = distance;
+      bestIndex = i;
+    }
+  }
+
+  return bestIndex < 0 ? null : bestIndex;
+}
+
+bool _hitPanel(Offset millimetres, ResolvedPanel panel) {
+  final placement = panel.placement;
+  final cut = [
+    for (final point in panel.panel.cutLine) placedMillimetres(point, placement),
+  ];
+  if (pointInRing(millimetres, cut)) {
+    return true;
+  }
+  final stitch = [
+    for (final point in panel.panel.stitchLine)
+      placedMillimetres(point, placement),
+  ];
+  return pointInRing(millimetres, stitch);
+}
+
+/// Placement used when a resolved panel is missing one, so hit tests stay safe.
+Placement fallbackPlacement() => const Placement(
+  offsetX: 0,
+  offsetY: 0,
+  bounds: Bounds(xMin: 0, yMin: 0, xMax: 0, yMax: 0),
+);

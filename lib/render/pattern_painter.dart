@@ -1,21 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vesteera_desktop/domain/resolved_panel.dart';
+import 'package:vesteera_desktop/render/sheet_geometry.dart';
 import 'package:vesteera_desktop/render/sheet_viewport.dart';
 import 'package:vesteera_desktop/src/rust/geometry.dart';
 import 'package:vesteera_desktop/src/rust/layout.dart';
 import 'package:vesteera_desktop/state/layer_visibility.dart';
 import 'package:vesteera_desktop/theme/vesteera_theme.dart';
 
-/// Paints the drafting sheet: paper, grid, panels, and the selected outline.
+/// Calibration square origin, matching the SVG exporter.
+const Offset calibrationOriginMm = Offset(10, 10);
+
+/// Size of the printed calibration square, matching `layout.rs`.
+const double calibrationSizeMm = 100.0;
+
+/// Paints the drafting sheet: paper, grid, calibration, panels, and handles.
 ///
-/// Everything is painted in pixels; millimetre coordinates are converted once
-/// through [viewport], so stroke widths and text stay legible at any zoom.
+/// Panels are drawn at the same sheet placement the SVG and DXF exporters use,
+/// so what is on screen is what will be cut. Everything is painted in pixels;
+/// millimetre coordinates are converted once through [viewport].
 class PatternPainter extends CustomPainter {
   const PatternPainter({
     required this.panels,
     required this.viewport,
     required this.layers,
     required this.selectedIndex,
+    required this.selectedVertex,
     required this.sheet,
     required this.colors,
   });
@@ -24,10 +33,12 @@ class PatternPainter extends CustomPainter {
   final SheetViewport viewport;
   final LayerVisibility layers;
   final int? selectedIndex;
+  final int? selectedVertex;
   final SheetLayout sheet;
   final StudioColors colors;
 
-  Offset _pixels(Point2 point) => viewport.toPixels(Offset(point.x, point.y));
+  Offset _pixels(Point2 point, Placement placement) =>
+      viewport.toPixels(placedMillimetres(point, placement));
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -50,8 +61,14 @@ class PatternPainter extends CustomPainter {
 
     canvas.save();
     canvas.clipRect(sheetRect);
+    _paintCalibration(canvas);
     for (var index = 0; index < panels.length; index++) {
-      _paintPanel(canvas, panels[index], index == selectedIndex);
+      _paintPanel(
+        canvas,
+        panels[index],
+        index == selectedIndex,
+        index == selectedIndex ? selectedVertex : null,
+      );
     }
     canvas.restore();
   }
@@ -101,12 +118,51 @@ class PatternPainter extends CustomPainter {
     }
   }
 
-  void _paintPanel(Canvas canvas, ResolvedPanel resolved, bool selected) {
+  void _paintCalibration(Canvas canvas) {
+    final rect = Rect.fromPoints(
+      viewport.toPixels(calibrationOriginMm),
+      viewport.toPixels(
+        calibrationOriginMm + const Offset(calibrationSizeMm, calibrationSizeMm),
+      ),
+    );
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = PatternLayerColors.text,
+    );
+
+    final painter = TextPainter(
+      text: const TextSpan(
+        text: '100mm Calibration',
+        style: TextStyle(
+          fontSize: 11,
+          color: PatternLayerColors.text,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    )..layout();
+    painter.paint(
+      canvas,
+      Offset(rect.center.dx - painter.width / 2, rect.bottom + 6),
+    );
+  }
+
+  void _paintPanel(
+    Canvas canvas,
+    ResolvedPanel resolved,
+    bool selected,
+    int? selectedVertex,
+  ) {
     final panel = resolved.panel;
+    final placement = resolved.placement;
 
     if (layers.isVisible(PatternLayer.allowance)) {
       canvas.drawPath(
-        _closedPath(panel.cutLine),
+        _closedPath(panel.cutLine, placement),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.2
@@ -116,7 +172,7 @@ class PatternPainter extends CustomPainter {
 
     if (layers.isVisible(PatternLayer.stitch)) {
       canvas.drawPath(
-        _closedPath(panel.stitchLine),
+        _closedPath(panel.stitchLine, placement),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.8
@@ -129,6 +185,7 @@ class PatternPainter extends CustomPainter {
       _drawDashedPolyline(
         canvas,
         foldLine,
+        placement,
         PatternLayerColors.fold,
         const [6, 4, 2, 4],
       );
@@ -137,13 +194,13 @@ class PatternPainter extends CustomPainter {
     if (layers.isVisible(PatternLayer.grainline)) {
       final grain = panel.grainline;
       if (grain != null) {
-        _drawGrainline(canvas, grain.start, grain.end);
+        _drawGrainline(canvas, grain.start, grain.end, placement);
       }
     }
 
     if (layers.isVisible(PatternLayer.notches)) {
       for (final point in resolved.notchPoints) {
-        _drawNotch(canvas, point);
+        _drawNotch(canvas, point, placement);
       }
     }
 
@@ -153,29 +210,37 @@ class PatternPainter extends CustomPainter {
 
     if (selected) {
       canvas.drawPath(
-        _closedPath(panel.stitchLine),
+        _closedPath(panel.stitchLine, placement),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
           ..color = colors.accent,
       );
       final handlePaint = Paint()..color = colors.accent;
-      for (final point in panel.stitchLine) {
-        final px = _pixels(point);
-        canvas.drawRect(Rect.fromCenter(center: px, width: 6, height: 6), handlePaint);
+      for (var i = 0; i < panel.stitchLine.length; i++) {
+        final px = _pixels(panel.stitchLine[i], placement);
+        final selectedHandle = i == selectedVertex;
+        canvas.drawRect(
+          Rect.fromCenter(
+            center: px,
+            width: selectedHandle ? 10 : 6,
+            height: selectedHandle ? 10 : 6,
+          ),
+          handlePaint,
+        );
       }
     }
   }
 
-  Path _closedPath(List<Point2> points) {
+  Path _closedPath(List<Point2> points, Placement placement) {
     final path = Path();
     if (points.isEmpty) {
       return path;
     }
-    final first = _pixels(points.first);
+    final first = _pixels(points.first, placement);
     path.moveTo(first.dx, first.dy);
     for (final point in points.skip(1)) {
-      final px = _pixels(point);
+      final px = _pixels(point, placement);
       path.lineTo(px.dx, px.dy);
     }
     path.close();
@@ -186,6 +251,7 @@ class PatternPainter extends CustomPainter {
   void _drawDashedPolyline(
     Canvas canvas,
     List<Point2> points,
+    Placement placement,
     Color color,
     List<double> pattern,
   ) {
@@ -199,8 +265,8 @@ class PatternPainter extends CustomPainter {
     var draw = true;
 
     for (var i = 0; i < points.length - 1; i++) {
-      final start = _pixels(points[i]);
-      final end = _pixels(points[i + 1]);
+      final start = _pixels(points[i], placement);
+      final end = _pixels(points[i + 1], placement);
       final delta = end - start;
       final length = delta.distance;
       if (length == 0) {
@@ -229,10 +295,10 @@ class PatternPainter extends CustomPainter {
     }
   }
 
-  void _drawGrainline(Canvas canvas, Point2 start, Point2 end) {
-    final from = _pixels(start);
-    final to = _pixels(end);
-    _drawDashedPolyline(canvas, [start, end], PatternLayerColors.grain, const [5, 5]);
+  void _drawGrainline(Canvas canvas, Point2 start, Point2 end, Placement placement) {
+    final from = _pixels(start, placement);
+    final to = _pixels(end, placement);
+    _drawDashedPolyline(canvas, [start, end], placement, PatternLayerColors.grain, const [5, 5]);
 
     final delta = to - from;
     final length = delta.distance;
@@ -256,8 +322,8 @@ class PatternPainter extends CustomPainter {
     }
   }
 
-  void _drawNotch(Canvas canvas, Point2 point) {
-    final px = _pixels(point);
+  void _drawNotch(Canvas canvas, Point2 point, Placement placement) {
+    final px = _pixels(point, placement);
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4
@@ -271,13 +337,13 @@ class PatternPainter extends CustomPainter {
   }
 
   void _drawLabel(Canvas canvas, ResolvedPanel resolved) {
-    final bounds = _boundsOf(resolved.panel.stitchLine);
+    final bounds = _boundsOf(resolved.panel.stitchLine, resolved.placement);
     final position = viewport.toPixels(Offset(bounds.center.dx, bounds.bottom));
 
     final painter = TextPainter(
       text: TextSpan(
         text: resolved.label,
-        style: TextStyle(
+        style: const TextStyle(
           fontSize: 11,
           height: 1.35,
           color: PatternLayerColors.text,
@@ -309,7 +375,7 @@ class PatternPainter extends CustomPainter {
   }
 
   /// Pixel-space bounds of a ring, used to place its label.
-  Rect _boundsOf(List<Point2> points) {
+  Rect _boundsOf(List<Point2> points, Placement placement) {
     if (points.isEmpty) {
       return Rect.zero;
     }
@@ -318,7 +384,7 @@ class PatternPainter extends CustomPainter {
     var maxX = -double.infinity;
     var maxY = -double.infinity;
     for (final point in points) {
-      final px = _pixels(point);
+      final px = _pixels(point, placement);
       minX = px.dx < minX ? px.dx : minX;
       minY = px.dy < minY ? px.dy : minY;
       maxX = px.dx > maxX ? px.dx : maxX;
@@ -333,6 +399,7 @@ class PatternPainter extends CustomPainter {
         oldDelegate.viewport != viewport ||
         oldDelegate.layers != layers ||
         oldDelegate.selectedIndex != selectedIndex ||
+        oldDelegate.selectedVertex != selectedVertex ||
         oldDelegate.sheet != sheet ||
         oldDelegate.colors != colors;
   }

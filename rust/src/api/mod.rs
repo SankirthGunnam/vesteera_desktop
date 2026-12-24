@@ -1,5 +1,6 @@
 //! Functions exposed to Dart through flutter_rust_bridge.
 
+pub mod drafting;
 pub mod pattern;
 
 #[flutter_rust_bridge::frb(init)]
