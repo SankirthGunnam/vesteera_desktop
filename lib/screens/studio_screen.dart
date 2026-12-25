@@ -323,6 +323,7 @@ class _StudioScreenState extends State<StudioScreen> {
       viewport: viewport,
       panels: _controller.resolved,
       selectedIndex: _controller.selectedIndex,
+      selectedCopy: _controller.selectedCopy,
       page: _page,
     );
   }
@@ -360,9 +361,9 @@ class _StudioScreenState extends State<StudioScreen> {
         _controller.selectVertex(vertexIndex);
         _controller.beginGeometryEdit();
         setState(() => _canvasCursor = SystemMouseCursors.grabbing);
-      case CanvasHitPanel(:final panelIndex):
+      case CanvasHitPanel(:final panelIndex, :final copyIndex):
         _dragVertex = null;
-        _controller.select(panelIndex);
+        _controller.select(panelIndex, copy: copyIndex);
       case CanvasHitNone():
         _dragVertex = null;
     }
@@ -444,9 +445,11 @@ class _StudioScreenState extends State<StudioScreen> {
     if (selected == null) {
       return;
     }
-    // Handles live on the first copy; every copy follows the edit.
+    // Handles live on the active copy; every copy follows the edit.
     final handleSide = _controller.resolved.where(
-      (piece) => piece.panelIndex == selected && piece.copyIndex == 0,
+      (piece) =>
+          piece.panelIndex == selected &&
+          piece.copyIndex == _controller.selectedCopy,
     );
     if (handleSide.isEmpty || handleSide.first.piece == null) {
       return;
@@ -823,6 +826,7 @@ class _StudioScreenState extends State<StudioScreen> {
                         viewport: viewport,
                         layers: _controller.layers,
                         selectedIndex: _controller.selectedIndex,
+                        selectedCopy: _controller.selectedCopy,
                         selectedVertex: _controller.selectedVertex,
                         table: table,
                         colors: colors,

@@ -57,6 +57,7 @@ class DraftController extends ChangeNotifier {
   JobOptions _jobOptions = defaultJobOptions;
   late List<ResolvedPanel> _resolved;
   int? _selectedIndex;
+  int _selectedCopy = 0;
   int? _selectedVertex;
   LayerVisibility _layers = LayerVisibility.all;
 
@@ -156,6 +157,19 @@ class DraftController extends ChangeNotifier {
   }
 
   int? get selectedIndex => _selectedIndex;
+
+  /// The copy of the selected panel that shows handles; 0 when it is gone.
+  int get selectedCopy {
+    final index = _selectedIndex;
+    if (index == null || _selectedCopy == 0) {
+      return 0;
+    }
+    final exists = resolved.any(
+      (p) => p.panelIndex == index && p.copyIndex == _selectedCopy,
+    );
+    return exists ? _selectedCopy : 0;
+  }
+
   int? get selectedVertex => _selectedVertex;
   LayerVisibility get layers => _layers;
   bool get hasPanels => _panels.isNotEmpty;
@@ -178,14 +192,15 @@ class DraftController extends ChangeNotifier {
     return _inputs[index];
   }
 
-  void select(int? index) {
+  void select(int? index, {int copy = 0}) {
     if (index != null && (index < 0 || index >= _inputs.length)) {
       return;
     }
-    if (_selectedIndex == index) {
+    if (_selectedIndex == index && _selectedCopy == copy) {
       return;
     }
     _selectedIndex = index;
+    _selectedCopy = copy;
     _selectedVertex = null;
     notifyListeners();
   }

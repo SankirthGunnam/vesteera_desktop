@@ -46,9 +46,12 @@ class CanvasHitNone extends CanvasHit {
 }
 
 class CanvasHitPanel extends CanvasHit {
-  const CanvasHitPanel(this.panelIndex);
+  const CanvasHitPanel(this.panelIndex, [this.copyIndex = 0]);
 
   final int panelIndex;
+
+  /// The copy that was clicked; it gets the handles.
+  final int copyIndex;
 }
 
 class CanvasHitVertex extends CanvasHit {
