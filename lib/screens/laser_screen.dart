@@ -62,6 +62,7 @@ class _LaserScreenState extends State<LaserScreen>
     widget.controller.addListener(_onChanged);
     _machine.addListener(_onMachine);
     _load();
+    _syncTableSize();
     unawaited(_machine.scan());
   }
 
@@ -106,7 +107,19 @@ class _LaserScreenState extends State<LaserScreen>
   }
 
   /// The table size or the job options changed, so plan the page again.
-  void _onChanged() => setState(_load);
+  void _onChanged() {
+    setState(_load);
+    _syncTableSize();
+  }
+
+  /// The default size is not sent, so a board calibrated by hand is left alone.
+  void _syncTableSize() {
+    final settings = widget.controller.settings;
+    if (!settings.isDefault) {
+      final bed = settings.machine;
+      unawaited(_machine.setTableSize(bed.bedWidthMm, bed.bedHeightMm));
+    }
+  }
 
   void _onMachine() {
     if (!mounted) {
