@@ -22,6 +22,7 @@ class PatternPainter extends CustomPainter {
     required this.selectedVertex,
     required this.table,
     required this.colors,
+    this.selectedCopy = 0,
     this.visiblePage = 0,
   });
 
@@ -29,6 +30,7 @@ class PatternPainter extends CustomPainter {
   final SheetViewport viewport;
   final LayerVisibility layers;
   final int? selectedIndex;
+  final int selectedCopy;
   final int? selectedVertex;
   final TableView table;
   final StudioColors colors;
@@ -73,7 +75,7 @@ class PatternPainter extends CustomPainter {
         canvas,
         piece,
         piece.panelIndex == selectedIndex,
-        piece.panelIndex == selectedIndex && piece.copyIndex == 0
+        piece.panelIndex == selectedIndex && piece.copyIndex == selectedCopy
             ? selectedVertex
             : null,
       );
@@ -211,14 +213,22 @@ class PatternPainter extends CustomPainter {
         for (final point in panel.stitchLine) _pixels(point, placement),
       ];
       if (pixels.isNotEmpty) {
+        // Every copy of the selected panel gets the same tint, so "x4" reads
+        // as four highlighted pieces, not one.
+        canvas.drawPath(
+          _closedPath(panel.stitchLine, placement),
+          Paint()
+            ..style = PaintingStyle.fill
+            ..color = PatternLayerColors.selectionBox.withValues(alpha: 0.18),
+        );
         _paintSelectionBox(
           canvas,
           _bounds(pixels),
           PatternLayerColors.selectionBox,
         );
       }
-      // Only the first copy is edited; the others follow it.
-      if (resolved.copyIndex != 0) {
+      // Only the active copy shows handles; the others follow its edits.
+      if (resolved.copyIndex != selectedCopy) {
         return;
       }
       // Yellow is only 1.3:1 on the sheet, so handles carry a dark outline.
@@ -480,6 +490,7 @@ class PatternPainter extends CustomPainter {
         oldDelegate.viewport != viewport ||
         oldDelegate.layers != layers ||
         oldDelegate.selectedIndex != selectedIndex ||
+        oldDelegate.selectedCopy != selectedCopy ||
         oldDelegate.selectedVertex != selectedVertex ||
         oldDelegate.table != table ||
         oldDelegate.colors != colors ||
