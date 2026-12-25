@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vesteera_desktop/documents/contract.dart';
+import 'package:vesteera_desktop/shapes/shape_library.dart';
 import 'package:vesteera_desktop/studio/contract.dart';
 import 'package:vesteera_desktop/src/rust/drafting.dart';
 
@@ -11,6 +12,7 @@ class DocumentsHub {
     required this.recent,
     this.library,
     this.studio,
+    this.shapes,
   });
 
   final DocumentService service;
@@ -21,6 +23,9 @@ class DocumentsHub {
 
   /// Studio-wide preferences: shop name, default units, library folder.
   final StudioSettings? studio;
+
+  /// Motifs the tailor draws or uploads for appliqué.
+  final ShapeLibrary? shapes;
 }
 
 /// Makes the [DocumentsHub] available to every screen below it.

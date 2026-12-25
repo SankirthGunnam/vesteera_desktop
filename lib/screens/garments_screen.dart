@@ -1,5 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vesteera_desktop/screens/shape_editor_screen.dart';
+import 'package:vesteera_desktop/screens/shapes_gallery.dart';
 import 'package:vesteera_desktop/screens/styles_screen.dart';
+import 'package:vesteera_desktop/shapes/custom_shape.dart';
+import 'package:vesteera_desktop/shapes/shape_import.dart';
+import 'package:vesteera_desktop/shapes/shape_library.dart';
 import 'package:vesteera_desktop/src/rust/drafting.dart';
 import 'package:vesteera_desktop/styles/style_selection.dart';
 import 'package:vesteera_desktop/theme/vesteera_theme.dart';
@@ -76,15 +81,19 @@ const _garments = [
   ),
 ];
 
-enum GarmentsTab { patterns, styles }
+enum GarmentsTab { patterns, styles, shapes }
 
-/// "Garments & patterns": what each garment drafts and needs, and (on the
-/// Styles tab) every style the studio knows.
+/// "Garments & patterns": what each garment drafts and needs, the style
+/// catalogue, and the motif gallery for pieces stitched onto a dress.
 class GarmentsScreen extends StatefulWidget {
   const GarmentsScreen({
     super.key,
     required this.onStartGarment,
     this.onStartWithStyle,
+    this.onOpenShape,
+    this.shapes,
+    this.pickShapeFile,
+    this.importShapeFile,
     this.initialTab = GarmentsTab.patterns,
   });
 
@@ -94,6 +103,15 @@ class GarmentsScreen extends StatefulWidget {
   /// starts the plain garment.
   final void Function(GarmentKind garment, StyleSelection style)?
   onStartWithStyle;
+
+  /// Opens a gallery shape in the studio. When null, a tap opens the editor.
+  final void Function(CustomShape shape)? onOpenShape;
+
+  /// Saved motifs. When null the gallery keeps shapes for this session only.
+  final ShapeLibrary? shapes;
+
+  final ShapeOpenPicker? pickShapeFile;
+  final Future<ImportedShape> Function(String path)? importShapeFile;
   final GarmentsTab initialTab;
 
   @override
@@ -102,6 +120,30 @@ class GarmentsScreen extends StatefulWidget {
 
 class _GarmentsScreenState extends State<GarmentsScreen> {
   late GarmentsTab _tab = widget.initialTab;
+  late final MemoryShapeLibrary _ownedLibrary = MemoryShapeLibrary();
+
+  ShapeLibrary get _shapes => widget.shapes ?? _ownedLibrary;
+
+  @override
+  void dispose() {
+    if (widget.shapes == null) {
+      _ownedLibrary.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _openShape(CustomShape shape) async {
+    final open = widget.onOpenShape;
+    if (open != null) {
+      open(shape);
+      return;
+    }
+    await Navigator.of(context).push<CustomShape>(
+      MaterialPageRoute(
+        builder: (_) => ShapeEditorScreen(library: _shapes, initial: shape),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -138,9 +180,11 @@ class _GarmentsScreenState extends State<GarmentsScreen> {
         tab(GarmentsTab.patterns, 'Patterns'),
         const SizedBox(width: 8),
         tab(GarmentsTab.styles, 'Styles'),
+        const SizedBox(width: 8),
+        tab(GarmentsTab.shapes, 'Shapes'),
       ],
     );
-    if (_tab == GarmentsTab.styles) {
+    if (_tab == GarmentsTab.styles || _tab == GarmentsTab.shapes) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, 0),
         child: Column(
@@ -149,11 +193,18 @@ class _GarmentsScreenState extends State<GarmentsScreen> {
             switcher,
             const SizedBox(height: Space.md),
             Expanded(
-              child: StylesScreen(
-                onStart:
-                    widget.onStartWithStyle ??
-                    (g, _) => widget.onStartGarment(g),
-              ),
+              child: _tab == GarmentsTab.styles
+                  ? StylesScreen(
+                      onStart:
+                          widget.onStartWithStyle ??
+                          (g, _) => widget.onStartGarment(g),
+                    )
+                  : ShapesGallery(
+                      library: _shapes,
+                      onOpenShape: _openShape,
+                      pickFile: widget.pickShapeFile,
+                      importFile: widget.importShapeFile,
+                    ),
             ),
           ],
         ),
@@ -169,7 +220,8 @@ class _GarmentsScreenState extends State<GarmentsScreen> {
           const SectionHeader(
             title: 'Garments & patterns',
             subtitle:
-                'Pick a garment to take measurements and draft its pattern.',
+                'Pick a garment to take measurements and draft its pattern, '
+                'or open Shapes for motifs to stitch onto a dress.',
           ),
           const SizedBox(height: Space.lg),
           LayoutBuilder(

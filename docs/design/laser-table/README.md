@@ -41,8 +41,8 @@ open frame has already cut cloth.
 - Spot size at 0.75 m and 3.2 m beam length (nearest and farthest corner).
 - Clean cuts through 1, 2 and 4 layers; polyester layers may fuse.
 - Exact tube length for the chosen supplier.
-- A 1.5 m 2040 gantry is likely to sag; consider 2080 or 4040.
-- Wheel carriages, belt attachment, motor brackets, mirror angles: not designed.
+- The real-parts model now uses a 1500 mm 2080 gantry. Sag still needs a physical check.
+- Wheel plates, V-wheels, motors, pulleys and printed head parts are placed in `real-parts/`. Belt clamps, fastener stacks and exact mirror angles are still layout, not a shop drawing.
 - Which fabrics the boutique cuts, floor space, existing table size.
 
 ## Files
@@ -52,7 +52,7 @@ open frame has already cut cloth.
 | `a-` to `d-*` | The four space-saving options |
 | `d2-*` | Option D with CO2 tube under the table |
 | `views/` | Option D from five angles |
-| `real-parts/` | Option D with downloaded part models; sources and licences in `PARTS.md` |
+| `real-parts/` | Option D rebuilt with downloaded part models. Sources and licences in `PARTS.md`. Open `assembly.glb` or `assembly.blend` in Blender. |
 
 ## Software
 

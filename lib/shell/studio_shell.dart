@@ -232,6 +232,8 @@ class _StudioShellState extends State<StudioShell> {
         onStartGarment: (g) => unawaited(flow.startGarment(context, g)),
         onStartWithStyle: (g, style) =>
             unawaited(flow.startGarment(context, g, style: style)),
+        shapes: flow.shapes,
+        onOpenShape: (shape) => unawaited(flow.openShape(context, shape)),
       ),
       StudioSection.table => TableScreen(
         machine: widget.machine,

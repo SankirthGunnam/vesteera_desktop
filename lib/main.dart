@@ -6,6 +6,7 @@ import 'package:vesteera_desktop/documents/document_service.dart';
 import 'package:vesteera_desktop/documents/documents_scope.dart';
 import 'package:vesteera_desktop/documents/recent_files.dart';
 import 'package:vesteera_desktop/engine/pattern_engine.dart';
+import 'package:vesteera_desktop/shapes/shape_library.dart';
 import 'package:vesteera_desktop/state/machine_settings.dart';
 import 'package:vesteera_desktop/studio/customer_library.dart';
 import 'package:vesteera_desktop/studio/studio_settings.dart';
@@ -19,8 +20,10 @@ Future<void> main() async {
     FileStudioSettingsStore.standard(),
   );
   final library = FolderCustomerLibrary(studio);
+  final shapes = FolderShapeLibrary(studio);
   // Scan in the background: the window opens at once and fills in.
   unawaited(library.refresh());
+  unawaited(shapes.refresh());
   runApp(
     VesteeraApp(
       engine: const RustPatternEngine(),
@@ -30,6 +33,7 @@ Future<void> main() async {
         recent: recent,
         library: library,
         studio: studio,
+        shapes: shapes,
       ),
     ),
   );

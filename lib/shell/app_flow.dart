@@ -8,8 +8,10 @@ import 'package:vesteera_desktop/domain/draft_request_ops.dart';
 import 'package:vesteera_desktop/engine/pattern_engine.dart';
 import 'package:vesteera_desktop/screens/measure_screen.dart';
 import 'package:vesteera_desktop/screens/studio_screen.dart';
+import 'package:vesteera_desktop/shapes/custom_shape.dart';
 import 'package:vesteera_desktop/shell/format.dart';
 import 'package:vesteera_desktop/shell/garment_picker.dart';
+import 'package:vesteera_desktop/shapes/shape_library.dart';
 import 'package:vesteera_desktop/src/rust/drafting.dart';
 import 'package:vesteera_desktop/studio/contract.dart';
 import 'package:vesteera_desktop/styles/style_selection.dart';
@@ -27,6 +29,7 @@ class AppFlow {
 
   CustomerLibrary? get library => hub.library;
   StudioSettings? get studio => hub.studio;
+  ShapeLibrary? get shapes => hub.shapes;
 
   /// "New measurement": pick a garment (or a saved customer), then the form.
   Future<void> newMeasurement(BuildContext context) async {
@@ -38,6 +41,19 @@ class AppFlow {
     } else {
       await newGarmentFor(context, customer, garment: choice.garment);
     }
+  }
+
+  /// Opens a motif in the studio so it can be fitted, laid out and cut.
+  Future<void> openShape(BuildContext context, CustomShape shape) {
+    return _push(
+      context,
+      StudioScreen(
+        engine: engine,
+        panels: [shape.toPanel()],
+        title: shape.name,
+        shape: shape,
+      ),
+    );
   }
 
   /// A new customer's blank form for [garment] (the Home tiles skip the picker).

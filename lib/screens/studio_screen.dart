@@ -16,6 +16,7 @@ import 'package:vesteera_desktop/render/sheet_viewport.dart';
 import 'package:vesteera_desktop/services/export_service.dart';
 import 'package:vesteera_desktop/src/rust/panel.dart';
 import 'package:vesteera_desktop/screens/laser_screen.dart';
+import 'package:vesteera_desktop/shapes/custom_shape.dart';
 import 'package:vesteera_desktop/state/draft_controller.dart';
 import 'package:vesteera_desktop/state/machine_settings.dart';
 import 'package:vesteera_desktop/theme/vesteera_theme.dart';
@@ -35,6 +36,7 @@ class StudioScreen extends StatefulWidget {
     this.document,
     this.path,
     this.onSaved,
+    this.shape,
   });
 
   final PatternEngine engine;
@@ -52,6 +54,10 @@ class StudioScreen extends StatefulWidget {
   /// Called after every successful save, so the screen that opened the studio
   /// knows the file's new location and contents.
   final ValueChanged<SavedDocument>? onSaved;
+
+  /// When set, Save writes this motif back to the shape gallery instead of a
+  /// customer file.
+  final CustomShape? shape;
 
   @override
   State<StudioScreen> createState() => _StudioScreenState();
@@ -77,6 +83,7 @@ class _StudioScreenState extends State<StudioScreen> {
 
   MeasurementDocument? _document;
   String? _path;
+  CustomShape? _shape;
 
   /// The panels as last saved (or as first drafted); edits are measured
   /// against this, so undoing back to it clears the unsaved dot.
@@ -84,7 +91,9 @@ class _StudioScreenState extends State<StudioScreen> {
   bool _saving = false;
 
   DocumentsHub? get _hub => DocumentsScope.maybeOf(context);
-  bool get _canSave => _hub != null && _document != null;
+  bool get _canSave =>
+      _hub != null &&
+      (_document != null || (_shape != null && _hub!.shapes != null));
   bool get _dirty => _canSave && !listEquals(_controller.inputs, _savedInputs);
 
   String get _title {
@@ -111,6 +120,7 @@ class _StudioScreenState extends State<StudioScreen> {
     super.initState();
     _document = widget.document;
     _path = widget.path;
+    _shape = widget.shape;
     _savedInputs = List.of(_controller.inputs);
     final drafted = widget.panels;
     if (drafted != null && drafted.isNotEmpty) {
@@ -206,8 +216,14 @@ class _StudioScreenState extends State<StudioScreen> {
   /// they were saved.
   Future<bool> _save() async {
     final hub = _hub;
+    if (hub == null || _saving) {
+      return false;
+    }
+    if (_shape != null) {
+      return _saveShape(hub);
+    }
     final base = _document;
-    if (hub == null || base == null || _saving) {
+    if (base == null) {
       return false;
     }
     _saving = true;
@@ -247,6 +263,40 @@ class _StudioScreenState extends State<StudioScreen> {
       _showMessage(
         'Could not save: ${error.message}. Try again, or choose another folder.',
       );
+      return false;
+    } finally {
+      _saving = false;
+    }
+  }
+
+  Future<bool> _saveShape(DocumentsHub hub) async {
+    final library = hub.shapes;
+    final current = _shape;
+    if (library == null || current == null || _controller.inputs.isEmpty) {
+      return false;
+    }
+    _saving = true;
+    final panel = _controller.inputs.first;
+    try {
+      final saved = await library.save(
+        current.copyWith(
+          name: panel.name,
+          points: panel.stitchLine,
+          source: current.builtin ? ShapeSource.drawn : current.source,
+          builtin: false,
+          updatedAt: DateTime.now(),
+        ),
+      );
+      if (!mounted) return true;
+      setState(() {
+        _shape = saved;
+        _savedInputs = List.of(_controller.inputs);
+      });
+      ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+      _showMessage('Saved to the shape gallery');
+      return true;
+    } catch (error) {
+      _showMessage('Could not save the shape. $error');
       return false;
     } finally {
       _saving = false;
