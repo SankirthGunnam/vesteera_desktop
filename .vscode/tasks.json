@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Launch built Windows app (no rebuild)",
+      "type": "shell",
+      "command": "${workspaceFolder}\\build\\windows\\x64\\runner\\Debug\\vesteera_desktop.exe",
+      "options": {
+        "cwd": "${workspaceFolder}\\build\\windows\\x64\\runner\\Debug"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Flutter: pub get",
+      "type": "shell",
+      "command": "flutter pub get",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Flutter: build Windows debug",
+      "type": "shell",
+      "command": "flutter build windows --debug",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

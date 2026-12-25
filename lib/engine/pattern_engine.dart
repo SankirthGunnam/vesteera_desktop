@@ -70,8 +70,8 @@ abstract interface class PatternEngine {
 
 /// Laser defaults matching the Vesteera server's GRBL profile.
 const MachineProfile defaultMachine = MachineProfile(
-  bedWidthMm: 300,
-  bedHeightMm: 200,
+  bedWidthMm: 900,
+  bedHeightMm: 600,
   originCorner: 'bottom_left',
   pwmMax: 1000,
 );

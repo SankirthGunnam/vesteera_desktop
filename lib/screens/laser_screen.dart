@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
@@ -5,11 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vesteera_desktop/domain/resolved_panel.dart';
 import 'package:vesteera_desktop/engine/pattern_engine.dart';
 import 'package:vesteera_desktop/laser/gcode_program.dart';
+import 'package:vesteera_desktop/laser/grbl_machine.dart';
 import 'package:vesteera_desktop/services/export_service.dart';
 import 'package:vesteera_desktop/src/rust/gcode.dart';
 import 'package:vesteera_desktop/state/draft_controller.dart';
 import 'package:vesteera_desktop/theme/vesteera_theme.dart';
 import 'package:vesteera_desktop/widgets/bed_size_dialog.dart';
+import 'package:vesteera_desktop/widgets/laser_machine_panel.dart';
 
 /// Previews a page of the laser job before anything is cut.
 ///
@@ -17,12 +20,13 @@ import 'package:vesteera_desktop/widgets/bed_size_dialog.dart';
 /// the labels, the grain line. This page shows what is in the cut file and what
 /// is only on screen, so the tailor can check before the first cut.
 ///
-/// It is a preview and a dry run, not a machine sender. Nothing here talks to a
-/// laser; the head you see moving is a simulation of the saved file.
+/// The page previews the job, then sends it to a GRBL laser over USB or
+/// Bluetooth. Scanning lists the devices; Connect waits for the tailor.
 class LaserScreen extends StatefulWidget {
-  const LaserScreen({super.key, required this.controller});
+  const LaserScreen({super.key, required this.controller, this.machine});
 
   final DraftController controller;
+  final GrblMachine? machine;
 
   @override
   State<LaserScreen> createState() => _LaserScreenState();
@@ -48,25 +52,71 @@ class _LaserScreenState extends State<LaserScreen>
   bool _running = false;
   Duration _last = Duration.zero;
   int _shownLine = -1;
+  late final GrblMachine _machine = widget.machine ?? GrblMachine();
+  late final bool _ownsMachine = widget.machine == null;
 
   @override
   void initState() {
     super.initState();
     _ticker = createTicker(_onTick);
     widget.controller.addListener(_onChanged);
+    _machine.addListener(_onMachine);
     _load();
+    unawaited(_machine.scan());
   }
 
   @override
   void dispose() {
     widget.controller.removeListener(_onChanged);
+    _machine.removeListener(_onMachine);
     _ticker.dispose();
     _listing.dispose();
+    if (_ownsMachine) {
+      _machine.dispose();
+    }
     super.dispose();
+  }
+
+  Future<void> _cut() async {
+    final plan = _plan;
+    if (plan == null || !plan.fitsOnBed || _gcode.isEmpty) {
+      return;
+    }
+    await _machine.runJob(_gcode);
+  }
+
+  Future<void> _frame() async {
+    final paths = _plan?.toolpaths ?? const <Toolpath>[];
+    if (paths.isEmpty) {
+      return;
+    }
+    var minX = double.infinity;
+    var minY = double.infinity;
+    var maxX = -double.infinity;
+    var maxY = -double.infinity;
+    for (final path in paths) {
+      for (final point in path.points) {
+        minX = math.min(minX, point.x);
+        minY = math.min(minY, point.y);
+        maxX = math.max(maxX, point.x);
+        maxY = math.max(maxY, point.y);
+      }
+    }
+    await _machine.frameJob(minX: minX, minY: minY, maxX: maxX, maxY: maxY);
   }
 
   /// The table size or the job options changed, so plan the page again.
   void _onChanged() => setState(_load);
+
+  void _onMachine() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
+    if (_machine.sending) {
+      _followListing();
+    }
+  }
 
   void _load() {
     _stop();
@@ -144,9 +194,7 @@ class _LaserScreenState extends State<LaserScreen>
     if (program == null || program.moves.isEmpty || !_listing.hasClients) {
       return;
     }
-    final state = program.at(_elapsed);
-    final index = math.min(state.moveIndex, program.moves.length - 1);
-    final line = program.moves[index].line;
+    final line = _activeListingLine(program);
     if (line == _shownLine) {
       return;
     }
@@ -157,6 +205,32 @@ class _LaserScreenState extends State<LaserScreen>
       _listing.position.maxScrollExtent,
     );
     _listing.jumpTo(target);
+  }
+
+  int _activeListingLine(GcodeProgram program) {
+    if (_machine.sending) {
+      // GRBL reports the line the head is running. The sender is usually
+      // several commands ahead, because `ok` means queued, not finished.
+      final reported = program.listingLineForSent(_machine.executingLine);
+      if (reported >= 0) {
+        return reported;
+      }
+      final lastSent = program.listingLineForSent(_machine.sentLines);
+      final near = program.lineNear(
+        Offset(_machine.machineX, _machine.machineY),
+        lastSentLine: lastSent < 0 ? program.lines.length : lastSent,
+      );
+      if (near >= 0) {
+        return near;
+      }
+    }
+    if (program.moves.isEmpty) {
+      return -1;
+    }
+    final state = program.at(_elapsed);
+    return program
+        .moves[math.min(state.moveIndex, program.moves.length - 1)]
+        .line;
   }
 
   Future<void> _save() async {
@@ -243,7 +317,7 @@ class _LaserScreenState extends State<LaserScreen>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  width: 300,
+                  width: 320,
                   child: _SideColumn(
                     controller: controller,
                     plan: plan,
@@ -254,6 +328,10 @@ class _LaserScreenState extends State<LaserScreen>
                     onShowLeftOut: (value) =>
                         setState(() => _showLeftOut = value),
                     colors: colors,
+                    machine: _machine,
+                    canCut: fits && _gcode.isNotEmpty,
+                    onCut: _cut,
+                    onFrame: _frame,
                   ),
                 ),
                 const VerticalDivider(width: 1),
@@ -319,6 +397,10 @@ class _LaserScreenState extends State<LaserScreen>
     final total = program.totalSeconds;
     final hasMoves = program.moves.isNotEmpty;
     final controller = widget.controller;
+    final live = _machine.connected;
+    final head = live
+        ? Offset(_machine.machineX, _machine.machineY)
+        : state.position;
 
     return Column(
       children: [
@@ -345,10 +427,12 @@ class _LaserScreenState extends State<LaserScreen>
                             : null,
                         machine: controller.machine,
                         colors: colors,
-                        head: state.position,
+                        head: head,
                         moveIndex: state.moveIndex,
-                        started: _elapsed > 0,
-                        laserOn: state.laserOn && _running,
+                        started: _elapsed > 0 || _machine.sending,
+                        laserOn: live
+                            ? _machine.sending && state.laserOn
+                            : state.laserOn && _running,
                       ),
                       child: const SizedBox.expand(),
                     ),
@@ -426,12 +510,7 @@ class _LaserScreenState extends State<LaserScreen>
   }
 
   Widget _buildListing(StudioColors colors, GcodeProgram program) {
-    final state = program.at(_elapsed);
-    final activeLine = program.moves.isEmpty
-        ? -1
-        : program
-              .moves[math.min(state.moveIndex, program.moves.length - 1)]
-              .line;
+    final activeLine = _activeListingLine(program);
 
     return Container(
       color: colors.surface,
@@ -590,6 +669,10 @@ class _SideColumn extends StatelessWidget {
     required this.showLeftOut,
     required this.onShowLeftOut,
     required this.colors,
+    required this.machine,
+    required this.canCut,
+    required this.onCut,
+    required this.onFrame,
   });
 
   final DraftController controller;
@@ -600,6 +683,10 @@ class _SideColumn extends StatelessWidget {
   final bool showLeftOut;
   final ValueChanged<bool> onShowLeftOut;
   final StudioColors colors;
+  final GrblMachine machine;
+  final bool canCut;
+  final VoidCallback onCut;
+  final VoidCallback onFrame;
 
   static double _length(Iterable<Toolpath> paths) {
     var total = 0.0;
@@ -620,7 +707,7 @@ class _SideColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final machine = controller.machine;
+    final bed = controller.machine;
     const material = defaultMaterial;
     final options = controller.jobOptions;
     final ink = _Ink(colors);
@@ -639,6 +726,13 @@ class _SideColumn extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(Space.md),
       children: [
+        LaserMachinePanel(
+          machine: machine,
+          canCut: canCut,
+          onCut: onCut,
+          onFrame: onFrame,
+        ),
+        const SizedBox(height: Space.lg),
         _Section('In the cut file', colors, [
           _LegendRow(
             swatch: _Line(ink.cut, thick: true),
@@ -724,13 +818,13 @@ class _SideColumn extends StatelessWidget {
           ),
         ]),
         _Section('Cutting table', colors, [
-          _Row('Status', 'Preview only', colors),
+          _Row('Status', 'Ready to cut', colors),
           _Row(
             'Table',
-            '${machine.bedWidthMm.round()} × ${machine.bedHeightMm.round()} mm',
+            '${bed.bedWidthMm.round()} × ${bed.bedHeightMm.round()} mm',
             colors,
           ),
-          _Row('Origin', machine.originCorner.replaceAll('_', ' '), colors),
+          _Row('Origin', bed.originCorner.replaceAll('_', ' '), colors),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(

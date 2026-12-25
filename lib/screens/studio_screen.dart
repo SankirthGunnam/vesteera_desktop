@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vesteera_desktop/engine/pattern_engine.dart';
+import 'package:vesteera_desktop/laser/grbl_machine.dart';
 import 'package:vesteera_desktop/render/hit_testing.dart';
 import 'package:vesteera_desktop/domain/piece_transform.dart';
 import 'package:vesteera_desktop/render/pattern_painter.dart';
@@ -25,11 +26,13 @@ class StudioScreen extends StatefulWidget {
     super.key,
     required this.engine,
     this.panels,
+    this.machine,
     this.title = '2D pattern drafting',
   });
 
   final PatternEngine engine;
   final List<PanelInput>? panels;
+  final GrblMachine? machine;
   final String title;
 
   @override
@@ -48,6 +51,9 @@ class _StudioScreenState extends State<StudioScreen> {
   Size _canvasSize = Size.zero;
   double _gestureBaseScale = 1;
   int? _dragVertex;
+  int _page = 0;
+  bool _panZoomActive = false;
+  SheetViewport? _panZoomBase;
   MouseCursor _canvasCursor = SystemMouseCursors.precise;
   final FocusNode _shortcutFocus = FocusNode(debugLabel: 'studio shortcuts');
 
@@ -194,7 +200,18 @@ class _StudioScreenState extends State<StudioScreen> {
       viewport: viewport,
       panels: _controller.resolved,
       selectedIndex: _controller.selectedIndex,
+      page: _page,
     );
+  }
+
+  void _goToPage(int page) {
+    if (page == _page) {
+      return;
+    }
+    setState(() {
+      _page = page;
+      _fitRequested = true;
+    });
   }
 
   void _updateHoverCursor(Offset canvasPixels, SheetViewport viewport) {
@@ -235,6 +252,10 @@ class _StudioScreenState extends State<StudioScreen> {
       return;
     }
 
+    if (_panZoomActive) {
+      return;
+    }
+
     setState(() {
       if ((details.scale - 1).abs() > 0.001) {
         final factor = (_gestureBaseScale * details.scale) / viewport.scale;
@@ -242,6 +263,52 @@ class _StudioScreenState extends State<StudioScreen> {
       } else if (details.focalPointDelta != Offset.zero) {
         _viewport = viewport.panBy(details.focalPointDelta);
       }
+    });
+  }
+
+  void _onPanZoomStart(PointerPanZoomStartEvent event) {
+    _shortcutFocus.requestFocus();
+    _panZoomActive = true;
+    _panZoomBase = _viewport;
+  }
+
+  void _onPanZoomUpdate(PointerPanZoomUpdateEvent event) {
+    final base = _panZoomBase;
+    if (base == null) {
+      return;
+    }
+    var next = base;
+    if (event.scale > 0 && (event.scale - 1).abs() > 0.001) {
+      next = base.zoomedAt(event.localPosition, event.scale);
+    }
+    if (event.pan != Offset.zero) {
+      next = next.panBy(event.pan);
+    }
+    setState(() => _viewport = next);
+  }
+
+  void _onPanZoomEnd(PointerPanZoomEndEvent event) {
+    _panZoomActive = false;
+    _panZoomBase = null;
+  }
+
+  void _scrollCanvas({
+    required bool horizontal,
+    required double fraction,
+    required _AxisScroll axis,
+    required SheetViewport viewport,
+  }) {
+    if (!axis.canScroll) {
+      return;
+    }
+    final target = axis.contentStart + fraction.clamp(0.0, 1.0) * axis.overflow;
+    final deltaMm = target - axis.visibleStart;
+    setState(() {
+      _viewport = viewport.panBy(
+        horizontal
+            ? Offset(-deltaMm * viewport.scale, 0)
+            : Offset(0, -deltaMm * viewport.scale),
+      );
     });
   }
 
@@ -284,7 +351,8 @@ class _StudioScreenState extends State<StudioScreen> {
   void _openLaser() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => LaserScreen(controller: _controller),
+        builder: (_) =>
+            LaserScreen(controller: _controller, machine: widget.machine),
       ),
     );
   }
@@ -461,71 +529,192 @@ class _StudioScreenState extends State<StudioScreen> {
     );
   }
 
-  Widget _buildCanvas(StudioColors colors) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final size = Size(constraints.maxWidth, constraints.maxHeight);
-        _canvasSize = size;
-        final table = _controller.tableView;
-        final sheetBounds = Offset.zero & table.stackedMm;
-
-        if (_fitRequested || _viewport == null) {
-          _viewport = SheetViewport.fit(canvas: size, bounds: sheetBounds);
-          _fitRequested = false;
-        }
-        final viewport = _viewport!;
-
-        final canvas = Listener(
-          onPointerSignal: (event) {
-            if (event is PointerScrollEvent) {
-              final factor = event.scrollDelta.dy > 0
-                  ? 1 / SheetViewport.defaultZoomStep
-                  : SheetViewport.defaultZoomStep;
-              setState(
-                () =>
-                    _viewport = viewport.zoomedAt(event.localPosition, factor),
-              );
-            }
-          },
-          child: MouseRegion(
-            cursor: _canvasCursor,
-            onHover: (event) =>
-                _updateHoverCursor(event.localPosition, viewport),
-            child: GestureDetector(
-              onScaleStart: (details) => _onScaleStart(details, viewport),
-              onScaleUpdate: (details) => _onScaleUpdate(details, viewport),
-              onScaleEnd: (_) => _onScaleEnd(),
-              child: CustomPaint(
-                size: size,
-                painter: PatternPainter(
-                  panels: _controller.resolved,
-                  viewport: viewport,
-                  layers: _controller.layers,
-                  selectedIndex: _controller.selectedIndex,
-                  selectedVertex: _controller.selectedVertex,
-                  table: table,
-                  colors: colors,
-                ),
-              ),
+  Widget _buildPageTabs(StudioColors colors) {
+    final pages = _controller.pageCount;
+    final page = _page.clamp(0, pages < 1 ? 0 : pages - 1).toInt();
+    final pieces = _controller.piecesOnPage(page).length;
+    return Container(
+      key: const Key('canvas-page-tabs'),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.md,
+        vertical: Space.sm,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(bottom: BorderSide(color: colors.border)),
+      ),
+      child: Row(
+        children: [
+          if (pages > 1)
+            SegmentedButton<int>(
+              selectedIcon: Icon(Icons.check, size: 16, color: colors.accent),
+              segments: [
+                for (var i = 0; i < pages; i++)
+                  ButtonSegment(value: i, label: Text('Page ${i + 1}')),
+              ],
+              selected: {page},
+              onSelectionChanged: (value) => _goToPage(value.first),
+            )
+          else
+            const Text(
+              'Page 1 of 1',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            ),
+          const SizedBox(width: Space.md),
+          Expanded(
+            child: Text(
+              pages > 1
+                  ? '$pieces ${pieces == 1 ? 'piece' : 'pieces'} on this page. Page ${page + 1} of $pages.'
+                  : '$pieces ${pieces == 1 ? 'piece' : 'pieces'} on one page.',
+              style: TextStyle(color: colors.textSecondary, fontSize: 13),
             ),
           ),
-        );
+        ],
+      ),
+    );
+  }
 
-        return Stack(
-          children: [
-            Positioned.fill(child: canvas),
-            Positioned(
-              top: Space.sm,
-              left: Space.sm,
-              right: Space.sm,
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: LayerToggles(controller: _controller),
-              ),
-            ),
-          ],
-        );
-      },
+  Widget _buildCanvas(StudioColors colors) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildPageTabs(colors),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final size = Size(constraints.maxWidth, constraints.maxHeight);
+              _canvasSize = size;
+              final table = _controller.tableView;
+              final pages = table.pageCount;
+              final lastPage = pages < 1 ? 0 : pages - 1;
+              if (_page > lastPage) {
+                _page = lastPage;
+                _fitRequested = true;
+              }
+              final sheetBounds = table.pageRect(_page);
+
+              if (_fitRequested || _viewport == null) {
+                _viewport = SheetViewport.fit(
+                  canvas: size,
+                  bounds: sheetBounds,
+                );
+                _fitRequested = false;
+              }
+              final viewport = _viewport!;
+              final visible = viewport.visibleMillimetres(size);
+              final horizontal = _AxisScroll(
+                contentStart: sheetBounds.left,
+                contentSize: sheetBounds.width,
+                visibleStart: visible.left,
+                visibleSize: visible.width,
+              );
+              final vertical = _AxisScroll(
+                contentStart: sheetBounds.top,
+                contentSize: sheetBounds.height,
+                visibleStart: visible.top,
+                visibleSize: visible.height,
+              );
+
+              final canvas = Listener(
+                onPointerSignal: (event) {
+                  if (event is PointerScrollEvent) {
+                    final factor = event.scrollDelta.dy > 0
+                        ? 1 / SheetViewport.defaultZoomStep
+                        : SheetViewport.defaultZoomStep;
+                    setState(
+                      () => _viewport = viewport.zoomedAt(
+                        event.localPosition,
+                        factor,
+                      ),
+                    );
+                  }
+                },
+                onPointerPanZoomStart: _onPanZoomStart,
+                onPointerPanZoomUpdate: _onPanZoomUpdate,
+                onPointerPanZoomEnd: _onPanZoomEnd,
+                child: MouseRegion(
+                  cursor: _canvasCursor,
+                  onHover: (event) =>
+                      _updateHoverCursor(event.localPosition, viewport),
+                  child: GestureDetector(
+                    onScaleStart: (details) => _onScaleStart(details, viewport),
+                    onScaleUpdate: (details) =>
+                        _onScaleUpdate(details, viewport),
+                    onScaleEnd: (_) => _onScaleEnd(),
+                    child: CustomPaint(
+                      size: size,
+                      painter: PatternPainter(
+                        panels: _controller.resolved,
+                        viewport: viewport,
+                        layers: _controller.layers,
+                        selectedIndex: _controller.selectedIndex,
+                        selectedVertex: _controller.selectedVertex,
+                        table: table,
+                        colors: colors,
+                        visiblePage: _page,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+
+              return ClipRect(
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: canvas),
+                    Positioned(
+                      top: Space.sm,
+                      left: Space.sm,
+                      right: Space.sm + _scrollbarThickness,
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: LayerToggles(controller: _controller),
+                      ),
+                    ),
+                    Positioned(
+                      key: const Key('canvas-v-scroll'),
+                      top: 0,
+                      right: 0,
+                      bottom: _scrollbarThickness,
+                      width: _scrollbarThickness,
+                      child: _CanvasScrollbar(
+                        axis: Axis.vertical,
+                        metrics: vertical,
+                        colors: colors,
+                        onJump: (fraction) => _scrollCanvas(
+                          horizontal: false,
+                          fraction: fraction,
+                          axis: vertical,
+                          viewport: viewport,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      key: const Key('canvas-h-scroll'),
+                      left: 0,
+                      right: _scrollbarThickness,
+                      bottom: 0,
+                      height: _scrollbarThickness,
+                      child: _CanvasScrollbar(
+                        axis: Axis.horizontal,
+                        metrics: horizontal,
+                        colors: colors,
+                        onJump: (fraction) => _scrollCanvas(
+                          horizontal: true,
+                          fraction: fraction,
+                          axis: horizontal,
+                          viewport: viewport,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
@@ -577,6 +766,130 @@ class _StudioAction extends Action<_StudioIntent> {
   Object? invoke(_StudioIntent intent) {
     _run(intent);
     return null;
+  }
+}
+
+const double _scrollbarThickness = 12;
+
+class _AxisScroll {
+  const _AxisScroll({
+    required this.contentStart,
+    required this.contentSize,
+    required this.visibleStart,
+    required this.visibleSize,
+  });
+
+  final double contentStart;
+  final double contentSize;
+  final double visibleStart;
+  final double visibleSize;
+
+  double get overflow {
+    final extra = contentSize - visibleSize;
+    return extra > 0 ? extra : 0;
+  }
+
+  bool get canScroll => overflow > 0.5;
+
+  double get thumbFraction {
+    if (contentSize <= 0) {
+      return 1;
+    }
+    final fraction = visibleSize / contentSize;
+    if (fraction < 0.08) {
+      return 0.08;
+    }
+    if (fraction > 1) {
+      return 1;
+    }
+    return fraction;
+  }
+
+  double get offsetFraction {
+    if (!canScroll) {
+      return 0;
+    }
+    final fraction = (visibleStart - contentStart) / overflow;
+    if (fraction < 0) {
+      return 0;
+    }
+    if (fraction > 1) {
+      return 1;
+    }
+    return fraction;
+  }
+}
+
+class _CanvasScrollbar extends StatelessWidget {
+  const _CanvasScrollbar({
+    required this.axis,
+    required this.metrics,
+    required this.colors,
+    required this.onJump,
+  });
+
+  final Axis axis;
+  final _AxisScroll metrics;
+  final StudioColors colors;
+  final ValueChanged<double> onJump;
+
+  void _jump(Offset local, Size size) {
+    final track = axis == Axis.horizontal ? size.width : size.height;
+    if (track <= 0) {
+      return;
+    }
+    final thumb = track * metrics.thumbFraction;
+    final travel = track - thumb;
+    final position = axis == Axis.horizontal ? local.dx : local.dy;
+    if (travel <= 0) {
+      onJump(0);
+      return;
+    }
+    onJump(((position - thumb / 2) / travel).clamp(0.0, 1.0));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = Size(constraints.maxWidth, constraints.maxHeight);
+        final track = axis == Axis.horizontal ? size.width : size.height;
+        final thumb = track * metrics.thumbFraction;
+        final travel = track - thumb;
+        final start = travel * metrics.offsetFraction;
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (details) => _jump(details.localPosition, size),
+          onHorizontalDragUpdate: axis == Axis.horizontal
+              ? (details) => _jump(details.localPosition, size)
+              : null,
+          onVerticalDragUpdate: axis == Axis.vertical
+              ? (details) => _jump(details.localPosition, size)
+              : null,
+          child: ColoredBox(
+            color: colors.surface,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: axis == Axis.horizontal ? start : 2,
+                  top: axis == Axis.vertical ? start : 2,
+                  width: axis == Axis.horizontal ? thumb : size.width - 4,
+                  height: axis == Axis.vertical ? thumb : size.height - 4,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: metrics.canScroll
+                          ? colors.textTertiary
+                          : colors.border,
+                      borderRadius: BorderRadius.circular(Corners.sm),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 

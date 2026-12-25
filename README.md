@@ -108,9 +108,12 @@ flutter_rust_bridge_codegen generate
 
 Working: a measurement form that drafts a saree blouse, lehenga, petticoat, or
 kameez, then opens the studio so the drafter can personalize the fit. The
-canvas uses the same sheet placement as export, seam allowance and cut counts
-are editable, stitch-line vertices can be dragged or typed in millimetres, and
-SVG, DXF, and GRBL laser G-code export through a native save dialog.
+blouse follows NIMI Exercise 37: a belt-length front with four bust darts, a
+back on the fold, a shaped sleeve cap, and a waist belt. Pieces pack onto the
+cutting-table pages used by the canvas, SVG, DXF, and laser job; seam allowance
+and cut counts are editable; stitch-line vertices can be dragged or typed in
+millimetres; and SVG, DXF, and GRBL laser G-code export through a native save
+dialog.
 
 Leave neck or armhole depth at 0 to use the drafting formula. After generation,
 move the handles that do not match the customer.

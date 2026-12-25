@@ -1,0 +1,5 @@
+{
+  "dart.flutterHotReloadOnSave": "manual",
+  "dart.previewFlutterUiGuides": true,
+  "cmake.configureOnOpen": false
+}

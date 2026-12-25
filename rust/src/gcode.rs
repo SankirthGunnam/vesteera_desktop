@@ -58,8 +58,8 @@ pub struct MachineProfile {
 impl Default for MachineProfile {
     fn default() -> Self {
         Self {
-            bed_width_mm: 300.0,
-            bed_height_mm: 200.0,
+            bed_width_mm: 900.0,
+            bed_height_mm: 600.0,
             origin_corner: "bottom_left".to_string(),
             pwm_max: 1000,
         }
@@ -569,7 +569,7 @@ mod tests {
 
     #[test]
     fn oversized_panels_are_reported_rather_than_silently_cut() {
-        let plan = plan_toolpaths(&panel(400.0, 400.0), &MachineProfile::default(), &MaterialProfile::default());
+        let plan = plan_toolpaths(&panel(1000.0, 700.0), &MachineProfile::default(), &MaterialProfile::default());
         assert!(!plan.fits_on_bed);
         assert!(plan.issues.iter().any(|i| i.contains("bed width")));
     }
@@ -621,14 +621,19 @@ mod tests {
     #[test]
     fn a_piece_bigger_than_the_table_is_named_in_the_issues() {
         let machine = MachineProfile::default();
-        let plan = plan_sheet(&[panel(500.0, 500.0)], &machine, &MaterialProfile::default(), JobOptions::default(), 0);
+        let plan = plan_sheet(&[panel(1000.0, 800.0)], &machine, &MaterialProfile::default(), JobOptions::default(), 0);
         assert!(!plan.fits_on_bed);
-        assert!(plan.issues.iter().any(|i| i.contains("larger than the 300 x 200 mm cutting table")));
+        assert!(plan.issues.iter().any(|i| i.contains("larger than the 900 x 600 mm cutting table")));
     }
 
     #[test]
     fn a_later_table_holds_what_did_not_fit_on_the_first() {
-        let machine = MachineProfile::default();
+        let machine = MachineProfile {
+            bed_width_mm: 300.0,
+            bed_height_mm: 200.0,
+            origin_corner: "bottom_left".to_string(),
+            pwm_max: 1000,
+        };
         let mut many = panel(120.0, 90.0);
         many.cut_count = 6;
         let first = plan_sheet(&[many.clone()], &machine, &MaterialProfile::default(), JobOptions::default(), 0);

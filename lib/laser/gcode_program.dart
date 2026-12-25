@@ -140,6 +140,68 @@ class GcodeProgram {
     return Size(maxX, maxY);
   }
 
+  /// Listing line for the [n]th command sent to GRBL, counting from 1.
+  ///
+  /// Comments and blank lines are not sent, so this skips them.
+  int listingLineForSent(int n) {
+    if (n <= 0) {
+      return -1;
+    }
+    var seen = 0;
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].split(';').first.trim().isEmpty) {
+        continue;
+      }
+      seen++;
+      if (seen == n) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  /// The move the head is on at [head], among moves already sent.
+  ///
+  /// A later move is ignored until the head has reached the end of the current
+  /// one, so a path that returns to the same corner does not jump ahead.
+  int lineNear(Offset head, {required int lastSentLine}) {
+    GcodeMove? onPath;
+    GcodeMove? nearest;
+    var nearestDistance = double.infinity;
+    for (final move in moves) {
+      if (move.line > lastSentLine) {
+        break;
+      }
+      final distance = _distanceToSegment(head, move.from, move.to);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = move;
+      }
+      if (distance <= 2.0) {
+        onPath = move;
+        // Still travelling this segment. A later queued move is ignored even
+        // when the path comes back to the same corner.
+        if ((head - move.to).distance > 1.5) {
+          return move.line;
+        }
+      }
+    }
+    return (onPath ?? nearest)?.line ?? -1;
+  }
+
+  static double _distanceToSegment(Offset point, Offset from, Offset to) {
+    final span = to - from;
+    final length2 = span.dx * span.dx + span.dy * span.dy;
+    if (length2 <= 1e-9) {
+      return (point - from).distance;
+    }
+    final t = (((point.dx - from.dx) * span.dx + (point.dy - from.dy) * span.dy) /
+            length2)
+        .clamp(0.0, 1.0);
+    final closest = Offset(from.dx + span.dx * t, from.dy + span.dy * t);
+    return (point - closest).distance;
+  }
+
   /// Where the head is [elapsedSeconds] into the job, and which move it is on.
   ({Offset position, int moveIndex, bool laserOn}) at(double elapsedSeconds) {
     var remaining = elapsedSeconds;

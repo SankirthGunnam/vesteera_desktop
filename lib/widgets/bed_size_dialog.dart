@@ -25,10 +25,10 @@ class _BedSizeDialog extends StatefulWidget {
 class _BedSizeDialogState extends State<_BedSizeDialog> {
   /// Common laser bed sizes, as width x height in millimetres.
   static const _presets = [
-    (300.0, 200.0),
-    (400.0, 400.0),
-    (600.0, 400.0),
     (900.0, 600.0),
+    (600.0, 400.0),
+    (400.0, 400.0),
+    (300.0, 200.0),
   ];
 
   late final _width = TextEditingController(

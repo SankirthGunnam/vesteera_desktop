@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vesteera_desktop/laser/grbl_machine.dart';
 import 'package:vesteera_desktop/screens/studio_screen.dart';
 import 'package:vesteera_desktop/theme/vesteera_theme.dart';
 
+import 'support/fake_grbl.dart';
 import 'support/fake_pattern_engine.dart';
 
 void main() {
@@ -12,7 +14,10 @@ void main() {
     return tester.pumpWidget(
       MaterialApp(
         theme: buildVesteeraTheme(Brightness.light),
-        home: StudioScreen(engine: engine),
+        home: StudioScreen(
+          engine: engine,
+          machine: GrblMachine(finder: FakeGrblFinder()),
+        ),
       ),
     );
   }
@@ -27,6 +32,30 @@ void main() {
     expect(find.text('Back bodice'), findsWidgets);
     expect(find.text('Layers'), findsOneWidget);
     expect(find.text('Export'), findsOneWidget);
+    expect(find.byType(ClipRect), findsWidgets);
+    expect(find.text('Page 1 of 1'), findsOneWidget);
+    expect(find.byKey(const Key('canvas-h-scroll')), findsOneWidget);
+    expect(find.byKey(const Key('canvas-v-scroll')), findsOneWidget);
+  });
+
+  testWidgets('the canvas shows one cutting-table page per tab', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpStudio(tester, FakePatternEngine(piecesPerPage: 1));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Page 1'), findsOneWidget);
+    expect(find.text('Page 2'), findsOneWidget);
+    expect(find.textContaining('Page 1 of'), findsOneWidget);
+
+    await tester.tap(find.text('Page 2'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Page 2 of'), findsOneWidget);
   });
 
   testWidgets('adding a panel updates the panel list', (tester) async {
@@ -68,7 +97,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Laser job'), findsOneWidget);
-    expect(find.text('Preview only'), findsOneWidget);
+    expect(find.text('Connect'), findsOneWidget);
+    expect(find.text('USB'), findsOneWidget);
+    expect(find.text('Bluetooth'), findsOneWidget);
+    expect(find.text('Auto-connect'), findsOneWidget);
+    expect(find.textContaining('Looking for the laser'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Ready to cut'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Ready to cut'), findsOneWidget);
     expect(find.text('G1 X70 Y50'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Run simulation'));
@@ -144,8 +183,20 @@ void main() {
     await tester.tap(find.byTooltip(laserTooltip));
     await tester.pumpAndSettle();
 
+    expect(find.text('Connect'), findsOneWidget);
+    expect(find.text('Choose device'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('In the cut file'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('In the cut file'), findsOneWidget);
     expect(find.text('Cut outline'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Not cut: on screen only'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Not cut: on screen only'), findsOneWidget);
     expect(find.text('Stitch line'), findsOneWidget);
     expect(find.text('Labels'), findsOneWidget);

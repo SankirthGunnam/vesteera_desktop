@@ -8,7 +8,7 @@ import 'package:vesteera_desktop/src/rust/layout.dart';
 import 'package:vesteera_desktop/state/layer_visibility.dart';
 import 'package:vesteera_desktop/theme/vesteera_theme.dart';
 
-/// Paints the cutting table: each page, its grid, every piece, and handles.
+/// Paints the cutting table: the open page, its grid, its pieces, and handles.
 ///
 /// Pieces are drawn where the SVG, DXF and laser job place them, so what is on
 /// screen is what will be cut. Everything is painted in pixels;
@@ -22,6 +22,7 @@ class PatternPainter extends CustomPainter {
     required this.selectedVertex,
     required this.table,
     required this.colors,
+    this.visiblePage = 0,
   });
 
   final List<ResolvedPanel> panels;
@@ -31,6 +32,7 @@ class PatternPainter extends CustomPainter {
   final int? selectedVertex;
   final TableView table;
   final StudioColors colors;
+  final int visiblePage;
 
   Offset _pixels(Point2 point, Placement placement) =>
       viewport.toPixels(placedMillimetres(point, placement));
@@ -44,27 +46,29 @@ class PatternPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, Paint()..color = colors.background);
 
-    for (var page = 0; page < table.pageCount; page++) {
-      final sheetRect = _pageRect(page);
-      canvas.drawRect(sheetRect, Paint()..color = PatternLayerColors.sheet);
-      _paintGrid(canvas, size, sheetRect, page);
-      canvas.drawRect(
-        sheetRect,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = colors.border,
-      );
-      if (table.pageCount > 1) {
-        _paintPageCaption(canvas, sheetRect, page);
-      }
-    }
+    final lastPage = table.pageCount < 1 ? 0 : table.pageCount - 1;
+    final page = visiblePage.clamp(0, lastPage).toInt();
+    final sheetRect = _pageRect(page);
+    canvas.drawRect(sheetRect, Paint()..color = PatternLayerColors.sheet);
+    _paintGrid(canvas, size, sheetRect, page);
+    canvas.drawRect(
+      sheetRect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = colors.border,
+    );
 
     // Pieces are not clipped to their page, so one that is too big for the
     // table is seen hanging over the edge rather than hidden.
     for (final piece in panels) {
+      if (piece.page != page) {
+        continue;
+      }
       _paintPanel(
         canvas,
         piece,
@@ -74,24 +78,7 @@ class PatternPainter extends CustomPainter {
             : null,
       );
     }
-  }
-
-  void _paintPageCaption(Canvas canvas, Rect sheetRect, int page) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: 'Page ${page + 1} of ${table.pageCount}',
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: colors.textSecondary,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    painter.paint(
-      canvas,
-      Offset(sheetRect.left, sheetRect.top - painter.height - 6),
-    );
+    canvas.restore();
   }
 
   /// Mild grid in millimetres, coarsened when zoomed out so it stays readable.
@@ -495,6 +482,7 @@ class PatternPainter extends CustomPainter {
         oldDelegate.selectedIndex != selectedIndex ||
         oldDelegate.selectedVertex != selectedVertex ||
         oldDelegate.table != table ||
-        oldDelegate.colors != colors;
+        oldDelegate.colors != colors ||
+        oldDelegate.visiblePage != visiblePage;
   }
 }

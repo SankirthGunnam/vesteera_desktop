@@ -189,4 +189,36 @@ void main() {
     );
     expect(onFirst, isA<CanvasHitVertex>());
   });
+
+  test('a pointer ignores pieces that live on another page', () {
+    final panels = [
+      square(id: 'a', x: 0, placement: identity),
+      square(
+        id: 'b',
+        x: 0,
+        panelIndex: 1,
+        placement: const Placement(
+          offsetX: 0,
+          offsetY: 0,
+          bounds: Bounds(xMin: 0, yMin: 0, xMax: 100, yMax: 100),
+        ),
+      ),
+    ];
+    panels[1] = ResolvedPanel(
+      panel: panels[1].panel,
+      notchPoints: panels[1].notchPoints,
+      label: panels[1].label,
+      placement: panels[1].placement,
+      panelIndex: 1,
+      page: 1,
+    );
+    final hit = hitTestSheet(
+      canvasPixels: const Offset(50, 50),
+      viewport: viewport,
+      panels: panels,
+      selectedIndex: null,
+      page: 0,
+    );
+    expect((hit as CanvasHitPanel).panelIndex, 0);
+  });
 }

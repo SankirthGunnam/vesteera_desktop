@@ -83,16 +83,25 @@ void main() {
   });
 
   test('writes a layered 1:1 SVG sheet', () {
-    final svg = exportSvg(panels: [buildPanel(input: square())]);
-    // 100 mm panel + 10 mm allowance each side + 20 mm padding each side.
-    expect(svg, contains(r'width="160.00mm"'));
+    final svg = exportSvg(
+      panels: [buildPanel(input: square())],
+      tableWidthMm: defaultMachine.bedWidthMm,
+      tableHeightMm: defaultMachine.bedHeightMm,
+    );
+    // The file is the cutting table, 1:1.
+    expect(svg, contains('width="900.00mm"'));
+    expect(svg, contains('viewBox="0 0 900.00 600.00"'));
     expect(svg, contains('layer-stitch'));
     expect(svg, contains('layer-allowance'));
-    expect(svg, contains('100mm Calibration'));
+    expect(svg, contains('class="table"'));
   });
 
   test('writes a millimetre DXF sheet', () {
-    final dxf = exportDxf(panels: [buildPanel(input: square())]);
+    final dxf = exportDxf(
+      panels: [buildPanel(input: square())],
+      tableWidthMm: defaultMachine.bedWidthMm,
+      tableHeightMm: defaultMachine.bedHeightMm,
+    );
     expect(dxf, contains('LWPOLYLINE'));
     expect(dxf, contains(r'$INSUNITS'));
     expect(dxf.trimRight(), endsWith('EOF'));

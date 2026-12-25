@@ -73,8 +73,8 @@ void main() {
     controller.addListener(() => notified++);
 
     controller.planPage(0);
-    expect(engine.lastMachine!.bedWidthMm, 300);
-    expect(engine.lastTableWidth, 300);
+    expect(engine.lastMachine!.bedWidthMm, 900);
+    expect(engine.lastTableWidth, 900);
 
     await settings.setBed(widthMm: 900, heightMm: 600);
     expect(notified, greaterThan(0));

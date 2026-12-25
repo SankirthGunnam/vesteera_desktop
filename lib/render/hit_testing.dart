@@ -16,6 +16,7 @@ CanvasHit hitTestSheet({
   required SheetViewport viewport,
   required List<ResolvedPanel> panels,
   required int? selectedIndex,
+  int? page,
 }) {
   final millimetres = viewport.toMillimetres(canvasPixels);
   final radiusMm = vertexHitRadiusPx / viewport.scale;
@@ -23,6 +24,9 @@ CanvasHit hitTestSheet({
   if (selectedIndex != null) {
     for (final piece in panels) {
       if (piece.panelIndex != selectedIndex || piece.copyIndex != 0) {
+        continue;
+      }
+      if (page != null && piece.page != page) {
         continue;
       }
       final vertex = _hitVertex(millimetres, piece, radiusMm);
@@ -33,8 +37,12 @@ CanvasHit hitTestSheet({
   }
 
   for (var index = panels.length - 1; index >= 0; index--) {
-    if (_hitPanel(millimetres, panels[index])) {
-      return CanvasHitPanel(panels[index].panelIndex);
+    final piece = panels[index];
+    if (page != null && piece.page != page) {
+      continue;
+    }
+    if (_hitPanel(millimetres, piece)) {
+      return CanvasHitPanel(piece.panelIndex);
     }
   }
 
