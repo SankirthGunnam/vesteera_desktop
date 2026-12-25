@@ -620,6 +620,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  double dco_decode_box_autoadd_f_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as double;
+  }
+
+  @protected
   GrainLine dco_decode_box_autoadd_grain_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_grain_line(raw);
@@ -659,8 +665,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   DraftRequest dco_decode_draft_request(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 21)
-      throw Exception('unexpected arr length: expect 21 but see ${arr.length}');
+    if (arr.length != 28)
+      throw Exception('unexpected arr length: expect 28 but see ${arr.length}');
     return DraftRequest(
       garment: dco_decode_garment_kind(arr[0]),
       bustMm: dco_decode_f_64(arr[1]),
@@ -683,6 +689,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       kameezLengthMm: dco_decode_f_64(arr[18]),
       acrossBackMm: dco_decode_f_64(arr[19]),
       slitLengthMm: dco_decode_f_64(arr[20]),
+      armholeRoundMm: dco_decode_opt_box_autoadd_f_64(arr[21]),
+      upperChestMm: dco_decode_opt_box_autoadd_f_64(arr[22]),
+      frontLengthMm: dco_decode_opt_box_autoadd_f_64(arr[23]),
+      apexDistanceMm: dco_decode_opt_box_autoadd_f_64(arr[24]),
+      elbowRoundMm: dco_decode_opt_box_autoadd_f_64(arr[25]),
+      sleeveEndRoundMm: dco_decode_opt_box_autoadd_f_64(arr[26]),
+      underbustMm: dco_decode_opt_box_autoadd_f_64(arr[27]),
     );
   }
 
@@ -824,6 +837,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   String? dco_decode_opt_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_String(raw);
+  }
+
+  @protected
+  double? dco_decode_opt_box_autoadd_f_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_f_64(raw);
   }
 
   @protected
@@ -1039,6 +1058,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  double sse_decode_box_autoadd_f_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_f_64(deserializer));
+  }
+
+  @protected
   GrainLine sse_decode_box_autoadd_grain_line(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_grain_line(deserializer));
@@ -1102,6 +1127,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_kameezLengthMm = sse_decode_f_64(deserializer);
     var var_acrossBackMm = sse_decode_f_64(deserializer);
     var var_slitLengthMm = sse_decode_f_64(deserializer);
+    var var_armholeRoundMm = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_upperChestMm = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_frontLengthMm = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_apexDistanceMm = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_elbowRoundMm = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_sleeveEndRoundMm = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_underbustMm = sse_decode_opt_box_autoadd_f_64(deserializer);
     return DraftRequest(
       garment: var_garment,
       bustMm: var_bustMm,
@@ -1124,6 +1156,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       kameezLengthMm: var_kameezLengthMm,
       acrossBackMm: var_acrossBackMm,
       slitLengthMm: var_slitLengthMm,
+      armholeRoundMm: var_armholeRoundMm,
+      upperChestMm: var_upperChestMm,
+      frontLengthMm: var_frontLengthMm,
+      apexDistanceMm: var_apexDistanceMm,
+      elbowRoundMm: var_elbowRoundMm,
+      sleeveEndRoundMm: var_sleeveEndRoundMm,
+      underbustMm: var_underbustMm,
     );
   }
 
@@ -1314,6 +1353,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_String(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_f_64(deserializer));
     } else {
       return null;
     }
@@ -1560,6 +1610,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_f_64(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_grain_line(
     GrainLine self,
     SseSerializer serializer,
@@ -1637,6 +1693,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_f_64(self.kameezLengthMm, serializer);
     sse_encode_f_64(self.acrossBackMm, serializer);
     sse_encode_f_64(self.slitLengthMm, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.armholeRoundMm, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.upperChestMm, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.frontLengthMm, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.apexDistanceMm, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.elbowRoundMm, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.sleeveEndRoundMm, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.underbustMm, serializer);
   }
 
   @protected
@@ -1801,6 +1864,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_String(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_f_64(self, serializer);
     }
   }
 

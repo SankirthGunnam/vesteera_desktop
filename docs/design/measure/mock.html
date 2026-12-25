@@ -1,0 +1,463 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Vesteera Studio: guided measurement mock</title><meta name="viewport" content="width=device-width"><style>
+@font-face{font-family:"IBMPlexSans";font-weight:400;src:url("../../../assets/fonts/IBMPlexSans-Regular.ttf")}
+@font-face{font-family:"IBMPlexSans";font-weight:500;src:url("../../../assets/fonts/IBMPlexSans-Medium.ttf")}
+@font-face{font-family:"IBMPlexSans";font-weight:600;src:url("../../../assets/fonts/IBMPlexSans-SemiBold.ttf")}
+@font-face{font-family:"IBMPlexMono";font-weight:400;src:url("../../../assets/fonts/IBMPlexMono-Regular.ttf")}
+@font-face{font-family:"IBMPlexMono";font-weight:500;src:url("../../../assets/fonts/IBMPlexMono-Medium.ttf")}
+:root{--bench:#0C1015;--surface:#131920;--raised:#1B222B;--line:#2B343F;--ctl:#5C6978;--t1:#E8ECF1;--t2:#A3AEBB;--t3:#8591A0;
+--sel:#F7C948;--blue:#0057A8;--ink:#6AAEF5;--err:#FF7A70;--film:#F3F4F0;--gmin:#E1E5E0;--gmaj:#C5CCC6;--dim:#3A4654;--det:#6A7584;
+--sans:"IBMPlexSans",system-ui,sans-serif;--mono:"IBMPlexMono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--t1);font:400 13px/1.4 var(--sans);font-feature-settings:"tnum";-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+.num{font-family:var(--mono);font-weight:500}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.s{width:14px;height:14px}
+.app{width:100vw;height:100vh;min-width:1100px;min-height:700px;background:var(--bench);display:grid;grid-template-rows:56px 48px minmax(0,1fr) auto;overflow:hidden;position:relative}
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;padding:0 24px 0 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+.ib{width:36px;height:36px;border-radius:4px;display:grid;place-items:center;color:var(--t1)}
+.ib:hover{background:var(--raised)}
+.tin{height:36px;background:var(--bench);border:1px solid var(--ctl);border-radius:4px;padding:0 10px;font-size:13px;outline:0;min-width:0}.tin::placeholder{color:var(--t3)}.tin:focus{border:2px solid var(--ink);padding:0 9px}.tin.name{width:252px;font:600 15px var(--sans)}.tin.name::placeholder{font-weight:400}
+.sv{font-size:12px;color:var(--t3);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sv i{width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.sv.ok i{background:none;border:1.5px solid var(--t3)}
+.mockstrip{height:24px;display:flex;gap:6px;align-items:center;padding:0 12px;font-size:11px;background:#000;color:var(--t3)}.mockstrip b{font-weight:500;margin-right:6px}.noshot .app{height:calc(100vh - 24px)}
+.mockstrip a{color:var(--t3);border:1px solid var(--line);border-radius:4px;padding:1px 6px;text-decoration:none;white-space:nowrap}
+.mockstrip a:hover{color:var(--t1);background:var(--raised)}
+.btn{height:36px;border-radius:4px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;font:500 13px var(--sans);white-space:nowrap;border:1px solid transparent}
+.btn.sec{border-color:var(--ctl);color:var(--t1)}.btn.sec:hover{background:var(--raised)}
+.btn.txt{color:var(--ink);padding:0 10px}.btn.txt:hover{background:var(--raised)}
+.kbd{font:500 11px/18px var(--mono);color:var(--t2);background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.btn:focus-visible,.ib:focus-visible,.gt:focus-visible,.sz:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* tabs row */
+.tabs{display:flex;align-items:center;gap:8px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--bench)}
+.gt{height:32px;border:1px solid var(--ctl);border-radius:4px;padding:0 12px;display:inline-flex;align-items:center;gap:10px;font-weight:500;color:var(--t1)}
+.gt:hover{background:var(--raised)}
+.gt .num{font-size:11.5px;color:var(--t3)}
+.gt.on{background:var(--raised);border:1.5px solid var(--sel);padding:0 11.5px}
+.gt.on svg{color:var(--sel)}
+.seg{display:inline-flex;border:1px solid var(--ctl);border-radius:4px;overflow:hidden;margin-left:auto}
+.seg button{height:30px;padding:0 14px;font-weight:500;color:var(--t2);display:inline-flex;gap:6px;align-items:center}
+.seg button+button{border-left:1px solid var(--ctl)}
+.seg button.on{background:#2A3441;color:var(--t1)}
+.seg button.on svg{color:var(--sel)}
+.tabs .lbl{margin-left:auto;color:var(--t3);font-size:12px}
+.tabs .lbl+.seg{margin-left:8px}
+/* main */
+.main{display:grid;grid-template-columns:520px minmax(0,1fr);gap:16px;padding:16px 24px;min-height:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.left{padding:18px 20px;overflow:auto;min-height:0}
+.right{display:grid;grid-template-rows:minmax(300px,1fr) auto auto;gap:16px;overflow:auto;min-height:0;padding-right:2px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2B343F;border-radius:5px;border:2px solid var(--surface)}
+.right::-webkit-scrollbar-thumb{border-color:var(--bench)}
+h2{font:600 13px/18px var(--sans)}
+.row2{display:grid;grid-template-columns:1fr 168px;gap:16px}
+.cf{display:block}
+.cf>span{display:block;font-size:12.5px;font-weight:500;color:var(--t2);margin-bottom:5px;height:18px}
+.cf input,.cf textarea{width:100%;height:38px;background:var(--bench);border:1px solid var(--ctl);border-radius:4px;padding:0 10px;font-size:13px;outline:0}
+.cf textarea{padding-top:9px;resize:none;display:block}
+.cf input:focus,.cf textarea:focus{border:2px solid var(--ink);padding-left:9px}
+.cf textarea:focus{padding-top:8px}
+.cf input::placeholder,.cf textarea::placeholder{color:var(--t3)}
+.hr{height:1px;background:var(--line);margin:16px -20px}
+/* size strip */
+.szh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.szh h2{display:flex;gap:8px;align-items:baseline}
+.szh small{font-size:11.5px;color:var(--t3)}
+.tape{display:grid;grid-template-columns:repeat(8,1fr);border:1px solid var(--ctl);border-radius:4px;overflow:hidden;position:relative}
+.sz{height:40px;position:relative;font:500 14px var(--mono);color:var(--t1);padding-top:6px}
+.sz+.sz{border-left:1px solid var(--ctl)}
+.sz:hover{background:var(--raised)}
+.sz::before{content:"";position:absolute;left:0;top:0;width:1px;height:6px;background:var(--ctl)}
+.sz::after{content:"";position:absolute;left:50%;top:0;width:1px;height:4px;background:var(--ctl)}
+.sz.on{background:var(--raised);outline:1.5px solid var(--sel);outline-offset:-1.5px;border-radius:3px;z-index:1}
+.sz:focus-visible{outline-offset:-2px}
+.szn{font-size:12px;color:var(--t2);margin-top:8px;display:flex;justify-content:space-between;gap:8px;min-height:18px}
+.szn a{color:var(--ink);font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap}
+.dis{opacity:1;color:var(--t3);border:1px dashed var(--ctl);border-radius:4px;padding:10px 12px;font-size:12.5px;display:flex;gap:8px}
+/* fields */
+.mh{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 10px}
+.mh small{font-size:11.5px;color:var(--t3)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.f{min-width:0}
+.f .lb{display:flex;align-items:center;justify-content:space-between;height:18px;margin-bottom:4px;font-size:12.5px;font-weight:500;color:var(--t2)}
+.f.foc .lb{color:var(--t1)}
+.tick{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ctl);display:grid;place-items:center;flex:none}
+.tick svg{width:10px;height:10px;stroke:var(--bench);stroke-width:2.4;display:none}
+.f.done .tick{background:var(--ink);border-color:var(--ink)}.f.done .tick svg{display:block}
+.f.size .tick{border-style:dashed;border-color:var(--t3)}
+.f.bad .tick{border-color:var(--err)}.f.bad .tick::after{content:"!";font:600 10px/1 var(--sans);color:var(--err)}
+.inp{display:flex;height:38px;border:1px solid var(--ctl);border-radius:4px;background:var(--bench);overflow:hidden}
+.inp:focus-within{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.f.size .inp{border-style:dashed}
+.f.bad .inp{border-color:var(--err)}
+.inp input{flex:1;min-width:0;background:none;border:0;outline:0;text-align:right;padding:0 10px;font:500 15px var(--mono);color:var(--t1)}
+.f.size .inp input{color:var(--t2)}
+.inp input::placeholder{color:var(--t3);font-weight:400}
+.inp .u{width:38px;display:grid;place-items:center;background:var(--raised);color:var(--t3);font:400 12.5px var(--mono);border-left:1px solid var(--line)}
+.st{min-height:16px;margin-top:3px;font-size:11.5px;color:var(--t3);display:flex;gap:6px;align-items:flex-start;line-height:16px}
+.st .num{font-size:11.5px;font-weight:400}
+.st .chip{color:var(--t2);border:1px dashed var(--t3);border-radius:3px;padding:0 5px;font-size:11px;line-height:14px;white-space:nowrap;font-weight:500}
+.st.w{color:var(--t2)}
+.st.e{color:var(--err);font-weight:500}
+.st svg{margin-top:1.5px}
+.adv{margin-top:16px;border-top:1px solid var(--line)}
+.adv summary{list-style:none;height:44px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:500;color:var(--t1);border-radius:4px}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary .ch{transition:transform .12s;color:var(--t2)}
+.adv[open] summary .ch{transform:rotate(180deg)}
+.adv summary small{margin-left:auto;color:var(--t3);font-size:11.5px;font-weight:400}
+.adv .grid{padding-bottom:4px}
+.ph{margin-bottom:16px;border:1px dashed var(--ctl);border-radius:4px;padding:10px 12px;display:flex;gap:10px;color:var(--t2);font-size:12.5px;line-height:1.45}
+.ph b{color:var(--t1);font-weight:600}
+/* plate */
+.plate{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.film{flex:1;min-height:0;position:relative;background-color:var(--film);
+background-image:linear-gradient(var(--gmin) 1px,transparent 1px),linear-gradient(90deg,var(--gmin) 1px,transparent 1px),linear-gradient(var(--gmaj) 1px,transparent 1px),linear-gradient(90deg,var(--gmaj) 1px,transparent 1px);
+background-size:20px 20px,20px 20px,100px 100px,100px 100px;background-position:-1px -1px;display:flex;flex-direction:column;padding:12px 16px 10px}
+.fcap{display:flex;align-items:baseline;gap:10px;color:var(--dim);height:24px;position:relative;z-index:2}
+.fcap b{font:600 15px var(--sans);color:var(--blue);background:var(--film);padding:0 6px 0 0}
+.fcap span{font-size:12px;color:#4A5666;background:var(--film);padding:0 4px}
+.fcap em{margin-left:auto;font:400 11.5px var(--sans);font-style:normal;color:#4A5666;background:var(--film);padding:0 4px}
+.views{flex:1;min-height:0;display:flex;gap:0;justify-content:center;align-items:stretch}
+.view{flex:0 1 380px;min-width:0;display:flex;flex-direction:column;align-items:center;opacity:.6;transition:opacity .12s}
+.view.act{opacity:1}
+.view svg{flex:1;min-height:0;width:100%;overflow:visible}
+.view figcaption{font:500 11.5px var(--sans);color:var(--dim);height:20px;margin-top:2px}
+.view.act figcaption{color:var(--blue);font-weight:600}
+.olp{fill:none;stroke:var(--dim);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.dtp{fill:none;stroke:var(--det);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.dsh{stroke-dasharray:4 3}
+.fillp{fill:#FAFBF8}
+.hl .halo{fill:none;stroke:rgba(0,87,168,.16);stroke-width:9;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.hl .ln{fill:none;stroke:var(--blue);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hl .ln.d{stroke-width:2;stroke-dasharray:5 4}
+.hl .gh{fill:none;stroke:var(--det);stroke-width:1.2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.hl .dot{fill:var(--blue);stroke:var(--film);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.hl .pl{fill:var(--blue)}
+.hl text{fill:#fff;font:500 12.5px var(--mono);text-anchor:middle;dominant-baseline:central}
+.hl{animation:in .12s ease-out}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.tip{padding:12px 18px 14px}
+.tip .th{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.tip .th svg{color:var(--ink)}
+.tip h3{font:600 15px/20px var(--sans)}
+.tip .rg{margin-left:auto;font:400 12px var(--mono);color:var(--t3)}
+.tip p{font-size:14px;line-height:1.5;color:var(--t1);min-height:21px;max-width:80ch}
+.tip .ph2{display:inline-block;font-size:11px;color:var(--t2);border:1px dashed var(--t3);border-radius:3px;padding:0 5px;margin-left:8px;vertical-align:1px}
+.tip .keys{display:flex;gap:16px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:11.5px;color:var(--t3);align-items:center;flex-wrap:wrap}
+.tip .keys span{display:inline-flex;gap:6px;align-items:center}
+/* cards */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cards>.card{padding:14px 18px 16px;min-width:0}
+.ch2{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.ch2 small{font-size:11.5px;color:var(--t3)}
+.sum{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+.sr{display:flex;justify-content:space-between;align-items:center;height:30px;border-bottom:1px solid var(--line);gap:8px}
+.sr span{color:var(--t2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr b{font:500 13px var(--mono);color:var(--t1);white-space:nowrap}
+.sr b i{font:400 11.5px var(--mono);font-style:normal;color:var(--t3);margin-left:3px}
+.sr b.z{color:var(--t3);font-weight:400}
+.sr b.sz2{color:var(--t2);text-decoration:underline dashed var(--t3);text-underline-offset:4px}
+.sr b.er{color:var(--err)}
+.sumf{margin-top:10px;font-size:11.5px;color:var(--t3);display:flex;justify-content:space-between;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sumf span{overflow:hidden;text-overflow:ellipsis}
+.sty{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 12px}.sty label{grid-column:span 2}.sty .w2{grid-column:span 3}
+.sty label{display:block}
+.sty label span{display:block;font-size:12.5px;font-weight:500;color:var(--t2);margin-bottom:4px}
+.sty select{width:100%;height:36px;appearance:none;background:var(--bench) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23A3AEBB' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 8px center;border:1px solid var(--ctl);border-radius:4px;padding:0 28px 0 10px;font-size:13px}
+.stn{margin-top:10px;font-size:11.5px;color:var(--t3)}
+.ctabs{display:none}
+/* bottom bar */
+.foot{display:flex;flex-direction:column;gap:8px}.bar{height:64px;flex:none}.banner{margin:0 24px 0;border:1px solid var(--err);border-radius:6px;background:var(--surface);padding:10px 14px;display:none;gap:12px;align-items:flex-start;color:var(--t1)}
+.banner.on{display:flex}
+.banner svg{color:var(--err);margin-top:1px}
+.banner code{font:400 12px var(--mono);color:var(--t2);display:block;margin-top:2px}
+.banner .btn{margin-left:auto;height:30px;font-size:12.5px}
+.bar{background:var(--surface);border-top:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:0 24px}
+.prog{display:flex;align-items:center;gap:12px;flex:none}
+.prog .n{font:500 13px var(--mono);white-space:nowrap}.prog .n b{font-weight:500;color:var(--t1)}.prog .n span{color:var(--t3)}
+.segs{display:flex;gap:3px}
+.segs i{width:20px;height:8px;border-radius:1px;border:1px solid var(--ctl);display:block}
+.segs i.d{background:var(--ink);border-color:var(--ink)}
+.segs i.s{border-style:dashed;border-color:var(--t3)}
+.segs i.e{border-color:var(--err);background:none}
+.need{flex:1;min-width:0;font-size:12.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.need a{color:var(--ink);font-weight:500;cursor:pointer;text-decoration:none}.need a:hover{text-decoration:underline}
+.need b{color:var(--t1);font-weight:500}
+.need .errw{color:var(--err);font-weight:500}
+.get{height:44px;min-width:178px;border-radius:4px;background:var(--blue);color:#fff;font:600 14px var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 16px;border:1px solid var(--blue)}
+.get:hover{background:#2563EB;border-color:#2563EB}
+.get .kbd{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
+.get[aria-disabled=true]{background:var(--raised);border:1px solid var(--line);color:var(--t3);cursor:not-allowed}
+.get[aria-disabled=true] .kbd{display:none}
+.get:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.get.busy{background:var(--blue);cursor:progress}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp .8s linear infinite;display:none}
+.get.busy .spin{display:block}.get.busy .kbd{display:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.busy-all .f,.busy-all .left{pointer-events:none}.busy-all .left{opacity:.75}
+.toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:13px;display:none;gap:16px;align-items:center;z-index:9;max-width:620px}
+.toast.on{display:flex;animation:in .16s ease-out}
+.toast a{color:var(--ink);font-weight:500;cursor:pointer}
+html.shot *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* compact: 1100 to 1259 */
+@media (max-width:1259px){
+.main{grid-template-columns:456px minmax(0,1fr);padding:12px 16px;gap:12px}
+.tabs{padding-left:16px;padding-right:16px}.top{padding-left:8px;padding-right:16px}.tin.name{width:200px}
+.left{padding:16px}.hr{margin:14px -16px}
+.grid{column-gap:12px}
+.cards{display:block}
+.ctabs{display:flex;gap:4px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.ctabs button{height:34px;padding:0 12px;font-weight:500;color:var(--t2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.ctabs button.on{color:var(--t1);border-bottom-color:var(--ink)}
+.cards>.card{border:0;background:none;padding:0}
+#cards{padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+#cards[data-t=sum] #styc,#cards[data-t=sty] #sumc{display:none}
+
+.ch2 h2{display:none}.ch2{justify-content:flex-end;margin-bottom:6px}.bar{gap:14px;padding:0 16px}.segs i{width:14px}
+.get{min-width:160px}
+.banner{margin:0 16px}
+}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.01"/></symbol>
+<symbol id="i-err" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 3v6h7V3M8 21v-7h8v7"/></symbol>
+<symbol id="i-rule" viewBox="0 0 24 24"><path d="M3 15L15 3l6 6L9 21zM8 10l2 2M11 7l2 2M5 13l2 2"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></symbol>
+<symbol id="i-blouse" viewBox="0 0 24 24"><path d="M9 3l-6 3 2 5 3-1v10h8V10l3 1 2-5-6-3c-1 2-5 2-6 0z"/></symbol>
+<symbol id="i-skirt" viewBox="0 0 24 24"><path d="M9 3h6l1 4 5 14H3L8 7z"/></symbol>
+<symbol id="i-petti" viewBox="0 0 24 24"><path d="M8 3h8l1 5 3 13H4L7 8z M7 8h10"/></symbol>
+<symbol id="i-kameez" viewBox="0 0 24 24"><path d="M9 3l-6 3 2 5 3-1v11h8V10l3 1 2-5-6-3c-1 2-5 2-6 0z"/></symbol>
+</defs></svg>
+<nav class="mockstrip" id="mock"><b>Mock states</b><a href="#blank">Blank</a><a href="#partly">Partly</a><a href="#size">Size 36</a><a href="#ready">Ready</a><a href="#errors">Errors</a><a href="#advanced">More measurements</a><a href="#cm">cm</a><a href="#lehenga">Lehenga</a><a href="#drafting">Drafting</a><a href="#coreerror">Core error</a></nav>
+<div class="app" id="app">
+ <header class="top">
+  <button class="ib" aria-label="Back to home"><svg class="i"><use href="#i-back"/></svg></button>
+  <input class="tin name" id="cn" placeholder="Customer name" aria-label="Customer name">
+  <input class="tin" id="cp" placeholder="Phone" inputmode="tel" aria-label="Phone" style="width:148px">
+  <input class="tin" id="cno" placeholder="Notes: padded bra, left shoulder lower, wedding 14 Feb" aria-label="Notes" style="flex:1;min-width:120px">
+  <span class="sv" id="sv"><i></i><span id="svt">Not saved</span></span>
+  <button class="btn sec" id="save"><svg class="i s"><use href="#i-save"/></svg>Save <span class="kbd">&#8984;S</span></button>
+ </header>
+ <div class="tabs" id="tabs"></div>
+ <main class="main">
+  <section class="card left" id="left"></section>
+  <section class="right" id="right">
+   <div class="card plate">
+    <div class="film" id="film">
+     <div class="fcap"><b id="capn">Bust round</b><span id="capv">Front view</span><em>Schematic, not to scale</em></div>
+     <div class="views" id="views"></div>
+    </div>
+   </div>
+   <div class="card tip" id="tip"></div>
+   <div id="cards">
+    <div class="ctabs"><button data-t="sum" class="on">Summary</button><button data-t="sty">Style</button></div>
+    <div class="cards"><div class="card" id="sumc"></div><div class="card" id="styc"></div></div>
+   </div>
+  </section>
+ </main>
+ <div class="foot"><div class="banner" id="banner"><svg class="i"><use href="#i-err"/></svg><div><b>The drafting core did not accept these numbers.</b><code id="bmsg"></code></div><button class="btn sec" id="bshow">Go to Sleeve round</button></div>
+ <footer class="bar">
+  <div class="prog"><div class="segs" id="segs"></div><div class="n" id="pn"></div></div>
+  <div class="need" id="need"></div>
+  <button class="btn txt" id="clear">Clear measurements</button>
+  <button class="get" id="get" aria-disabled="true"><span class="spin"></span><span id="gt">Get pattern</span><span class="kbd">&#8984;&#8629;</span></button>
+ </footer></div>
+ <div class="toast" id="toast"></div>
+</div>
+<script>
+const GEO={"note":"Authoritative illustration data. Author grid 240x300 per view (aspect 4:5); every path also given normalised (x/240, y/300). Absolute commands M L C Q Z only. Strokes: outline 1.5, highlight 2.4 with 9 halo, dash 5 4, tick 2, dot r 3.2, pill 64x24 centred. Blouse redrawn (v3) as a classic saree choli flat: cropped to the natural waist (front length about 0.85 x chest width), narrow shoulders (SP x 69 / 171 after scale), scooped front neck 4.5 in deep, deep U back neck, bust darts + waist darts, curved armhole seam, short set-in sleeve, hem binding line, centre-front hook placket; blouse views cropped to the 'crop' rect [x,y,w,h]. Extra optional keys, all at the end of objects: views.front/back 'shell' (torso with straight top between the neck-shoulder points and sleeveless armholes) and top-level 'variants' (style paths).","grid":[240,300],"views":{"front":{"crop":[0,10,240,162],"outline":{"d":"M 96.5 42 L 71.8 48.7 C 61.8 47.6 44.4 67.8 40.5 82.3 L 53.9 108.1 L 53.9 93.5 C 51.1 105.8 64 126 70.2 138.3 C 70.7 142.8 70.2 147.3 69.6 151.8 C 86.4 154 103.2 155.1 120 155.1 C 136.8 155.1 153.6 154 170.4 151.8 C 169.8 147.3 169.3 142.8 169.8 138.3 C 176 126 188.9 105.8 186.1 93.5 L 186.1 108.1 L 199.5 82.3 C 195.6 67.8 178.2 47.6 168.2 48.7 L 143.5 42 C 144.6 62.2 135.7 77.8 120 77.8 C 104.3 77.8 95.4 62.2 96.5 42 Z","n":"M 0.402 0.14 L 0.299 0.162 C 0.258 0.159 0.185 0.226 0.169 0.274 L 0.225 0.36 L 0.225 0.312 C 0.213 0.353 0.267 0.42 0.293 0.461 C 0.295 0.476 0.293 0.491 0.29 0.506 C 0.36 0.513 0.43 0.517 0.5 0.517 C 0.57 0.517 0.64 0.513 0.71 0.506 C 0.708 0.491 0.705 0.476 0.708 0.461 C 0.733 0.42 0.787 0.353 0.775 0.312 L 0.775 0.36 L 0.831 0.274 C 0.815 0.226 0.742 0.159 0.701 0.162 L 0.598 0.14 C 0.602 0.207 0.565 0.259 0.5 0.259 C 0.435 0.259 0.398 0.207 0.402 0.14 Z"},"details":[{"d":"M 71.8 48.7 C 76.3 63.3 73 82.3 53.9 93.5 M 168.2 48.7 C 163.7 63.3 167 82.3 186.1 93.5","n":"M 0.299 0.162 C 0.318 0.211 0.304 0.274 0.225 0.312 M 0.701 0.162 C 0.682 0.211 0.696 0.274 0.775 0.312"},{"d":"M 100.4 44.2 C 99.3 61 106 72.8 120 72.8 C 134 72.8 140.7 61 139.6 44.2","n":"M 0.418 0.147 C 0.414 0.203 0.442 0.243 0.5 0.243 C 0.558 0.243 0.586 0.203 0.582 0.147"},{"d":"M 54.9 105.8 L 81.4 114.8 L 61.9 122.6 M 84.2 153.4 L 91.4 127.1 L 98.7 154.6","n":"M 0.229 0.353 L 0.339 0.383 L 0.258 0.409 M 0.351 0.511 L 0.381 0.424 L 0.411 0.515"},{"d":"M 185.1 105.8 L 158.6 114.8 L 178.1 122.6 M 155.8 153.4 L 148.6 127.1 L 141.3 154.6","n":"M 0.771 0.353 L 0.661 0.383 L 0.742 0.409 M 0.649 0.511 L 0.619 0.424 L 0.589 0.515"},{"d":"M 70.4 142.8 C 86.4 144.5 103.2 146.2 120 146.2 M 169.6 142.8 C 153.6 144.5 136.8 146.2 120 146.2","n":"M 0.293 0.476 C 0.36 0.482 0.43 0.487 0.5 0.487 M 0.707 0.476 C 0.64 0.482 0.57 0.487 0.5 0.487"},{"d":"M 43.2 79.4 L 56.6 105.2 M 196.8 79.4 L 183.4 105.2","n":"M 0.18 0.265 L 0.236 0.351 M 0.82 0.265 L 0.764 0.351"},{"d":"M 127.3 78.4 L 127.3 155.1","n":"M 0.53 0.261 L 0.53 0.517"}],"centreDashed":[{"d":"M 120 77.8 L 120 155.1","n":"M 0.5 0.259 L 0.5 0.517"}],"hooks":[[0.5,0.297],[0.5,0.345],[0.5,0.394],[0.5,0.442],[0.5,0.491]],"shell":{"d":"M 96.5 42 L 71.8 48.7 C 76.3 63.3 73 82.3 53.9 93.5 C 51.1 105.8 64 126 70.2 138.3 C 70.7 142.8 70.2 147.3 69.6 151.8 C 86.4 154 103.2 155.1 120 155.1 C 136.8 155.1 153.6 154 170.4 151.8 C 169.8 147.3 169.3 142.8 169.8 138.3 C 176 126 188.9 105.8 186.1 93.5 C 167 82.3 163.7 63.3 168.2 48.7 L 143.5 42 Z","n":"M 0.402 0.14 L 0.299 0.162 C 0.318 0.211 0.304 0.274 0.225 0.312 C 0.213 0.353 0.267 0.42 0.293 0.461 C 0.295 0.476 0.293 0.491 0.29 0.506 C 0.36 0.513 0.43 0.517 0.5 0.517 C 0.57 0.517 0.64 0.513 0.71 0.506 C 0.708 0.491 0.705 0.476 0.708 0.461 C 0.733 0.42 0.787 0.353 0.775 0.312 C 0.696 0.274 0.682 0.211 0.701 0.162 L 0.598 0.14 Z"}},"back":{"crop":[0,10,240,162],"outline":{"d":"M 96.5 42 L 71.8 48.7 C 61.8 47.6 44.4 67.8 40.5 82.3 L 53.9 108.1 L 53.9 93.5 C 51.1 105.8 64 126 70.2 138.3 C 70.7 142.8 70.2 147.3 69.6 151.8 C 86.4 150.6 103.2 151.8 120 151.8 C 136.8 151.8 153.6 150.6 170.4 151.8 C 169.8 147.3 169.3 142.8 169.8 138.3 C 176 126 188.9 105.8 186.1 93.5 L 186.1 108.1 L 199.5 82.3 C 195.6 67.8 178.2 47.6 168.2 48.7 L 143.5 42 C 143.5 68.9 137.9 98 120 98 C 102.1 98 96.5 68.9 96.5 42 Z","n":"M 0.402 0.14 L 0.299 0.162 C 0.258 0.159 0.185 0.226 0.169 0.274 L 0.225 0.36 L 0.225 0.312 C 0.213 0.353 0.267 0.42 0.293 0.461 C 0.295 0.476 0.293 0.491 0.29 0.506 C 0.36 0.502 0.43 0.506 0.5 0.506 C 0.57 0.506 0.64 0.502 0.71 0.506 C 0.708 0.491 0.705 0.476 0.708 0.461 C 0.733 0.42 0.787 0.353 0.775 0.312 L 0.775 0.36 L 0.831 0.274 C 0.815 0.226 0.742 0.159 0.701 0.162 L 0.598 0.14 C 0.598 0.23 0.575 0.327 0.5 0.327 C 0.425 0.327 0.402 0.23 0.402 0.14 Z"},"details":[{"d":"M 71.8 48.7 C 74.1 62.2 70.7 80.1 53.9 93.5 M 168.2 48.7 C 165.9 62.2 169.3 80.1 186.1 93.5","n":"M 0.299 0.162 C 0.309 0.207 0.295 0.267 0.225 0.312 M 0.701 0.162 C 0.691 0.207 0.705 0.267 0.775 0.312"},{"d":"M 100.4 44.2 C 100.4 67.8 105.4 93 120 93 C 134.6 93 139.6 67.8 139.6 44.2","n":"M 0.418 0.147 C 0.418 0.226 0.439 0.31 0.5 0.31 C 0.561 0.31 0.582 0.226 0.582 0.147"},{"d":"M 84.2 151.3 L 87.5 98 L 95.4 151.3 M 155.8 151.3 L 152.5 98 L 144.6 151.3","n":"M 0.351 0.504 L 0.365 0.327 L 0.398 0.504 M 0.649 0.504 L 0.635 0.327 L 0.602 0.504"},{"d":"M 70.4 142.8 C 86.4 144.1 103.2 145 120 145 M 169.6 142.8 C 153.6 144.1 136.8 145 120 145","n":"M 0.293 0.476 C 0.36 0.48 0.43 0.483 0.5 0.483 M 0.707 0.476 C 0.64 0.48 0.57 0.483 0.5 0.483"},{"d":"M 43.2 79.4 L 56.6 105.2 M 196.8 79.4 L 183.4 105.2","n":"M 0.18 0.265 L 0.236 0.351 M 0.82 0.265 L 0.764 0.351"}],"centreDashed":[{"d":"M 120 98 L 120 151.8","n":"M 0.5 0.327 L 0.5 0.506"}],"hooks":[],"shell":{"d":"M 96.5 42 L 71.8 48.7 C 74.1 62.2 70.7 80.1 53.9 93.5 C 51.1 105.8 64 126 70.2 138.3 C 70.7 142.8 70.2 147.3 69.6 151.8 C 86.4 150.6 103.2 151.8 120 151.8 C 136.8 151.8 153.6 150.6 170.4 151.8 C 169.8 147.3 169.3 142.8 169.8 138.3 C 176 126 188.9 105.8 186.1 93.5 C 169.3 80.1 165.9 62.2 168.2 48.7 L 143.5 42 Z","n":"M 0.402 0.14 L 0.299 0.162 C 0.309 0.207 0.295 0.267 0.225 0.312 C 0.213 0.353 0.267 0.42 0.293 0.461 C 0.295 0.476 0.293 0.491 0.29 0.506 C 0.36 0.502 0.43 0.506 0.5 0.506 C 0.57 0.506 0.64 0.502 0.71 0.506 C 0.708 0.491 0.705 0.476 0.708 0.461 C 0.733 0.42 0.787 0.353 0.775 0.312 C 0.705 0.267 0.691 0.207 0.701 0.162 L 0.598 0.14 Z"}},"skirt":{"outline":{"d":"M90 62 C84 100 40 190 14 262 Q120 282 226 262 C200 190 156 100 150 62 Z M92 44 L148 44 L150 62 L90 62 Z","n":"M 0.375 0.207 C 0.35 0.333 0.167 0.633 0.058 0.873 Q 0.5 0.94 0.942 0.873 C 0.833 0.633 0.65 0.333 0.625 0.207 Z M 0.383 0.147 L 0.617 0.147 L 0.625 0.207 L 0.375 0.207 Z"},"details":[{"d":"M100 62 C96 110 74 200 60 269 M110 62 C108 110 100 200 90 271 M130 62 C132 110 140 200 150 271 M140 62 C144 110 166 200 180 269","n":"M 0.417 0.207 C 0.4 0.367 0.308 0.667 0.25 0.897 M 0.458 0.207 C 0.45 0.367 0.417 0.667 0.375 0.903 M 0.542 0.207 C 0.55 0.367 0.583 0.667 0.625 0.903 M 0.583 0.207 C 0.6 0.367 0.692 0.667 0.75 0.897"}],"centreDashed":[],"hooks":[]}},"states":{"blouse":{"bust":{"view":"front","solid":{"d":"M 57.7 113.7 Q 120 122.6 182.3 113.7","n":"M 0.24 0.379 Q 0.5 0.409 0.76 0.379"},"dashed":{"d":"M 57.7 113.7 Q 120 104.7 182.3 113.7","n":"M 0.24 0.379 Q 0.5 0.349 0.76 0.379"},"ghost":null,"dots":[[0.24,0.379],[0.76,0.379]],"pill":[0.5,0.439]},"waist":{"view":"front","solid":{"d":"M 70.2 138.3 Q 120 147.3 169.8 138.3","n":"M 0.293 0.461 Q 0.5 0.491 0.708 0.461"},"dashed":{"d":"M 70.2 138.3 Q 120 129.4 169.8 138.3","n":"M 0.293 0.461 Q 0.5 0.431 0.708 0.461"},"ghost":null,"dots":[[0.292,0.461],[0.708,0.461]],"pill":[0.5,0.386]},"shoulder":{"view":"back","solid":{"d":"M 70.7 48.7 L 169.3 48.7 M 70.7 42 L 70.7 55.4 M 169.3 42 L 169.3 55.4","n":"M 0.295 0.162 L 0.705 0.162 M 0.295 0.14 L 0.295 0.185 M 0.705 0.14 L 0.705 0.185"},"dashed":null,"ghost":null,"dots":[[0.295,0.162],[0.705,0.162]],"pill":[0.5,0.095]},"length":{"view":"back","solid":{"d":"M 96.5 42 L 96.5 151.4 M 89.8 42 L 103.2 42 M 89.8 151.4 L 103.2 151.4","n":"M 0.402 0.14 L 0.402 0.505 M 0.374 0.14 L 0.43 0.14 M 0.374 0.505 L 0.43 0.505"},"dashed":null,"ghost":null,"dots":[[0.402,0.14]],"pill":[0.593,0.364]},"sleeve":{"view":"front","solid":{"d":"M 65.3 42.6 L 34 76.2 M 69.4 46.5 L 61.2 38.8 M 38 80.1 L 29.8 72.4","n":"M 0.272 0.142 L 0.142 0.254 M 0.289 0.155 L 0.255 0.129 M 0.158 0.267 L 0.124 0.241"},"dashed":null,"ghost":null,"dots":[[0.299,0.162],[0.169,0.274]],"pill":[0.201,0.454]},"sround":{"view":"front","solid":{"d":"M 56.2 65.5 Q 54.5 92.2 52.8 100.8","n":"M 0.234 0.218 Q 0.227 0.307 0.22 0.336"},"dashed":{"d":"M 56.2 65.5 Q 54.5 74.3 52.8 100.8","n":"M 0.234 0.218 Q 0.227 0.248 0.22 0.336"},"ghost":null,"dots":[[0.234,0.218],[0.22,0.336]],"pill":[0.201,0.454]},"armhole":{"view":"front","solid":{"d":"M 71.8 48.7 C 76.3 63.3 73 82.3 53.9 93.5","n":"M 0.299 0.162 C 0.318 0.211 0.304 0.274 0.225 0.312"},"dashed":{"d":"M 53.9 93.5 C 46.1 80.1 52.8 62.2 71.8 48.7","n":"M 0.225 0.312 C 0.192 0.267 0.22 0.207 0.299 0.162"},"ghost":null,"dots":[[0.299,0.162],[0.225,0.312]],"pill":[0.201,0.454]},"apex":{"view":"front","solid":{"d":"M 96.5 42 L 90.9 113.7 M 89.8 42 L 103.2 42 M 84.2 113.7 L 97.6 113.7","n":"M 0.402 0.14 L 0.379 0.379 M 0.374 0.14 L 0.43 0.14 M 0.351 0.379 L 0.407 0.379"},"dashed":null,"ghost":null,"dots":[[0.402,0.14],[0.379,0.379]],"pill":[0.603,0.312]},"fneck":{"view":"front","solid":{"d":"M 120 42 L 120 77.8 M 113.3 42 L 126.7 42 M 113.3 77.8 L 126.7 77.8","n":"M 0.5 0.14 L 0.5 0.259 M 0.472 0.14 L 0.528 0.14 M 0.472 0.259 L 0.528 0.259"},"dashed":{"d":"M 96.5 42 L 143.5 42","n":"M 0.402 0.14 L 0.598 0.14"},"ghost":null,"dots":[[0.5,0.14],[0.5,0.259]],"pill":[0.5,0.342]},"bneck":{"view":"back","solid":{"d":"M 120 42 L 120 98 M 113.3 42 L 126.7 42 M 113.3 98 L 126.7 98","n":"M 0.5 0.14 L 0.5 0.327 M 0.472 0.14 L 0.528 0.14 M 0.472 0.327 L 0.528 0.327"},"dashed":{"d":"M 96.5 42 L 143.5 42","n":"M 0.402 0.14 L 0.598 0.14"},"ghost":null,"dots":[[0.5,0.14],[0.5,0.274]],"pill":[0.5,0.409]},"upper":{"view":"front","solid":{"d":"M 53.7 100.2 Q 120 108.1 186.3 100.2","n":"M 0.224 0.334 Q 0.5 0.36 0.776 0.334"},"dashed":{"d":"M 53.7 100.2 Q 120 92.4 186.3 100.2","n":"M 0.224 0.334 Q 0.5 0.308 0.776 0.334"},"ghost":null,"dots":[[0.224,0.334],[0.776,0.334]],"pill":[0.5,0.409]},"flen":{"view":"front","solid":{"d":"M 96.5 42 L 96.5 154.3 M 89.8 42 L 103.2 42 M 89.8 154.3 L 103.2 154.3","n":"M 0.402 0.14 L 0.402 0.514 M 0.374 0.14 L 0.43 0.14 M 0.374 0.514 L 0.43 0.514"},"dashed":null,"ghost":null,"dots":[[0.402,0.14],[0.402,0.515]],"pill":[0.593,0.461]},"a2a":{"view":"front","solid":{"d":"M 90.9 113.7 L 149.1 113.7 M 90.9 107 L 90.9 120.4 M 149.1 107 L 149.1 120.4","n":"M 0.379 0.379 L 0.621 0.379 M 0.379 0.357 L 0.379 0.401 M 0.621 0.357 L 0.621 0.401"},"dashed":null,"ghost":null,"dots":[[0.379,0.379],[0.621,0.379]],"pill":[0.5,0.461]},"xback":{"view":"back","solid":{"d":"M 69.2 73.4 L 170.8 73.4 M 69.2 66.6 L 69.2 80.1 M 170.8 66.6 L 170.8 80.1","n":"M 0.288 0.245 L 0.712 0.245 M 0.288 0.222 L 0.288 0.267 M 0.712 0.222 L 0.712 0.267"},"dashed":null,"ghost":null,"dots":[[0.288,0.245],[0.712,0.245]],"pill":[0.5,0.364]},"under":{"view":"front","solid":{"d":"M 64.2 127.1 Q 120 135 175.8 127.1","n":"M 0.268 0.424 Q 0.5 0.45 0.733 0.424"},"dashed":{"d":"M 64.2 127.1 Q 120 119.3 175.8 127.1","n":"M 0.268 0.424 Q 0.5 0.398 0.733 0.424"},"ghost":null,"dots":[[0.268,0.424],[0.732,0.424]],"pill":[0.5,0.342]},"elbow":{"view":"front","solid":{"d":"M 37.6 95.9 Q 46.8 115 56 118.6","n":"M 0.157 0.32 Q 0.195 0.383 0.233 0.395"},"dashed":{"d":"M 37.6 95.9 Q 46.8 99.3 56 118.6","n":"M 0.157 0.32 Q 0.195 0.331 0.233 0.395"},"ghost":{"d":"M 71.8 48.7 L 31.1 104.9 M 53.9 93.5 L 56.4 123.3","n":"M 0.299 0.162 L 0.13 0.35 M 0.225 0.312 L 0.235 0.411"},"dots":[[0.156,0.32],[0.233,0.395]],"pill":[0.173,0.536]},"send":{"view":"front","solid":{"d":"M 40.5 82.3 Q 41.6 103 53.9 108.1","n":"M 0.169 0.274 Q 0.173 0.343 0.225 0.36"},"dashed":{"d":"M 40.5 82.3 Q 52.8 87.4 53.9 108.1","n":"M 0.169 0.274 Q 0.22 0.291 0.225 0.36"},"ghost":null,"dots":[[0.169,0.274],[0.225,0.36]],"pill":[0.201,0.454]}},"lehenga":{"kwaist":{"view":"skirt","solid":{"d":"M91 53 Q120.0 59 149 53","n":"M 0.379 0.177 Q 0.5 0.197 0.621 0.177"},"dashed":{"d":"M91 53 Q120.0 47 149 53","n":"M 0.379 0.177 Q 0.5 0.157 0.621 0.177"},"ghost":null,"dots":[[0.379,0.177],[0.621,0.177]],"pill":[0.5,0.307]},"khip":{"view":"skirt","solid":{"d":"M73 118 Q120.0 126 167 118","n":"M 0.304 0.393 Q 0.5 0.42 0.696 0.393"},"dashed":{"d":"M73 118 Q120.0 110 167 118","n":"M 0.304 0.393 Q 0.5 0.367 0.696 0.393"},"ghost":null,"dots":[[0.304,0.393],[0.696,0.393]],"pill":[0.5,0.487]},"kdepth":{"view":"skirt","solid":{"d":"M204 62 L204 118 M198 62 L210 62 M198 118 L210 118","n":"M 0.85 0.207 L 0.85 0.393 M 0.825 0.207 L 0.875 0.207 M 0.825 0.393 L 0.875 0.393"},"dashed":{"d":"M150 62 L200 62 M167 118 L200 118","n":"M 0.625 0.207 L 0.833 0.207 M 0.696 0.393 L 0.833 0.393"},"ghost":null,"dots":[[0.85,0.207],[0.85,0.393]],"pill":[0.85,0.3]},"klen":{"view":"skirt","solid":{"d":"M120 62 L120 272 M114 62 L126 62 M114 272 L126 272","n":"M 0.5 0.207 L 0.5 0.907 M 0.475 0.207 L 0.525 0.207 M 0.475 0.907 L 0.525 0.907"},"dashed":null,"ghost":null,"dots":[[0.5,0.207],[0.5,0.907]],"pill":[0.5,0.573]},"kghera":{"view":"skirt","solid":{"d":"M14 262 Q120.0 282 226 262","n":"M 0.058 0.873 Q 0.5 0.94 0.942 0.873"},"dashed":{"d":"M14 262 Q120.0 242 226 262","n":"M 0.058 0.873 Q 0.5 0.807 0.942 0.873"},"ghost":null,"dots":[[0.058,0.873],[0.942,0.873]],"pill":[0.5,0.787]}}},"variants":{"note":"Style variants in the same 240x300 grid. Each path entry has role (cut = closed fill region in sheet colour that removes the neck area from 'shell'; outline = stroke 1.5; outline_r = mirrored right side outline; detail/detail_r = stroke 1.0). Compose: draw views.<v>.shell, then sleeve variants, then neck 'cut' fills and outlines, then details and construction overlays. Default plate outline equals shell + short sleeve + round-deep neck. Geometry v3: neck-shoulder points are (99,62) and (141,62) before the plate scale; default plate outline equals shell + short sleeve + round neck; every sleeve outline closes back along the armhole seam.","front_neck":[{"id":"round","label":"Round","paths":[{"role":"cut","d":"M 96.5 42 C 95.4 62.2 104.3 77.8 120 77.8 C 135.7 77.8 144.6 62.2 143.5 42 Z","n":"M 0.402 0.14 C 0.398 0.207 0.435 0.259 0.5 0.259 C 0.565 0.259 0.602 0.207 0.598 0.14 Z"},{"role":"outline","d":"M 96.5 42 C 95.4 62.2 104.3 77.8 120 77.8 C 135.7 77.8 144.6 62.2 143.5 42","n":"M 0.402 0.14 C 0.398 0.207 0.435 0.259 0.5 0.259 C 0.565 0.259 0.602 0.207 0.598 0.14"},{"role":"detail","d":"M 100.4 44.2 C 99.3 61 106 72.8 120 72.8 C 134 72.8 140.7 61 139.6 44.2","n":"M 0.418 0.147 C 0.414 0.203 0.442 0.243 0.5 0.243 C 0.558 0.243 0.586 0.203 0.582 0.147"}]},{"id":"v","label":"V neck","paths":[{"role":"cut","d":"M 96.5 42 L 120 91.3 L 143.5 42 Z","n":"M 0.402 0.14 L 0.5 0.304 L 0.598 0.14 Z"},{"role":"outline","d":"M 96.5 42 L 120 91.3 L 143.5 42","n":"M 0.402 0.14 L 0.5 0.304 L 0.598 0.14"},{"role":"detail","d":"M 101 43.7 L 120 83.4 L 139 43.7","n":"M 0.421 0.146 L 0.5 0.278 L 0.579 0.146"}]},{"id":"square","label":"Square","paths":[{"role":"cut","d":"M 96.5 42 L 96.5 75.6 L 143.5 75.6 L 143.5 42 Z","n":"M 0.402 0.14 L 0.402 0.252 L 0.598 0.252 L 0.598 0.14 Z"},{"role":"outline","d":"M 96.5 42 L 96.5 75.6 L 143.5 75.6 L 143.5 42","n":"M 0.402 0.14 L 0.402 0.252 L 0.598 0.252 L 0.598 0.14"},{"role":"detail","d":"M 100.4 43.1 L 100.4 71.7 L 139.6 71.7 L 139.6 43.1","n":"M 0.418 0.144 L 0.418 0.239 L 0.582 0.239 L 0.582 0.144"}]},{"id":"sweetheart","label":"Sweetheart","paths":[{"role":"cut","d":"M 96.5 42 C 92 57.7 103.2 82.3 120 71.1 C 136.8 82.3 148 57.7 143.5 42 Z","n":"M 0.402 0.14 C 0.383 0.192 0.43 0.274 0.5 0.237 C 0.57 0.274 0.617 0.192 0.598 0.14 Z"},{"role":"outline","d":"M 96.5 42 C 92 57.7 103.2 82.3 120 71.1 C 136.8 82.3 148 57.7 143.5 42","n":"M 0.402 0.14 C 0.383 0.192 0.43 0.274 0.5 0.237 C 0.57 0.274 0.617 0.192 0.598 0.14"},{"role":"detail","d":"M 100.4 43.7 C 97.6 57.7 105.4 76.7 120 66.6 C 134.6 76.7 142.4 57.7 139.6 43.7","n":"M 0.418 0.146 C 0.407 0.192 0.439 0.256 0.5 0.222 C 0.561 0.256 0.593 0.192 0.582 0.146"}]},{"id":"boat","label":"Boat","paths":[{"role":"cut","d":"M 96.5 42 L 79.7 46.6 C 95.4 62.2 144.6 62.2 160.3 46.6 L 143.5 42 Z","n":"M 0.402 0.14 L 0.332 0.155 C 0.398 0.207 0.602 0.207 0.668 0.155 L 0.598 0.14 Z"},{"role":"outline","d":"M 79.7 46.6 C 95.4 62.2 144.6 62.2 160.3 46.6","n":"M 0.332 0.155 C 0.398 0.207 0.602 0.207 0.668 0.155"},{"role":"detail","d":"M 81.4 51 C 96.5 67.2 143.5 67.2 158.6 51","n":"M 0.339 0.17 C 0.402 0.224 0.598 0.224 0.661 0.17"}]},{"id":"high_collar","label":"High / collar","paths":[{"role":"cut","d":"M 96.5 42 C 102.1 53.2 137.9 53.2 143.5 42 Z","n":"M 0.402 0.14 C 0.425 0.177 0.575 0.177 0.598 0.14 Z"},{"role":"outline","d":"M 96.5 42 C 102.1 53.2 137.9 53.2 143.5 42","n":"M 0.402 0.14 C 0.425 0.177 0.575 0.177 0.598 0.14"},{"role":"outline","d":"M 96.5 42 L 99.8 27.4 C 111 30.8 129 30.8 140.2 27.4 L 143.5 42","n":"M 0.402 0.14 L 0.416 0.091 C 0.463 0.103 0.537 0.103 0.584 0.091 L 0.598 0.14"},{"role":"detail","d":"M 120 29.7 L 120 53.2","n":"M 0.5 0.099 L 0.5 0.177"}],"note":"collar band is an extra closed shape drawn above the shoulder line"}],"back_neck":[{"id":"round","label":"Round","paths":[{"role":"cut","d":"M 96.5 42 C 96.5 68.9 102.1 98 120 98 C 137.9 98 143.5 68.9 143.5 42 Z","n":"M 0.402 0.14 C 0.402 0.23 0.425 0.327 0.5 0.327 C 0.575 0.327 0.598 0.23 0.598 0.14 Z"},{"role":"outline","d":"M 96.5 42 C 96.5 68.9 102.1 98 120 98 C 137.9 98 143.5 68.9 143.5 42","n":"M 0.402 0.14 C 0.402 0.23 0.425 0.327 0.5 0.327 C 0.575 0.327 0.598 0.23 0.598 0.14"},{"role":"detail","d":"M 100.4 44.2 C 100.4 67.8 105.4 93 120 93 C 134.6 93 139.6 67.8 139.6 44.2","n":"M 0.418 0.147 C 0.418 0.226 0.439 0.31 0.5 0.31 C 0.561 0.31 0.582 0.226 0.582 0.147"}]},{"id":"deep_u","label":"Deep U","paths":[{"role":"cut","d":"M 96.5 42 L 96.5 102.5 C 96.5 131.6 143.5 131.6 143.5 102.5 L 143.5 42 Z","n":"M 0.402 0.14 L 0.402 0.342 C 0.402 0.439 0.598 0.439 0.598 0.342 L 0.598 0.14 Z"},{"role":"outline","d":"M 96.5 42 L 96.5 102.5 C 96.5 131.6 143.5 131.6 143.5 102.5 L 143.5 42","n":"M 0.402 0.14 L 0.402 0.342 C 0.402 0.439 0.598 0.439 0.598 0.342 L 0.598 0.14"},{"role":"detail","d":"M 100.4 43.1 L 100.4 102.5 C 100.4 124.9 139.6 124.9 139.6 102.5 L 139.6 43.1","n":"M 0.418 0.144 L 0.418 0.342 C 0.418 0.416 0.582 0.416 0.582 0.342 L 0.582 0.144"}]},{"id":"deep_v","label":"Deep V","paths":[{"role":"cut","d":"M 96.5 42 L 120 129.4 L 143.5 42 Z","n":"M 0.402 0.14 L 0.5 0.431 L 0.598 0.14 Z"},{"role":"outline","d":"M 96.5 42 L 120 129.4 L 143.5 42","n":"M 0.402 0.14 L 0.5 0.431 L 0.598 0.14"},{"role":"detail","d":"M 101 43.7 L 120 121.5 L 139 43.7","n":"M 0.421 0.146 L 0.5 0.405 L 0.579 0.146"}]},{"id":"square","label":"Square","paths":[{"role":"cut","d":"M 96.5 42 L 96.5 107 L 143.5 107 L 143.5 42 Z","n":"M 0.402 0.14 L 0.402 0.357 L 0.598 0.357 L 0.598 0.14 Z"},{"role":"outline","d":"M 96.5 42 L 96.5 107 L 143.5 107 L 143.5 42","n":"M 0.402 0.14 L 0.402 0.357 L 0.598 0.357 L 0.598 0.14"},{"role":"detail","d":"M 100.4 43.1 L 100.4 103 L 139.6 103 L 139.6 43.1","n":"M 0.418 0.144 L 0.418 0.343 L 0.582 0.343 L 0.582 0.144"}]},{"id":"keyhole_dori","label":"Keyhole with dori","paths":[{"role":"cut","d":"M 96.5 42 C 97.6 57.7 105.4 73.4 120 73.4 C 134.6 73.4 142.4 57.7 143.5 42 Z","n":"M 0.402 0.14 C 0.407 0.192 0.439 0.245 0.5 0.245 C 0.561 0.245 0.593 0.192 0.598 0.14 Z"},{"role":"outline","d":"M 96.5 42 C 97.6 57.7 105.4 73.4 120 73.4 C 134.6 73.4 142.4 57.7 143.5 42","n":"M 0.402 0.14 C 0.407 0.192 0.439 0.245 0.5 0.245 C 0.561 0.245 0.593 0.192 0.598 0.14"},{"role":"outline","d":"M 120 82.3 C 109.9 82.3 108.8 95.8 114.4 107 L 125.6 107 C 131.2 95.8 130.1 82.3 120 82.3 Z","n":"M 0.5 0.274 C 0.458 0.274 0.453 0.319 0.477 0.357 L 0.523 0.357 C 0.547 0.319 0.542 0.274 0.5 0.274 Z"},{"role":"detail","d":"M 102.1 46.5 C 95.4 73.4 97.6 98 93.1 122.6 L 88.6 131.6 L 95.4 129.4 L 97.6 122.6 M 137.9 46.5 C 144.6 73.4 142.4 98 146.9 122.6 L 151.4 131.6 L 144.6 129.4 L 142.4 122.6","n":"M 0.425 0.155 C 0.398 0.245 0.407 0.327 0.388 0.409 L 0.369 0.439 L 0.398 0.431 L 0.407 0.409 M 0.575 0.155 C 0.602 0.245 0.593 0.327 0.612 0.409 L 0.631 0.439 L 0.602 0.431 L 0.593 0.409"}],"note":"the keyhole is a closed cut-out; dori cords are detail strokes with a small tassel"},{"id":"backless","label":"Backless","paths":[{"role":"cut","d":"M 96.5 42 C 92 59.9 84.2 84.6 84.2 109.2 C 84.2 127.1 99.8 138.3 120 138.3 C 140.2 138.3 155.8 127.1 155.8 109.2 C 155.8 84.6 148 59.9 143.5 42 Z","n":"M 0.402 0.14 C 0.383 0.2 0.351 0.282 0.351 0.364 C 0.351 0.424 0.416 0.461 0.5 0.461 C 0.584 0.461 0.649 0.424 0.649 0.364 C 0.649 0.282 0.617 0.2 0.598 0.14 Z"},{"role":"outline","d":"M 96.5 42 C 92 59.9 84.2 84.6 84.2 109.2 C 84.2 127.1 99.8 138.3 120 138.3 C 140.2 138.3 155.8 127.1 155.8 109.2 C 155.8 84.6 148 59.9 143.5 42","n":"M 0.402 0.14 C 0.383 0.2 0.351 0.282 0.351 0.364 C 0.351 0.424 0.416 0.461 0.5 0.461 C 0.584 0.461 0.649 0.424 0.649 0.364 C 0.649 0.282 0.617 0.2 0.598 0.14"},{"role":"detail","d":"M 86.4 115.9 C 75.2 124.9 71.8 138.3 75.2 149.5 M 153.6 115.9 C 164.8 124.9 168.2 138.3 164.8 149.5","n":"M 0.36 0.386 C 0.313 0.416 0.299 0.461 0.313 0.498 M 0.64 0.386 C 0.687 0.416 0.701 0.461 0.687 0.498"}],"note":"detail strokes are the dori ties at the waist-side of the opening"}],"sleeve":[{"id":"sleeveless","label":"Sleeveless","paths":[{"role":"detail","d":"M 74.1 50.4 C 78.6 65.5 75.2 83.4 57.8 95.2","n":"M 0.309 0.168 C 0.327 0.218 0.313 0.278 0.241 0.317"},{"role":"detail_r","d":"M 165.9 50.4 C 161.4 65.5 164.8 83.4 182.2 95.2","n":"M 0.691 0.168 C 0.672 0.218 0.687 0.278 0.759 0.317"}],"note":"draw nothing but the shell armhole and this binding line (mirror for right)"},{"id":"cap","label":"Cap","paths":[{"role":"outline","d":"M 71.8 48.7 C 62.9 51 57.3 62.2 55 68.9 L 71.7 72.4 C 74.3 64.4 74.1 56 71.8 48.7 Z","n":"M 0.299 0.162 C 0.262 0.17 0.239 0.207 0.229 0.23 L 0.299 0.241 C 0.31 0.215 0.309 0.187 0.299 0.162 Z"},{"role":"outline_r","d":"M 168.2 48.7 C 177.1 51 182.7 62.2 185 68.9 L 168.3 72.4 C 165.7 64.4 165.9 56 168.2 48.7 Z","n":"M 0.701 0.162 C 0.738 0.17 0.761 0.207 0.771 0.23 L 0.701 0.241 C 0.69 0.215 0.691 0.187 0.701 0.162 Z"}]},{"id":"short","label":"Short","paths":[{"role":"outline","d":"M 71.8 48.7 C 58.4 52.1 46.1 76.3 40.5 82.3 L 53.9 108.1 L 53.9 93.5 C 73 82.3 76.3 63.3 71.8 48.7 Z","n":"M 0.299 0.162 C 0.243 0.174 0.192 0.254 0.169 0.274 L 0.225 0.36 L 0.225 0.312 C 0.304 0.274 0.318 0.211 0.299 0.162 Z"},{"role":"outline_r","d":"M 168.2 48.7 C 181.6 52.1 193.9 76.3 199.5 82.3 L 186.1 108.1 L 186.1 93.5 C 167 82.3 163.7 63.3 168.2 48.7 Z","n":"M 0.701 0.162 C 0.757 0.174 0.808 0.254 0.831 0.274 L 0.775 0.36 L 0.775 0.312 C 0.696 0.274 0.682 0.211 0.701 0.162 Z"},{"role":"detail","d":"M 43.2 79.4 L 56.6 105.2","n":"M 0.18 0.265 L 0.236 0.351"},{"role":"detail_r","d":"M 196.8 79.4 L 183.4 105.2","n":"M 0.82 0.265 L 0.764 0.351"}]},{"id":"elbow","label":"Elbow","paths":[{"role":"outline","d":"M 71.8 48.7 C 58.4 52.1 38.4 94.8 31.1 104.9 L 56.4 123.3 L 53.9 93.5 C 73 82.3 76.3 63.3 71.8 48.7 Z","n":"M 0.299 0.162 C 0.243 0.174 0.16 0.316 0.13 0.35 L 0.235 0.411 L 0.225 0.312 C 0.304 0.274 0.318 0.211 0.299 0.162 Z"},{"role":"outline_r","d":"M 168.2 48.7 C 181.6 52.1 201.6 94.8 208.9 104.9 L 183.6 123.3 L 186.1 93.5 C 167 82.3 163.7 63.3 168.2 48.7 Z","n":"M 0.701 0.162 C 0.757 0.174 0.84 0.316 0.87 0.35 L 0.765 0.411 L 0.775 0.312 C 0.696 0.274 0.682 0.211 0.701 0.162 Z"},{"role":"detail","d":"M 33.3 101.7 L 58.7 120.2","n":"M 0.139 0.339 L 0.245 0.401"},{"role":"detail_r","d":"M 206.7 101.7 L 181.3 120.2","n":"M 0.861 0.339 L 0.755 0.401"}]},{"id":"three_quarter","label":"Three-quarter","paths":[{"role":"outline","d":"M 71.8 48.7 C 58.4 52.1 36.2 113 28.4 127.1 L 52.9 140.7 L 53.9 93.5 C 73 82.3 76.3 63.3 71.8 48.7 Z","n":"M 0.299 0.162 C 0.243 0.174 0.151 0.377 0.118 0.424 L 0.22 0.469 L 0.225 0.312 C 0.304 0.274 0.318 0.211 0.299 0.162 Z"},{"role":"outline_r","d":"M 168.2 48.7 C 181.6 52.1 203.8 113 211.6 127.1 L 187.1 140.7 L 186.1 93.5 C 167 82.3 163.7 63.3 168.2 48.7 Z","n":"M 0.701 0.162 C 0.757 0.174 0.849 0.377 0.882 0.424 L 0.78 0.469 L 0.775 0.312 C 0.696 0.274 0.682 0.211 0.701 0.162 Z"},{"role":"detail","d":"M 30.3 123.6 L 54.8 137.2","n":"M 0.126 0.412 L 0.228 0.457"},{"role":"detail_r","d":"M 209.7 123.6 L 185.2 137.2","n":"M 0.874 0.412 L 0.772 0.457"}]},{"id":"full","label":"Full","paths":[{"role":"outline","d":"M 71.8 48.7 C 58.4 52.1 40.1 127 33.2 144.3 L 55 153.1 L 53.9 93.5 C 73 82.3 76.3 63.3 71.8 48.7 Z","n":"M 0.299 0.162 C 0.243 0.174 0.167 0.423 0.138 0.481 L 0.229 0.51 L 0.225 0.312 C 0.304 0.274 0.318 0.211 0.299 0.162 Z"},{"role":"outline_r","d":"M 168.2 48.7 C 181.6 52.1 199.9 127 206.8 144.3 L 185 153.1 L 186.1 93.5 C 167 82.3 163.7 63.3 168.2 48.7 Z","n":"M 0.701 0.162 C 0.757 0.174 0.833 0.423 0.862 0.481 L 0.771 0.51 L 0.775 0.312 C 0.696 0.274 0.682 0.211 0.701 0.162 Z"},{"role":"detail","d":"M 34.7 140.7 L 56.5 149.4","n":"M 0.145 0.469 L 0.235 0.498"},{"role":"detail_r","d":"M 205.3 140.7 L 183.5 149.4","n":"M 0.855 0.469 L 0.765 0.498"}]},{"id":"puff","label":"Puff","paths":[{"role":"outline","d":"M 70.7 48.7 C 52.8 35.3 23.7 46.5 28.2 73.4 L 55 100.2 L 53.9 93.5 C 73 82.3 76.3 63.3 71.8 48.7 Z","n":"M 0.295 0.162 C 0.22 0.118 0.099 0.155 0.117 0.245 L 0.229 0.334 L 0.225 0.312 C 0.304 0.274 0.318 0.211 0.299 0.162 Z"},{"role":"outline_r","d":"M 169.3 48.7 C 187.2 35.3 216.3 46.5 211.8 73.4 L 185 100.2 L 186.1 93.5 C 167 82.3 163.7 63.3 168.2 48.7 Z","n":"M 0.705 0.162 C 0.78 0.118 0.901 0.155 0.883 0.245 L 0.771 0.334 L 0.775 0.312 C 0.696 0.274 0.682 0.211 0.701 0.162 Z"},{"role":"detail","d":"M 31.5 69.4 L 56.2 98 M 38.2 52.1 C 41.6 58.8 43.8 68.9 43.8 77.8 M 50.6 44.2 C 52.8 55.4 53.9 68.9 53.9 82.3 M 28.2 59.9 C 31.5 62.2 33.8 65.5 34.9 68.9","n":"M 0.131 0.231 L 0.234 0.327 M 0.159 0.174 C 0.173 0.196 0.182 0.23 0.182 0.259 M 0.211 0.147 C 0.22 0.185 0.225 0.23 0.225 0.274 M 0.117 0.2 C 0.131 0.207 0.141 0.218 0.145 0.23"},{"role":"detail_r","d":"M 208.5 69.4 L 183.8 98 M 201.8 52.1 C 198.4 58.8 196.2 68.9 196.2 77.8 M 189.4 44.2 C 187.2 55.4 186.1 68.9 186.1 82.3 M 211.8 59.9 C 208.5 62.2 206.2 65.5 205.1 68.9","n":"M 0.869 0.231 L 0.766 0.327 M 0.841 0.174 C 0.827 0.196 0.818 0.23 0.818 0.259 M 0.789 0.147 C 0.78 0.185 0.775 0.23 0.775 0.274 M 0.883 0.2 C 0.869 0.207 0.859 0.218 0.855 0.23"}]},{"id":"bell","label":"Bell","paths":[{"role":"outline","d":"M 70.7 48.7 C 55 59.9 37.1 82.3 17 122.6 Q 34.9 142.8 55 131.6 L 53.9 93.5 C 73 82.3 76.3 63.3 71.8 48.7 Z","n":"M 0.295 0.162 C 0.229 0.2 0.155 0.274 0.071 0.409 Q 0.145 0.476 0.229 0.439 L 0.225 0.312 C 0.304 0.274 0.318 0.211 0.299 0.162 Z"},{"role":"outline_r","d":"M 169.3 48.7 C 185 59.9 202.9 82.3 223 122.6 Q 205.1 142.8 185 131.6 L 186.1 93.5 C 167 82.3 163.7 63.3 168.2 48.7 Z","n":"M 0.705 0.162 C 0.771 0.2 0.845 0.274 0.929 0.409 Q 0.855 0.476 0.771 0.439 L 0.775 0.312 C 0.696 0.274 0.682 0.211 0.701 0.162 Z"},{"role":"detail","d":"M 20.3 118.2 Q 34.9 136.1 52.8 127.1","n":"M 0.085 0.394 Q 0.145 0.454 0.22 0.424"},{"role":"detail_r","d":"M 219.7 118.2 Q 205.1 136.1 187.2 127.1","n":"M 0.915 0.394 Q 0.855 0.454 0.78 0.424"}]}],"construction":[{"id":"darted","label":"Darted (default plate)","front":[{"role":"detail","d":"M 54.9 105.8 L 81.4 114.8 L 61.9 122.6","n":"M 0.229 0.353 L 0.339 0.383 L 0.258 0.409"},{"role":"detail","d":"M 185.1 105.8 L 158.6 114.8 L 178.1 122.6","n":"M 0.771 0.353 L 0.661 0.383 L 0.742 0.409"},{"role":"detail","d":"M 84.2 153.4 L 91.4 127.1 L 98.7 154.6","n":"M 0.351 0.511 L 0.381 0.424 L 0.411 0.515"},{"role":"detail","d":"M 155.8 153.4 L 148.6 127.1 L 141.3 154.6","n":"M 0.649 0.511 L 0.619 0.424 L 0.589 0.515"}],"back":[{"role":"detail","d":"M 84.2 151.3 L 87.5 98 L 95.4 151.3","n":"M 0.351 0.504 L 0.365 0.327 L 0.398 0.504"},{"role":"detail","d":"M 155.8 151.3 L 152.5 98 L 144.6 151.3","n":"M 0.649 0.504 L 0.635 0.327 L 0.602 0.504"}]},{"id":"princess","label":"Princess seams","front":[{"role":"detail","d":"M 84.2 45.7 C 86.4 75.6 92 93.5 92 113.7 C 92 131.6 90.3 142.8 88.6 153.8 M 155.8 45.7 C 153.6 75.6 148 93.5 148 113.7 C 148 131.6 149.7 142.8 151.4 153.8","n":"M 0.351 0.152 C 0.36 0.252 0.383 0.312 0.383 0.379 C 0.383 0.439 0.376 0.476 0.369 0.513 M 0.649 0.152 C 0.64 0.252 0.617 0.312 0.617 0.379 C 0.617 0.439 0.624 0.476 0.631 0.513"}],"back":[{"role":"detail","d":"M 84.2 45.7 C 86.4 73.4 88.6 91.3 88.6 113.7 C 88.6 129.4 87.5 140.6 87 151.3 M 155.8 45.7 C 153.6 73.4 151.4 91.3 151.4 113.7 C 151.4 129.4 152.5 140.6 153 151.3","n":"M 0.351 0.152 C 0.36 0.245 0.369 0.304 0.369 0.379 C 0.369 0.431 0.365 0.469 0.362 0.504 M 0.649 0.152 C 0.64 0.245 0.631 0.304 0.631 0.379 C 0.631 0.431 0.635 0.469 0.637 0.504"}],"note":"full-length seam from the shoulder over the apex to the hem; replaces darts"},{"id":"katori","label":"Katori / cup seams","front":[{"role":"detail","d":"M 70.7 113.7 C 70.7 93.5 111 93.5 111 113.7 C 111 133.8 70.7 133.8 70.7 113.7 Z","n":"M 0.295 0.379 C 0.295 0.312 0.463 0.312 0.463 0.379 C 0.463 0.446 0.295 0.446 0.295 0.379 Z"},{"role":"detail","d":"M 169.3 113.7 C 169.3 93.5 129 93.5 129 113.7 C 129 133.8 169.3 133.8 169.3 113.7 Z","n":"M 0.705 0.379 C 0.705 0.312 0.537 0.312 0.537 0.379 C 0.537 0.446 0.705 0.446 0.705 0.379 Z"},{"role":"detail","d":"M 65.5 129.4 Q 120 137.2 174.5 129.4","n":"M 0.273 0.431 Q 0.5 0.457 0.727 0.431"}],"back":[{"role":"detail","d":"M 65.5 129.4 Q 120 136.1 174.5 129.4","n":"M 0.273 0.431 Q 0.5 0.454 0.727 0.431"}],"note":"two closed cup shapes around the apexes plus an underbust seam; the cup centres are the apex points (94,126) and (146,126) before the plate scale"}]}};
+const IN=25.4;
+const BL={
+ess:[
+{k:'bust',l:'Bust round',tip:'Tape level round the fullest bust and back, over the bra she will wear. Snug, not tight.',sane:[28,46],hard:[20,70],v:'front'},
+{k:'waist',l:'Waist round',tip:'Natural waist where the blouse will end: bend sideways, tape in the crease. Do not pull in.',sane:[24,42],hard:[18,70],v:'front'},
+{k:'shoulder',l:'Shoulder (full)',tip:'Across the back from one shoulder tip to the other. Stand relaxed; someone else measures.',sane:[12,16.5],hard:[8,22],v:'back'},
+{k:'length',l:'Blouse length (back)',tip:'From the shoulder-neck point straight down the back to where the blouse should end.',sane:[12,20],hard:[8,36],v:'back'},
+{k:'sleeve',l:'Sleeve length',tip:'From the shoulder tip down the arm, slightly bent, to where the sleeve should end.',sane:[0,22],hard:[0,26],v:'front',zero:'0 is sleeveless'},
+{k:'sround',l:'Sleeve round',tip:'Round the fullest upper arm, loose enough for two fingers.',sane:[9,16],hard:[6,24],v:'front'},
+{k:'armhole',l:'Armhole round',tip:'Tape all the way round the arm opening: over the shoulder, under the armpit, back up.',sane:[14,20],hard:[10,26],v:'front'},
+{k:'apex',l:'Shoulder to apex',tip:'From the shoulder-neck point straight down over the fullest bust point.',sane:[8,11.5],hard:[6,15],v:'front'},
+{k:'fneck',l:'Front neck depth',tip:'From the shoulder-neck point straight down the front to where the neckline bottom will be.',sane:[3,10],hard:[1,14],v:'front',def:5},
+{k:'bneck',l:'Back neck depth',tip:'From the shoulder-neck point straight down the back to the bottom of the back neckline.',sane:[1,10],hard:[0.5,14],v:'back',def:4}],
+adv:[
+{k:'upper',l:'Upper chest round',tip:'Round the chest above the bust, just under the armpits, level at the back.',sane:[26,44],hard:[18,66],v:'front',f:'Formula: bust less 2 in'},
+{k:'flen',l:'Front length',tip:'From the shoulder-neck point over the bust point down to the front hem.',sane:[12,21],hard:[8,37],v:'front',f:'Formula: back plus 1 in'},
+{k:'a2a',l:'Apex to apex',tip:'Distance between the two bust points, straight across.',sane:[6,9],hard:[4,11],v:'front',f:'Formula: by bust size'},
+{k:'xback',l:'Across back',tip:'Across the back from armpit crease to armpit crease, about 6 in below the neck.',sane:[10,17],hard:[6,24],v:'back',f:'Formula: from shoulder'},
+{k:'under',l:'Underbust round',tip:'Round the ribcage directly under the bust. Snug.',sane:[24,40],hard:[18,64],v:'front',f:'Only for princess and padded'},
+{k:'elbow',l:'Elbow round',tip:'Round the arm at the elbow, arm slightly bent. Needed for 3/4 and full sleeves.',sane:[9,14],hard:[6,20],v:'front',f:'Only for 3/4 and full sleeves'},
+{k:'send',l:'Sleeve end round',tip:'Round the arm where the sleeve will end, plus the loose room wanted.',sane:[8,16],hard:[5,24],v:'front',f:'Formula: sleeve round'}]};
+const LH={ph:true,
+ess:[
+{k:'kwaist',l:'Waist round',tip:'Natural waist, where the lehenga will sit.',sane:[24,46],hard:[18,70],v:'skirt'},
+{k:'khip',l:'Hip round',tip:'Round the fullest part of the hip, feet together.',sane:[30,60],hard:[22,80],v:'skirt'},
+{k:'kdepth',l:'Hip depth',tip:'From the natural waist straight down the side to the hip line.',sane:[6,10],hard:[3,14],v:'skirt'},
+{k:'klen',l:'Lehenga length',tip:'From the natural waist straight down to the floor, in the shoes she will wear.',sane:[30,46],hard:[20,60],v:'skirt'},
+{k:'kghera',l:'Ghera (hem round)',tip:'The full circle of the finished hem, as wide as she wants the flare.',sane:[100,400],hard:[40,800],v:'skirt'}],adv:[]};
+const G={blouse:{name:'Saree blouse',icon:'blouse',d:BL,views:['front','back']},lehenga:{name:'Lehenga',icon:'skirt',d:LH,views:['skirt']}};
+const SIZES=[30,32,34,36,38,40,42,44];
+const TPL={bust:[29,31,33,35,37,39,41,43],upper:[27,29,31,33,35,37,39,41],waist:[22,24,26,28,30,32,34,36],shoulder:[12,12.5,13,13.5,14,14.5,15,15.5],length:[13.5,14,14,14.5,15,15,15.5,16],sleeve:[6,6,6.5,6.5,7,7,7.5,7.5],sround:[10,10.5,11.5,12.5,13,13.5,14,15],apex:[8,8.5,9,9.5,10,10.5,11,11.5],a2a:[6.5,6.5,7,7,7.5,8,8,8.5]};
+const STYLE={blouse:[['Front neck',['Round','V','Square','Boat','High'],0],['Back neck',['Round','Deep U','V','Dori','Cut-out'],1],['Sleeve',['Sleeveless','Short','Elbow','3/4','Full','Puff'],1],['Closure',['Front hooks','Back opening'],0],['Construction',['Darted','Princess cut','Katori / padded'],0,1]],
+ lehenga:[['Silhouette',['A-line','Circular','Panelled','Mermaid'],2],['Waist closure',['Drawstring','Hook','Elastic'],0],['Underskirt',['None','Can-can'],1]]};
+let S;
+function fresh(g){return{g:g||'blouse',units:'in',vals:{},focus:null,adv:false,size:null,busy:false,saved:false,name:'',phone:'',notes:'',counts:{blouse:0,lehenga:0},snap:null}}
+const $=id=>document.getElementById(id);
+const fields=()=>G[S.g].d.ess.concat(S.adv?G[S.g].d.adv:[]);
+const allf=()=>G[S.g].d.ess.concat(G[S.g].d.adv);
+const byk=k=>allf().find(f=>f.k===k);
+function fmt(mm,u=S.units){if(u==='in'){let v=Math.round(mm/IN*100)/100;let s=String(v);if(!s.includes('.'))s+='.0';else if(s.split('.')[1].length===1&&false)s+='0';return s}return (mm/10).toFixed(1)}
+function parse(t){t=String(t).trim().replace(',','.');if(!t)return null;let m=t.match(/^(\d+)\s+(\d+)\/(\d+)$/);if(m)return +m[1]+ +m[2]/+m[3];m=t.match(/^(\d+)\/(\d+)$/);if(m)return +m[1]/+m[2];if(!/^\d*\.?\d+$/.test(t))return NaN;return parseFloat(t)}
+const toMM=v=>S.units==='in'?v*IN:v*10;
+const rng=(a,b)=>S.units==='in'?`${a}\u2013${b} in`:`${Math.round(a*2.54)}\u2013${Math.round(b*2.54)} cm`;
+const uname=()=>S.units;
+function status(f){const v=S.vals[f.k];if(!v)return{s:'empty'};const i=v.mm/IN;
+ if(i<f.hard[0]||i>f.hard[1])return{s:'error',msg:`That cannot be right (${rng(...f.hard)}).`,src:v.src};
+ let w=null;if(i<f.sane[0]||i>f.sane[1])w=`Unusual. Usual ${rng(...f.sane)}.`;
+ const g=k=>S.vals[k]?S.vals[k].mm/IN:null;
+ if(!w&&S.g==='blouse'){if(f.k==='fneck'&&g('apex')!==null&&i>=g('apex')-2)w=`Near the bust point (apex ${fmt(S.vals.apex.mm)} ${S.units}).`;
+  if(f.k==='sround'&&g('armhole')!==null&&i>0.8*g('armhole'))w=`Wide for the armhole (${fmt(S.vals.armhole.mm)} ${S.units}).`;
+  if(f.k==='waist'&&g('bust')!==null&&(g('bust')-i>12||i>g('bust')+1))w='Far from the bust. Check both.';}
+ return{s:w?'warn':'ok',msg:w,src:v.src}}
+const counted=f=>{const v=S.vals[f.k];return v&&v.src==='typed'&&status(f).s!=='error'};
+const ess=()=>G[S.g].d.ess;
+function nDone(){return ess().filter(counted).length}
+function hasErr(){return allf().some(f=>status(f).s==='error')}
+function canDraft(){return nDone()===ess().length&&!hasErr()}
+/* ---------- build left ---------- */
+function fieldHTML(f){return `<div class="f" data-k="${f.k}"><div class="lb"><span>${f.l}</span><i class="tick"><svg viewBox="0 0 24 24" fill="none"><use href="#i-check"/></svg></i></div><div class="inp"><input inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${f.l}" placeholder="${f.def?(S.units==='in'?f.def.toFixed(1):(f.def*2.54).toFixed(1)):''}"><span class="u"></span></div><div class="st"></div></div>`}
+function buildLeft(){const g=G[S.g],d=g.d;
+ let h='';
+  if(d.ph)h+=`<div class="ph"><svg class="i"><use href="#i-info"/></svg><div><b>Placeholder fields.</b> Lehenga is not researched yet. This list stands in so the screen can be judged; names, tips and ranges will change.</div></div>`;
+ h+=`<div class="szh"><h2>Start from a size</h2><small>Optional</small></div>`;
+ if(d.ph)h+=`<div class="dis"><svg class="i"><use href="#i-info"/></svg><span>No size templates for lehenga yet. Type each measurement.</span></div>`;
+ else h+=`<div class="tape" role="radiogroup" aria-label="Starting size">${SIZES.map(n=>`<button class="sz num" role="radio" data-n="${n}" aria-checked="false">${n}</button>`).join('')}</div><div class="szn" id="szn"></div>`;
+ h+=`<div class="mh"><h2>Measurements</h2><small id="mhs"></small></div><div class="grid" id="gess">${d.ess.map(fieldHTML).join('')}</div>`;
+ if(d.adv.length)h+=`<details class="adv" id="advd"><summary><svg class="i s ch"><use href="#i-down"/></svg>More measurements<small id="advs"></small></summary><div class="grid" id="gadv">${d.adv.map(fieldHTML).join('')}</div></details>`;
+ $('left').innerHTML=h;
+ $('cn').value=S.name;$('cp').value=S.phone;$('cno').value=S.notes;
+ $('cn').oninput=e=>{S.name=e.target.value;dirty();head()};$('cp').oninput=e=>{S.phone=e.target.value;dirty()};$('cno').oninput=e=>{S.notes=e.target.value;dirty()};
+ document.querySelectorAll('.sz').forEach(b=>{b.onclick=()=>setSize(+b.dataset.n);b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=SIZES.indexOf(+b.dataset.n)+(e.key==='ArrowRight'?1:-1);if(SIZES[n])document.querySelector(`.sz[data-n="${SIZES[n]}"]`).focus()}}});
+ document.querySelectorAll('.f').forEach(el=>{const k=el.dataset.k,inp=el.querySelector('input');
+  inp.onfocus=()=>{S.focus=k;focusUI();plate();tip()};
+  inp.onblur=()=>{const v=S.vals[k];if(v)inp.value=fmt(v.mm)};
+  inp.oninput=()=>{const p=parse(inp.value);if(inp.value.trim()===''){delete S.vals[k]}else if(!isNaN(p))S.vals[k]={mm:Math.round(toMM(p)*10)/10,src:'typed'};else S.vals[k]={mm:NaN,bad:1,src:'typed'};dirty();refresh(k)};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();confirm_(k);go(k,e.shiftKey?-1:1)}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const v=S.vals[k];const st=S.units==='in'?0.25*IN:5;const base=v?v.mm:(byk(k).def?byk(k).def*IN:0);S.vals[k]={mm:Math.max(0,Math.round((base+(e.key==='ArrowUp'?st:-st))*10)/10),src:'typed'};inp.value=fmt(S.vals[k].mm);dirty();refresh(k)}};
+ });
+ const ad=$('advd');if(ad){ad.open=S.adv;ad.ontoggle=()=>{S.adv=ad.open;refresh()}}
+}
+function confirm_(k){const v=S.vals[k];if(v&&v.src==='size'){v.src='typed';refresh(k)}}
+function go(k,dir){const list=fields();const i=list.findIndex(f=>f.k===k)+dir;if(i>=list.length){const g=$('get');g.focus();return}if(i<0)return;focusField(list[i].k)}
+function focusField(k){const f=byk(k);if(!f)return;const adv=G[S.g].d.adv.includes(f);if(adv&&!S.adv){S.adv=true;$('advd').open=true}const el=document.querySelector(`.f[data-k="${k}"] input`);el.focus();el.select();el.scrollIntoView({block:'nearest'})}
+function dirty(){S.saved=false;head()}
+function head(){document.title=(S.name.trim()||'New measurement')+' - '+G[S.g].name+' - Vesteera Studio';const sv=$('sv');sv.className='sv'+(S.saved?' ok':'');$('svt').textContent=S.saved?'Saved 6:42 pm':(Object.keys(S.vals).length||S.name)?'Unsaved changes':'Not saved yet'}
+/* ---------- refresh ---------- */
+function refresh(only){document.querySelectorAll('.f').forEach(el=>{if(only&&el.dataset.k!==only)return;const k=el.dataset.k,f=byk(k),v=S.vals[k],s=status(f),inp=el.querySelector('input');
+ el.querySelector('.u').textContent=S.units;
+ if(document.activeElement!==inp)inp.value=v&&!v.bad?fmt(v.mm):(v&&v.bad?inp.value:'');
+ inp.placeholder=f.def?(S.units==='in'?f.def.toFixed(1):(f.def*2.54).toFixed(1)):'';
+ const isSize=v&&v.src==='size';
+ el.className='f'+(S.focus===k?' foc':'')+(isSize?' size':'')+(counted(f)?' done':'')+(s.s==='error'||(v&&v.bad)?' bad':'');
+ let st='';const echo=v&&!v.bad&&!isNaN(v.mm)?`<span class="num">= ${Math.round(v.mm)} mm</span>`:'';
+ if(v&&v.bad){el.className+=' bad';st=`<svg class="i s" style="color:var(--err)"><use href="#i-err"/></svg><span>Numbers only, like 36 or 36 1/2.</span>`;el.querySelector('.st').className='st e'}
+ else if(s.s==='error'){st=`<svg class="i s"><use href="#i-err"/></svg><span>${s.msg}</span>`;el.querySelector('.st').className='st e'}
+ else if(s.s==='warn'){st=`<svg class="i s"><use href="#i-warn"/></svg><span>${s.msg}</span>`;el.querySelector('.st').className='st w'}
+ else{el.querySelector('.st').className='st';
+  if(isSize)st=`<span class="chip">from Size ${S.size}</span>${echo}`;
+  else if(v)st=echo+(f.zero&&v.mm===0?`<span> ${f.zero}</span>`:'');
+  else st=f.def?`Style default ${S.units==='in'?f.def.toFixed(1)+' in':(f.def*2.54).toFixed(1)+' cm'}. Not filled.`:(f.f||'')}
+ el.querySelector('.st').innerHTML=st;
+ el.querySelector('.tick').setAttribute('title',counted(f)?'Measured':isSize?'Starting value. Edit or press Enter to confirm':'Not measured yet')});
+ if(only){const f=byk(only);}
+ summary();bottom();plate();tabs();szUI()}
+function focusUI(){document.querySelectorAll('.f').forEach(el=>el.classList.toggle('foc',el.dataset.k===S.focus))}
+function szUI(){document.querySelectorAll('.sz').forEach(b=>{const on=+b.dataset.n===S.size;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+ const n=$('szn');if(!n)return;const sizeVals=Object.values(S.vals).filter(v=>v.src==='size').length;
+ n.innerHTML=S.size?`<span>Starting values for a typical Size ${S.size}. Measure your customer.</span><a id="clrsz">${sizeVals?'Remove size values':''}</a>`:`<span>Pick a size to pre-fill. Armhole and neck depths are never filled.</span>`;
+ const c=$('clrsz');if(c)c.onclick=()=>{for(const k in S.vals)if(S.vals[k].src==='size')delete S.vals[k];S.size=null;refresh()}}
+function setSize(n){S.size=n;let filled=0,kept=0;for(const k in TPL){const cur=S.vals[k];if(cur&&cur.src==='typed'){kept++;continue}if(!byk(k))continue;S.vals[k]={mm:TPL[k][SIZES.indexOf(n)]*IN,src:'size'};filled++}
+ dirty();refresh();toast(`Size ${n}: ${filled} starting values filled${kept?`, ${kept} you typed kept`:''}. Confirm each with Enter.`)}
+/* ---------- summary / style ---------- */
+function summary(){const d=G[S.g].d;const cell=f=>{const v=S.vals[f.k],s=status(f);let c='z',t='\u2014';if(v&&!v.bad){t=`${fmt(v.mm)}<i>${S.units}</i>`;c=s.s==='error'?'er':(v.src==='size'?'sz2':'')}return `<div class="sr"><span>${f.l.replace(' (back)','').replace(' (full)','')}</span><b class="${c}">${t}</b></div>`};
+ const m=ess().filter(counted).length,z=Object.values(S.vals).filter(v=>v.src==='size').length;
+ const extra=d.adv.filter(f=>S.vals[f.k]);
+ $('sumc').innerHTML=`<div class="ch2"><h2>Summary</h2><small>${m} measured${z?` \u00b7 ${z} from Size ${S.size}`:''}</small></div><div class="sum">${d.ess.map(cell).join('')}</div><div class="sumf"><span>${extra.length?'Also: '+extra.map(f=>f.l.replace(' round','')+' '+fmt(S.vals[f.k].mm)).join(', ')+' '+S.units:'Stored in millimetres, shown in '+(S.units==='in'?'inches':'cm')}</span></div>`;
+ const st=STYLE[S.g];S.style=S.style||{};
+ $('styc').innerHTML=`<div class="ch2"><h2>Style</h2><small>${S.g==='blouse'?'Separate from the body numbers':'Placeholder'}</small></div><div class="sty">${st.map((s,i)=>`<label class="${i>2?'w2':''}"><span>${s[0]}</span><select data-i="${i}">${s[1].map((o,j)=>`<option ${((S.style[S.g+i]??s[2])===j)?'selected':''}>${o}</option>`).join('')}</select></label>`).join('')}</div>`;
+ document.querySelectorAll('.sty select').forEach(s=>s.onchange=()=>{S.style[S.g+s.dataset.i]=s.selectedIndex;dirty();bottom()})}
+function styleText(){const st=STYLE[S.g];return st.slice(0,4).map((s,i)=>s[1][S.style?.[S.g+i]??s[2]]).join(', ')}
+/* ---------- plate ---------- */
+function ns(t,a,txt){const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+function buildViews(){const v=$('views');v.innerHTML='';G[S.g].views.forEach(name=>{const g=GEO.views[name];const fig=document.createElement('figure');fig.className='view';fig.dataset.v=name;
+ const svg=ns('svg',{viewBox:S.g==='blouse'?'0 10 240 162':'0 38 240 250',preserveAspectRatio:'xMidYMid meet'});
+ svg.appendChild(ns('path',{d:g.outline.d,class:'olp fillp'}));g.details.forEach(x=>svg.appendChild(ns('path',{d:x.d,class:'dtp'})));g.centreDashed.forEach(x=>svg.appendChild(ns('path',{d:x.d,class:'dtp dsh'})));
+ g.hooks.forEach(h=>svg.appendChild(ns('circle',{cx:h[0]*240,cy:h[1]*300,r:2,fill:'none',stroke:'#6A7584','stroke-width':1})));
+ svg.appendChild(ns('g',{class:'hlg'}));fig.appendChild(svg);const c=document.createElement('figcaption');c.textContent={front:'Front',back:'Back',skirt:'Front'}[name];fig.appendChild(c);v.appendChild(fig)})}
+function plate(){const k=S.focus||ess()[0].k;const f=byk(k);const st=GEO.states[S.g][k];if(!st)return;
+ $('capn').textContent=f.l;$('capv').textContent={front:'Front view',back:'Back view',skirt:'Front view'}[st.view];
+ document.querySelectorAll('.view').forEach(fg=>{const on=fg.dataset.v===st.view;fg.classList.toggle('act',on||G[S.g].views.length===1);const gr=fg.querySelector('.hlg');gr.innerHTML='';if(!on)return;
+  const hl=ns('g',{class:'hl'});const P=(d,c)=>{if(c==='ln'){hl.appendChild(ns('path',{d:d,class:'halo'}))}hl.appendChild(ns('path',{d:d,class:c==='gh'?'gh':'ln'+(c==='d'?' d':'')}))};
+  if(st.ghost)hl.appendChild(ns('path',{d:st.ghost.d,class:'gh'}));
+  if(st.dashed)hl.appendChild(ns('path',{d:st.dashed.d,class:'ln d'}));
+  P(st.solid.d,'ln');
+  st.dots.forEach(p=>hl.appendChild(ns('circle',{cx:p[0]*240,cy:p[1]*300,r:3.2,class:'dot'})));
+  const v=S.vals[k];const txt=v&&!v.bad?`${fmt(v.mm)} ${S.units}`:`\u2013 ${S.units}`;const cx=st.pill[0]*240,cy=st.pill[1]*300;
+  hl.appendChild(ns('rect',{x:cx-33,y:cy-12,width:66,height:24,rx:4,class:'pl'}));hl.appendChild(ns('text',{x:cx,y:cy+.5},txt));gr.appendChild(hl)})}
+function tip(){const k=S.focus||ess()[0].k;const f=byk(k);if(!f)return;const adv=G[S.g].d.adv.includes(f);
+ $('tip').innerHTML=`<div class="th"><svg class="i"><use href="#i-rule"/></svg><h3>${f.l}</h3>${adv?'<span class="ph2">Optional</span>':''}${G[S.g].d.ph?'<span class="ph2">Placeholder tip</span>':''}<span class="rg">usual ${rng(...f.sane)}</span></div><p>${f.tip}</p>`}
+/* ---------- tabs, bottom ---------- */
+function tabs(){const cnt=g=>g===S.g?`${nDone()}/${ess().length}`:`${S.counts[g]||0}/${G[g].d.ess.length}`;
+ $('tabs').innerHTML=Object.keys(G).map(g=>`<button class="gt${g===S.g?' on':''}" data-g="${g}"><svg class="i s"><use href="#i-${G[g].icon}"/></svg>${G[g].name}<span class="num">${cnt(g)}</span></button>`).join('')
+ +['Petticoat','Kameez'].map(n=>`<button class="gt" disabled style="color:var(--t3);cursor:default;border-style:dashed">${n}<span class="num">soon</span></button>`).join('')
+ +`<span class="lbl">Units</span><div class="seg" role="radiogroup"><button data-u="in" class="${S.units==='in'?'on':''}" role="radio" aria-checked="${S.units==='in'}"><svg class="i s" style="display:${S.units==='in'?'block':'none'}"><use href="#i-check"/></svg>inches</button><button data-u="cm" class="${S.units==='cm'?'on':''}" role="radio" aria-checked="${S.units==='cm'}"><svg class="i s" style="display:${S.units==='cm'?'block':'none'}"><use href="#i-check"/></svg>cm</button></div>`;
+ document.querySelectorAll('.gt[data-g]').forEach(b=>b.onclick=()=>{if(b.dataset.g!==S.g)switchG(b.dataset.g)});
+ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{if(S.units!==b.dataset.u){S.units=b.dataset.u;refresh();tip();document.querySelectorAll('.f input').forEach(i=>{})}})}
+const store={};
+function switchG(g){store[S.g]={vals:S.vals,size:S.size,adv:S.adv,focus:S.focus};S.counts[S.g]=nDone();S.g=g;const s=store[g]||{vals:{},size:null,adv:false,focus:null};S.vals=s.vals;S.size=s.size;S.adv=s.adv;S.focus=s.focus;build();}
+function bottom(){const n=nDone(),t=ess().length;const errs=allf().filter(f=>status(f).s==='error'||(S.vals[f.k]&&S.vals[f.k].bad));
+ $('segs').innerHTML=ess().map(f=>{const v=S.vals[f.k];const c=(v&&(status(f).s==='error'||v.bad))?'e':counted(f)?'d':(v&&v.src==='size')?'s':'';return `<i class="${c}"></i>`}).join('');
+ $('pn').innerHTML=`<b>${n}</b> <span>of ${t}</span>`;
+ $('mhs')&&($('mhs').innerHTML=`<span class="kbd">Enter</span> next field &nbsp; <span class="kbd">\u2191</span><span class="kbd">\u2193</span> nudge ${S.units==='in'?'\u00bc in':'5 mm'}`);const as=$('advs');if(as){const c=G[S.g].d.adv.filter(f=>S.vals[f.k]).length;as.textContent=`${G[S.g].d.adv.length} optional${c?` \u00b7 ${c} added`:''}`}
+ const missing=ess().filter(f=>!counted(f)&&!(S.vals[f.k]&&status(f).s==='error'));const can=canDraft();
+ let h='';const link=f=>`<a data-k="${f.k}">${f.l}</a>`;
+ if(errs.length)h=`<span class="errw">Fix ${errs.length===1?'1 value':errs.length+' values'}:</span> ${errs.slice(0,2).map(link).join(', ')}${errs.length>2?` and ${errs.length-2} more`:''}`;
+ else if(!can)h=`Still needed: ${missing.slice(0,2).map(link).join(', ')}${missing.length>2?` and ${missing.length-2} more`:''}`;
+ else if($('banner').classList.contains('on'))h=`<span class="errw">Not drafted.</span> Change the values named above, then try again.`;
+ else h=`<b>Ready to draft.</b> ${styleText()}.`;
+ $('need').innerHTML=h;$('need').querySelectorAll('a').forEach(a=>a.onclick=()=>focusField(a.dataset.k));
+ const g=$('get');g.setAttribute('aria-disabled',can?'false':'true');g.title=can?'':(errs.length?'Fix the values marked in red first':`${missing.length} essential measurements still needed`);
+ g.classList.toggle('busy',S.busy);$('gt').textContent=S.busy?'Drafting pattern\u2026':'Get pattern';document.getElementById('app').classList.toggle('busy-all',S.busy)}
+function toast(t,undo){const e=$('toast');e.innerHTML=`<span>${t}</span>`+(undo?`<a id="undo">Undo</a>`:'');e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),4000);if(undo)$('undo').onclick=()=>{undo();e.classList.remove('on')}}
+$('get').onclick=()=>{if($('get').getAttribute('aria-disabled')==='true'){const first=allf().find(f=>status(f).s==='error')||ess().find(f=>!counted(f));toast(first&&status(first).s==='error'?'Fix the value marked in red first.':`${ess().length-nDone()} more essential measurements, then you can draft.`);if(first)focusField(first.k);return}
+ S.busy=true;bottom();setTimeout(()=>{S.busy=false;bottom();toast('Pattern drafted (mock). The studio opens here.')},1400)};
+$('clear').onclick=()=>{const snap={vals:S.vals,size:S.size};S.vals={};S.size=null;refresh();toast('Measurements cleared. Name, phone and notes kept.',()=>{S.vals=snap.vals;S.size=snap.size;refresh()})};
+$('save').onclick=()=>{S.saved=true;head();toast('Saved.')};
+$('bshow').onclick=()=>focusField('sround');
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('save').click()}if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();$('get').click()}});
+$('cards').querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{$('cards').dataset.t=b.dataset.t;$('cards').querySelectorAll('.ctabs button').forEach(x=>x.classList.toggle('on',x===b))});
+$('cards').dataset.t='sum';
+/* ---------- boot ---------- */
+function build(){buildLeft();buildViews();refresh();tip();head()}
+const T=(o)=>{for(const k in o)S.vals[k]={mm:o[k]*IN,src:'typed'}};
+function seed(h){S=fresh();document.getElementById('banner').classList.remove('on');
+ if(h==='lehenga'){S.name='Ananya Iyer';S.phone='98765 43210';S.g='lehenga';store.blouse={vals:{},size:null,adv:false,focus:null};
+  S.vals={};T({kwaist:28,khip:38,klen:41});S.focus='kdepth';S.counts.blouse=6;build();setTimeout(()=>focusField('kdepth'),0);return}
+ if(h==='blank'){S.focus='bust';build();setTimeout(()=>focusField('bust'),0);return}
+ S.name='Kavya Reddy';S.phone='98480 12345';S.notes='Padded bra. Left shoulder sits lower. Wedding on 14 Feb.';S.saved=true;
+ if(h==='size'){S.name='Kavya Reddy';S.size=36;for(const k in TPL)S.vals[k]={mm:TPL[k][3]*IN,src:'size'};T({bust:36});S.focus='waist';S.saved=false}
+ else if(h==='errors'){T({bust:91,waist:44,shoulder:14,length:15,sleeve:6.5,sround:12.5,apex:9.5,fneck:8,bneck:4.5});S.focus='bust';S.saved=false}
+ else if(h==='advanced'){T({bust:36,waist:29,shoulder:14,length:15,sleeve:6.5,sround:12.5,armhole:16.5,apex:9.5,fneck:5,bneck:4,upper:34});S.size=36;S.vals.a2a={mm:7*IN,src:'size'};S.adv=true;S.focus='upper'}
+ else if(h==='ready'||h==='cm'||h==='drafting'||h==='coreerror'){T({bust:36,waist:29,shoulder:14,length:15,sleeve:6.5,sround:12.5,armhole:h==='coreerror'?14:16.5,apex:9.5,fneck:5,bneck:4});S.focus='bneck';if(h==='cm')S.units='cm';if(h==='drafting')S.busy=true;if(h==='coreerror'){S.focus='sround';document.getElementById('banner').classList.add('on');$('bmsg').textContent='Rust: sleeve round 317.5 mm does not fit armhole round 355.6 mm (cap would be flat). Pattern not drafted.'}}
+ else{T({bust:36,waist:29,shoulder:14,length:15,sleeve:6.5,sround:12.5});S.focus='armhole'}
+ S.counts={blouse:0,lehenga:0};build();if(h!=='drafting')setTimeout(()=>focusField(S.focus),0)}
+function boot(){seed((location.hash||'#partly').slice(1))}
+addEventListener('hashchange',()=>{boot()});boot();
+if(/shot/.test(location.search)){$('mock').style.display='none';document.documentElement.classList.add('shot')}else document.documentElement.classList.add('noshot');
+</script></body></html>

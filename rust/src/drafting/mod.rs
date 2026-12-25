@@ -31,7 +31,8 @@ pub enum GarmentKind {
 
 /// Body and style numbers entered on the measurement form, in millimetres.
 ///
-/// A zero optional field means "use the drafting formula".
+/// A zero optional field means "use the drafting formula". The saree-blouse
+/// fields typed `Option<f64>` use `None` for "derive by formula".
 #[derive(Clone, Debug, PartialEq)]
 pub struct DraftRequest {
     pub garment: GarmentKind,
@@ -40,8 +41,12 @@ pub struct DraftRequest {
     pub hip_mm: f64,
     pub shoulder_mm: f64,
     pub blouse_length_mm: f64,
+    /// Shoulder (neck point) to apex: the length from the shoulder-neck point
+    /// straight down to the fullest bust point. Not a level on the body; the
+    /// field keeps its old name so saved files still load.
     pub bust_level_mm: f64,
     pub sleeve_length_mm: f64,
+    /// Saree blouse: BODY upper-arm round (bicep), not the sleeve hem.
     pub sleeve_round_mm: f64,
     pub front_neck_mm: f64,
     pub back_neck_mm: f64,
@@ -55,6 +60,21 @@ pub struct DraftRequest {
     pub kameez_length_mm: f64,
     pub across_back_mm: f64,
     pub slit_length_mm: f64,
+    /// Saree blouse: whole armhole round. Sets armhole depth when present.
+    pub armhole_round_mm: Option<f64>,
+    /// Saree blouse: round of the chest above the bust. Narrows the upper bodice.
+    pub upper_chest_mm: Option<f64>,
+    /// Saree blouse: shoulder-neck point over the bust to the front hem.
+    pub front_length_mm: Option<f64>,
+    /// Saree blouse: distance between the two bust points (apex to apex).
+    pub apex_distance_mm: Option<f64>,
+    /// Saree blouse: arm round at the elbow, for 3/4 and full sleeves.
+    pub elbow_round_mm: Option<f64>,
+    /// Saree blouse: finished sleeve opening round, including loose room.
+    pub sleeve_end_round_mm: Option<f64>,
+    /// Saree blouse: round under the bust. Accepted and range-checked; the
+    /// current yoke draft does not use it (reserved for princess/katori styles).
+    pub underbust_mm: Option<f64>,
 }
 
 impl DraftRequest {
@@ -82,6 +102,13 @@ impl DraftRequest {
             kameez_length_mm: 1020.0,
             across_back_mm: 350.0,
             slit_length_mm: 0.0,
+            armhole_round_mm: None,
+            upper_chest_mm: None,
+            front_length_mm: None,
+            apex_distance_mm: None,
+            elbow_round_mm: None,
+            sleeve_end_round_mm: None,
+            underbust_mm: None,
         }
     }
 }

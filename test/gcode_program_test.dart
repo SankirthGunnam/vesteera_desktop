@@ -84,8 +84,10 @@ void main() {
     expect(program.lines[line], contains('G1 X70.0000 Y10.0000'));
   });
 
-  test('a queued close path does not steal the line the head is still cutting', () {
-    final page = GcodeProgram.parse('''
+  test(
+    'a queued close path does not steal the line the head is still cutting',
+    () {
+      final page = GcodeProgram.parse('''
 G0 X645.0750 Y595.0750
 G1 X645.0750 Y154.9250
 G1 X4.9250 Y154.9250
@@ -93,10 +95,11 @@ G1 X4.9250 Y595.0750
 G1 X645.0750 Y595.0750
 M5
 ''');
-    final line = page.lineNear(
-      const Offset(645.08, 405.47),
-      lastSentLine: page.lines.length,
-    );
-    expect(page.lines[line], 'G1 X645.0750 Y154.9250');
-  });
+      final line = page.lineNear(
+        const Offset(645.08, 405.47),
+        lastSentLine: page.lines.length,
+      );
+      expect(page.lines[line], 'G1 X645.0750 Y154.9250');
+    },
+  );
 }

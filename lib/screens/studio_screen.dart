@@ -1,7 +1,11 @@
+import 'dart:io' show FileSystemException;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vesteera_desktop/documents/contract.dart';
+import 'package:vesteera_desktop/documents/documents_scope.dart';
 import 'package:vesteera_desktop/engine/pattern_engine.dart';
 import 'package:vesteera_desktop/laser/grbl_machine.dart';
 import 'package:vesteera_desktop/render/hit_testing.dart';
@@ -28,12 +32,26 @@ class StudioScreen extends StatefulWidget {
     this.panels,
     this.machine,
     this.title = '2D pattern drafting',
+    this.document,
+    this.path,
+    this.onSaved,
   });
 
   final PatternEngine engine;
   final List<PanelInput>? panels;
   final GrblMachine? machine;
   final String title;
+
+  /// The customer's saved work this pattern belongs to. Without it (or without
+  /// a [DocumentsScope]) the studio cannot save.
+  final MeasurementDocument? document;
+
+  /// Where [document] lives, or `null` if it has not been saved yet.
+  final String? path;
+
+  /// Called after every successful save, so the screen that opened the studio
+  /// knows the file's new location and contents.
+  final ValueChanged<SavedDocument>? onSaved;
 
   @override
   State<StudioScreen> createState() => _StudioScreenState();
@@ -57,9 +75,43 @@ class _StudioScreenState extends State<StudioScreen> {
   MouseCursor _canvasCursor = SystemMouseCursors.precise;
   final FocusNode _shortcutFocus = FocusNode(debugLabel: 'studio shortcuts');
 
+  MeasurementDocument? _document;
+  String? _path;
+
+  /// The panels as last saved (or as first drafted); edits are measured
+  /// against this, so undoing back to it clears the unsaved dot.
+  late List<PanelInput> _savedInputs;
+  bool _saving = false;
+
+  DocumentsHub? get _hub => DocumentsScope.maybeOf(context);
+  bool get _canSave => _hub != null && _document != null;
+  bool get _dirty => _canSave && !listEquals(_controller.inputs, _savedInputs);
+
+  String get _title {
+    final document = _document;
+    return document == null
+        ? widget.title
+        : documentTitle(document.customerName, document.request.garment);
+  }
+
+  /// "Anita Rao · 98450 12345", or whichever part exists.
+  String get _identity {
+    final document = _document;
+    if (document == null) {
+      return '';
+    }
+    return [
+      document.customerName.trim(),
+      document.phone.trim(),
+    ].where((part) => part.isNotEmpty).join(' · ');
+  }
+
   @override
   void initState() {
     super.initState();
+    _document = widget.document;
+    _path = widget.path;
+    _savedInputs = List.of(_controller.inputs);
     final drafted = widget.panels;
     if (drafted != null && drafted.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -95,6 +147,8 @@ class _StudioScreenState extends State<StudioScreen> {
         setState(() => _fitRequested = true);
       case _StudioCommand.laser:
         _openLaser();
+      case _StudioCommand.save:
+        _save();
       case _StudioCommand.deletePanel:
         if (_controller.hasPanels) {
           deleteSelectedWithUndo(context, _controller);
@@ -121,6 +175,8 @@ class _StudioScreenState extends State<StudioScreen> {
         return _controller.canUndo;
       case _StudioCommand.redo:
         return _controller.canRedo;
+      case _StudioCommand.save:
+        return _canSave;
       case _StudioCommand.deletePanel:
       case _StudioCommand.laser:
         return _controller.hasPanels;
@@ -144,6 +200,73 @@ class _StudioScreenState extends State<StudioScreen> {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(content: Text(message), duration: const Duration(seconds: 4)),
     );
+  }
+
+  /// Saves the panels as they are now into the customer's file. Returns whether
+  /// they were saved.
+  Future<bool> _save() async {
+    final hub = _hub;
+    final base = _document;
+    if (hub == null || base == null || _saving) {
+      return false;
+    }
+    _saving = true;
+    final inputs = List<PanelInput>.of(_controller.inputs);
+    final document = base.copyWith(panels: inputs, updatedAt: DateTime.now());
+    try {
+      final path = _path;
+      final SavedDocument? saved;
+      if (path == null) {
+        final name = document.customerName.trim();
+        saved = await hub.service.saveAs(
+          document,
+          suggestedName: name.isEmpty ? null : name,
+          initialDirectory: hub.studio?.libraryFolder,
+        );
+      } else {
+        await hub.service.write(path, document);
+        saved = SavedDocument(path: path, document: document);
+      }
+      if (saved == null) {
+        return false;
+      }
+      await hub.recent.record(saved);
+      widget.onSaved?.call(saved);
+      if (!mounted) {
+        return true;
+      }
+      setState(() {
+        _document = saved!.document;
+        _path = saved.path;
+        _savedInputs = inputs;
+      });
+      ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+      _showMessage('Saved');
+      return true;
+    } on FileSystemException catch (error) {
+      _showMessage(
+        'Could not save: ${error.message}. Try again, or choose another folder.',
+      );
+      return false;
+    } finally {
+      _saving = false;
+    }
+  }
+
+  /// Back button: asks before throwing away unsaved edits.
+  Future<void> _onBack() async {
+    if (_dirty) {
+      final choice = await askSaveChanges(context, _title);
+      if (choice == UnsavedChoice.cancel) {
+        return;
+      }
+      if (choice == UnsavedChoice.save && !await _save()) {
+        return;
+      }
+    }
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
   }
 
   Future<void> _exportSvg() async {
@@ -361,14 +484,22 @@ class _StudioScreenState extends State<StudioScreen> {
   Widget build(BuildContext context) {
     final colors = StudioColors.of(context);
 
-    return Shortcuts(
-      shortcuts: _studioShortcuts,
-      child: Actions(
-        actions: {_StudioIntent: _StudioAction(_runCommand, _commandEnabled)},
-        child: Focus(
-          focusNode: _shortcutFocus,
-          autofocus: true,
-          child: _buildScaffold(colors),
+    return PopScope(
+      canPop: !_canSave,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          _onBack();
+        }
+      },
+      child: Shortcuts(
+        shortcuts: _studioShortcuts,
+        child: Actions(
+          actions: {_StudioIntent: _StudioAction(_runCommand, _commandEnabled)},
+          child: Focus(
+            focusNode: _shortcutFocus,
+            autofocus: true,
+            child: _buildScaffold(colors),
+          ),
         ),
       ),
     );
@@ -406,15 +537,58 @@ class _StudioScreenState extends State<StudioScreen> {
                   'Vesteera Studio',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 ),
-                Text(
-                  widget.title,
-                  style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                ListenableBuilder(
+                  listenable: _controller,
+                  builder: (context, _) => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _title,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      if (_identity.isNotEmpty) ...[
+                        const SizedBox(width: Space.sm),
+                        Text(
+                          _identity,
+                          key: const ValueKey('studio-identity'),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                      if (_dirty) ...[
+                        const SizedBox(width: Space.xs),
+                        Tooltip(
+                          message: 'Unsaved changes',
+                          child: Container(
+                            key: const ValueKey('unsaved-dot'),
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: VesteeraPalette.primary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ],
             ),
           ],
         ),
         actions: [
+          if (_canSave)
+            IconButton(
+              tooltip: 'Save (${_modifierLabel}S)',
+              onPressed: _save,
+              icon: const Icon(Icons.save_outlined),
+            ),
           ListenableBuilder(
             listenable: _controller,
             builder: (context, _) => Row(
@@ -740,6 +914,7 @@ enum _StudioCommand {
   deletePanel,
   nudge,
   laser,
+  save,
 }
 
 class _StudioIntent extends Intent {
@@ -895,6 +1070,8 @@ class _CanvasScrollbar extends StatelessWidget {
 
 final Map<ShortcutActivator, Intent> _studioShortcuts = {
   for (final meta in [true, false]) ...{
+    SingleActivator(LogicalKeyboardKey.keyS, meta: meta, control: !meta):
+        const _StudioIntent(_StudioCommand.save),
     SingleActivator(LogicalKeyboardKey.keyL, meta: meta, control: !meta):
         const _StudioIntent(_StudioCommand.laser),
     SingleActivator(LogicalKeyboardKey.keyZ, meta: meta, control: !meta):

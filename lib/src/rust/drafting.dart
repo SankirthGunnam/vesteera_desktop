@@ -9,7 +9,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 /// Body and style numbers entered on the measurement form, in millimetres.
 ///
-/// A zero optional field means "use the drafting formula".
+/// A zero optional field means "use the drafting formula". The saree-blouse
+/// fields typed `Option<f64>` use `None` for "derive by formula".
 class DraftRequest {
   final GarmentKind garment;
   final double bustMm;
@@ -17,8 +18,14 @@ class DraftRequest {
   final double hipMm;
   final double shoulderMm;
   final double blouseLengthMm;
+
+  /// Shoulder (neck point) to apex: the length from the shoulder-neck point
+  /// straight down to the fullest bust point. Not a level on the body; the
+  /// field keeps its old name so saved files still load.
   final double bustLevelMm;
   final double sleeveLengthMm;
+
+  /// Saree blouse: BODY upper-arm round (bicep), not the sleeve hem.
   final double sleeveRoundMm;
   final double frontNeckMm;
   final double backNeckMm;
@@ -32,6 +39,28 @@ class DraftRequest {
   final double kameezLengthMm;
   final double acrossBackMm;
   final double slitLengthMm;
+
+  /// Saree blouse: whole armhole round. Sets armhole depth when present.
+  final double? armholeRoundMm;
+
+  /// Saree blouse: round of the chest above the bust. Narrows the upper bodice.
+  final double? upperChestMm;
+
+  /// Saree blouse: shoulder-neck point over the bust to the front hem.
+  final double? frontLengthMm;
+
+  /// Saree blouse: distance between the two bust points (apex to apex).
+  final double? apexDistanceMm;
+
+  /// Saree blouse: arm round at the elbow, for 3/4 and full sleeves.
+  final double? elbowRoundMm;
+
+  /// Saree blouse: finished sleeve opening round, including loose room.
+  final double? sleeveEndRoundMm;
+
+  /// Saree blouse: round under the bust. Accepted and range-checked; the
+  /// current yoke draft does not use it (reserved for princess/katori styles).
+  final double? underbustMm;
 
   const DraftRequest({
     required this.garment,
@@ -55,6 +84,13 @@ class DraftRequest {
     required this.kameezLengthMm,
     required this.acrossBackMm,
     required this.slitLengthMm,
+    this.armholeRoundMm,
+    this.upperChestMm,
+    this.frontLengthMm,
+    this.apexDistanceMm,
+    this.elbowRoundMm,
+    this.sleeveEndRoundMm,
+    this.underbustMm,
   });
 
   @override
@@ -79,7 +115,14 @@ class DraftRequest {
       beltWidthMm.hashCode ^
       kameezLengthMm.hashCode ^
       acrossBackMm.hashCode ^
-      slitLengthMm.hashCode;
+      slitLengthMm.hashCode ^
+      armholeRoundMm.hashCode ^
+      upperChestMm.hashCode ^
+      frontLengthMm.hashCode ^
+      apexDistanceMm.hashCode ^
+      elbowRoundMm.hashCode ^
+      sleeveEndRoundMm.hashCode ^
+      underbustMm.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -106,7 +149,14 @@ class DraftRequest {
           beltWidthMm == other.beltWidthMm &&
           kameezLengthMm == other.kameezLengthMm &&
           acrossBackMm == other.acrossBackMm &&
-          slitLengthMm == other.slitLengthMm;
+          slitLengthMm == other.slitLengthMm &&
+          armholeRoundMm == other.armholeRoundMm &&
+          upperChestMm == other.upperChestMm &&
+          frontLengthMm == other.frontLengthMm &&
+          apexDistanceMm == other.apexDistanceMm &&
+          elbowRoundMm == other.elbowRoundMm &&
+          sleeveEndRoundMm == other.sleeveEndRoundMm &&
+          underbustMm == other.underbustMm;
 }
 
 /// Garments the measurement form can draft.

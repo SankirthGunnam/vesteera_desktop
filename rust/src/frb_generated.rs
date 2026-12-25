@@ -235,7 +235,14 @@ let mut var_beltWidthMm = <f64>::sse_decode(deserializer);
 let mut var_kameezLengthMm = <f64>::sse_decode(deserializer);
 let mut var_acrossBackMm = <f64>::sse_decode(deserializer);
 let mut var_slitLengthMm = <f64>::sse_decode(deserializer);
-return crate::drafting::DraftRequest{garment: var_garment, bust_mm: var_bustMm, waist_mm: var_waistMm, hip_mm: var_hipMm, shoulder_mm: var_shoulderMm, blouse_length_mm: var_blouseLengthMm, bust_level_mm: var_bustLevelMm, sleeve_length_mm: var_sleeveLengthMm, sleeve_round_mm: var_sleeveRoundMm, front_neck_mm: var_frontNeckMm, back_neck_mm: var_backNeckMm, armhole_depth_mm: var_armholeDepthMm, skirt_length_mm: var_skirtLengthMm, kali_count: var_kaliCount, ghera_mm: var_gheraMm, waist_ease_mm: var_waistEaseMm, panel_count: var_panelCount, belt_width_mm: var_beltWidthMm, kameez_length_mm: var_kameezLengthMm, across_back_mm: var_acrossBackMm, slit_length_mm: var_slitLengthMm};}
+let mut var_armholeRoundMm = <Option<f64>>::sse_decode(deserializer);
+let mut var_upperChestMm = <Option<f64>>::sse_decode(deserializer);
+let mut var_frontLengthMm = <Option<f64>>::sse_decode(deserializer);
+let mut var_apexDistanceMm = <Option<f64>>::sse_decode(deserializer);
+let mut var_elbowRoundMm = <Option<f64>>::sse_decode(deserializer);
+let mut var_sleeveEndRoundMm = <Option<f64>>::sse_decode(deserializer);
+let mut var_underbustMm = <Option<f64>>::sse_decode(deserializer);
+return crate::drafting::DraftRequest{garment: var_garment, bust_mm: var_bustMm, waist_mm: var_waistMm, hip_mm: var_hipMm, shoulder_mm: var_shoulderMm, blouse_length_mm: var_blouseLengthMm, bust_level_mm: var_bustLevelMm, sleeve_length_mm: var_sleeveLengthMm, sleeve_round_mm: var_sleeveRoundMm, front_neck_mm: var_frontNeckMm, back_neck_mm: var_backNeckMm, armhole_depth_mm: var_armholeDepthMm, skirt_length_mm: var_skirtLengthMm, kali_count: var_kaliCount, ghera_mm: var_gheraMm, waist_ease_mm: var_waistEaseMm, panel_count: var_panelCount, belt_width_mm: var_beltWidthMm, kameez_length_mm: var_kameezLengthMm, across_back_mm: var_acrossBackMm, slit_length_mm: var_slitLengthMm, armhole_round_mm: var_armholeRoundMm, upper_chest_mm: var_upperChestMm, front_length_mm: var_frontLengthMm, apex_distance_mm: var_apexDistanceMm, elbow_round_mm: var_elbowRoundMm, sleeve_end_round_mm: var_sleeveEndRoundMm, underbust_mm: var_underbustMm};}
                 }
                 
                 impl SseDecode for f64 {
@@ -376,6 +383,15 @@ return crate::panel::Notch{t: var_t, id: var_id};}
                     // Codec=Sse (Serialization based), see doc to use other codecs
                     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {if (<bool>::sse_decode(deserializer)) {
                 return Some(<String>::sse_decode(deserializer));
+            } else {
+                return None;
+            }}
+                }
+                
+                impl SseDecode for Option<f64> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {if (<bool>::sse_decode(deserializer)) {
+                return Some(<f64>::sse_decode(deserializer));
             } else {
                 return None;
             }}
@@ -607,7 +623,14 @@ self.panel_count.into_into_dart().into_dart(),
 self.belt_width_mm.into_into_dart().into_dart(),
 self.kameez_length_mm.into_into_dart().into_dart(),
 self.across_back_mm.into_into_dart().into_dart(),
-self.slit_length_mm.into_into_dart().into_dart()
+self.slit_length_mm.into_into_dart().into_dart(),
+self.armhole_round_mm.into_into_dart().into_dart(),
+self.upper_chest_mm.into_into_dart().into_dart(),
+self.front_length_mm.into_into_dart().into_dart(),
+self.apex_distance_mm.into_into_dart().into_dart(),
+self.elbow_round_mm.into_into_dart().into_dart(),
+self.sleeve_end_round_mm.into_into_dart().into_dart(),
+self.underbust_mm.into_into_dart().into_dart()
                 ].into_dart()
                 }
             }
@@ -944,7 +967,14 @@ impl flutter_rust_bridge::IntoIntoDart<crate::gcode::ToolpathPlan> for crate::gc
 <f64>::sse_encode(self.belt_width_mm, serializer);
 <f64>::sse_encode(self.kameez_length_mm, serializer);
 <f64>::sse_encode(self.across_back_mm, serializer);
-<f64>::sse_encode(self.slit_length_mm, serializer);}
+<f64>::sse_encode(self.slit_length_mm, serializer);
+<Option<f64>>::sse_encode(self.armhole_round_mm, serializer);
+<Option<f64>>::sse_encode(self.upper_chest_mm, serializer);
+<Option<f64>>::sse_encode(self.front_length_mm, serializer);
+<Option<f64>>::sse_encode(self.apex_distance_mm, serializer);
+<Option<f64>>::sse_encode(self.elbow_round_mm, serializer);
+<Option<f64>>::sse_encode(self.sleeve_end_round_mm, serializer);
+<Option<f64>>::sse_encode(self.underbust_mm, serializer);}
                 }
                 
                 impl SseEncode for f64 {
@@ -1060,6 +1090,14 @@ crate::drafting::GarmentKind::Kameez => { 3 }
                     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<bool>::sse_encode(self.is_some(), serializer);
                 if let Some(value) = self {
                     <String>::sse_encode(value, serializer);
+                }}
+                }
+                
+                impl SseEncode for Option<f64> {
+                    // Codec=Sse (Serialization based), see doc to use other codecs
+                    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {<bool>::sse_encode(self.is_some(), serializer);
+                if let Some(value) = self {
+                    <f64>::sse_encode(value, serializer);
                 }}
                 }
                 
