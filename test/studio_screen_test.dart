@@ -1,9 +1,14 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vesteera_desktop/src/rust/drafting.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vesteera_desktop/documents/contract.dart';
+import 'package:vesteera_desktop/documents/documents_scope.dart';
 import 'package:vesteera_desktop/laser/grbl_machine.dart';
 import 'package:vesteera_desktop/screens/studio_screen.dart';
 import 'package:vesteera_desktop/theme/vesteera_theme.dart';
 
+import 'support/fake_documents.dart';
 import 'support/fake_grbl.dart';
 import 'support/fake_pattern_engine.dart';
 
@@ -203,5 +208,56 @@ void main() {
     // Marks and punches are off until the tailor asks for them.
     expect(engine.lastOptions!.scoreMarks, isFalse);
     expect(engine.lastOptions!.punchNotches, isFalse);
+  });
+
+  testWidgets('saving panels keeps the customer identity and shows it', (
+    tester,
+  ) async {
+    final service = FakeDocumentService(nextSavePath: '/lib/anita.vesteera');
+    final engine = FakePatternEngine();
+    final saved = <SavedDocument>[];
+    final document = MeasurementDocument(
+      customerId: 'id-1',
+      customerName: 'Anita Rao',
+      phone: '98450 12345',
+      request: engine.sampleDraftRequest(GarmentKind.sareeBlouse),
+      createdAt: DateTime(2026, 12, 1),
+      updatedAt: DateTime(2026, 12, 1),
+    );
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      DocumentsScope(
+        hub: DocumentsHub(service: service, recent: InMemoryRecentFiles()),
+        child: MaterialApp(
+          theme: buildVesteeraTheme(Brightness.light),
+          home: StudioScreen(
+            engine: engine,
+            panels: engine.generateGarment(document.request),
+            document: document,
+            onSaved: saved.add,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Anita Rao · 98450 12345'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Add panel'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+    await tester.pumpAndSettle();
+
+    final file = service.files['/lib/anita.vesteera']!;
+    expect(file.customerId, 'id-1');
+    expect(file.phone, '98450 12345');
+    expect(file.customerName, 'Anita Rao');
+    expect(file.panels, isNotNull);
+    expect(saved.single.document.customerId, 'id-1');
   });
 }

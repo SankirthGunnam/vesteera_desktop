@@ -1,6 +1,9 @@
 import 'package:vesteera_desktop/src/rust/drafting.dart';
 
 /// Copies for the generated measurement request.
+///
+/// The optional blouse fields cannot be cleared back to null through
+/// [copyWith]; build a new [DraftRequest] for that.
 extension DraftRequestOps on DraftRequest {
   DraftRequest copyWith({
     GarmentKind? garment,
@@ -24,6 +27,13 @@ extension DraftRequestOps on DraftRequest {
     double? kameezLengthMm,
     double? acrossBackMm,
     double? slitLengthMm,
+    double? armholeRoundMm,
+    double? upperChestMm,
+    double? frontLengthMm,
+    double? apexDistanceMm,
+    double? elbowRoundMm,
+    double? sleeveEndRoundMm,
+    double? underbustMm,
   }) {
     return DraftRequest(
       garment: garment ?? this.garment,
@@ -47,6 +57,13 @@ extension DraftRequestOps on DraftRequest {
       kameezLengthMm: kameezLengthMm ?? this.kameezLengthMm,
       acrossBackMm: acrossBackMm ?? this.acrossBackMm,
       slitLengthMm: slitLengthMm ?? this.slitLengthMm,
+      armholeRoundMm: armholeRoundMm ?? this.armholeRoundMm,
+      upperChestMm: upperChestMm ?? this.upperChestMm,
+      frontLengthMm: frontLengthMm ?? this.frontLengthMm,
+      apexDistanceMm: apexDistanceMm ?? this.apexDistanceMm,
+      elbowRoundMm: elbowRoundMm ?? this.elbowRoundMm,
+      sleeveEndRoundMm: sleeveEndRoundMm ?? this.sleeveEndRoundMm,
+      underbustMm: underbustMm ?? this.underbustMm,
     );
   }
 }

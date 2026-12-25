@@ -195,9 +195,10 @@ class GcodeProgram {
     if (length2 <= 1e-9) {
       return (point - from).distance;
     }
-    final t = (((point.dx - from.dx) * span.dx + (point.dy - from.dy) * span.dy) /
-            length2)
-        .clamp(0.0, 1.0);
+    final t =
+        (((point.dx - from.dx) * span.dx + (point.dy - from.dy) * span.dy) /
+                length2)
+            .clamp(0.0, 1.0);
     final closest = Offset(from.dx + span.dx * t, from.dy + span.dy * t);
     return (point - closest).distance;
   }
