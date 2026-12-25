@@ -118,8 +118,22 @@ void main() {
 
     expect(settings.machine.bedWidthMm, 1200);
     expect(settings.machine.bedHeightMm, 800);
-    // Saved to disk so the next launch uses it.
-    expect((await MachineSettings.load(store())).machine.bedWidthMm, 1200);
+    // Saved to disk so the next launch uses it. The write is real I/O, so take
+    // turns between real time (for the disk) and pumping (for the fake clock
+    // the save continues on) until it lands.
+    MachineSettings? reloaded;
+    for (var i = 0; i < 100; i++) {
+      reloaded = await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        return MachineSettings.load(store());
+      });
+      if (reloaded!.machine.bedWidthMm == 1200) {
+        break;
+      }
+      await tester.pump();
+    }
+    expect(reloaded!.machine.bedWidthMm, 1200);
+    expect(reloaded.machine.bedHeightMm, 800);
   });
 
   testWidgets('the dialog explains a size that cannot work', (tester) async {

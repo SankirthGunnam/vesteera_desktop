@@ -62,13 +62,48 @@ class GrblMachine extends ChangeNotifier {
   /// those factory defaults.
   static const laserRateMmMin = 3000.0;
   static const laserAccelMmS2 = 150.0;
-  static const tableWidthMm = 900.0;
-  static const tableHeightMm = 600.0;
+  static const defaultTableWidthMm = 900.0;
+  static const defaultTableHeightMm = 600.0;
   static const commandAckTimeout = Duration(seconds: 30);
+
   /// GRBL holds the `ok` for `M2` until every queued move has finished, and a
   /// full planner delays later `ok`s until a block completes. A page can run
   /// for many minutes, so job lines cannot use the short command timeout.
   static const jobAckTimeout = Duration(minutes: 30);
+
+  double _tableWidthMm = defaultTableWidthMm;
+  double _tableHeightMm = defaultTableHeightMm;
+  bool _tableSizeChosen = false;
+
+  /// The shop's own table. Once chosen it replaces the travel limits stored on
+  /// the board, now if connected and idle, otherwise on the next connect.
+  Future<void> setTableSize(double widthMm, double heightMm) async {
+    _tableWidthMm = widthMm;
+    _tableHeightMm = heightMm;
+    _tableSizeChosen = true;
+    if (connected && !sending) {
+      await _applyTravel();
+    }
+  }
+
+  /// Without a chosen size only the factory 200 mm travel is raised.
+  bool _needsTravel(double current, double wanted) =>
+      current > 0 &&
+      (current <= 200 || (_tableSizeChosen && (current - wanted).abs() >= 0.5));
+
+  Future<void> _applyTravel() async {
+    if (!_sawControllerSettings) {
+      return;
+    }
+    if (_needsTravel(maxTravelXMm, _tableWidthMm)) {
+      await writeLine('\$130=${_tableWidthMm.round()}', waitForAck: true);
+      maxTravelXMm = _tableWidthMm;
+    }
+    if (_needsTravel(maxTravelYMm, _tableHeightMm)) {
+      await writeLine('\$131=${_tableHeightMm.round()}', waitForAck: true);
+      maxTravelYMm = _tableHeightMm;
+    }
+  }
 
   List<GrblDevice> get visibleDevices => [
     for (final device in devices)
@@ -303,14 +338,7 @@ class GrblMachine extends ChangeNotifier {
       await writeLine('\$121=${laserAccelMmS2.round()}', waitForAck: true);
       accelYMmS2 = laserAccelMmS2;
     }
-    if (maxTravelXMm > 0 && maxTravelXMm <= 200) {
-      await writeLine('\$130=${tableWidthMm.round()}', waitForAck: true);
-      maxTravelXMm = tableWidthMm;
-    }
-    if (maxTravelYMm > 0 && maxTravelYMm <= 200) {
-      await writeLine('\$131=${tableHeightMm.round()}', waitForAck: true);
-      maxTravelYMm = tableHeightMm;
-    }
+    await _applyTravel();
     final rate = [
       if (maxRateXMmMin > 0) maxRateXMmMin,
       if (maxRateYMmMin > 0) maxRateYMmMin,

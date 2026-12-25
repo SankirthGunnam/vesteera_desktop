@@ -113,6 +113,33 @@ void main() {
     machine.dispose();
   });
 
+  test('a chosen table size replaces the travel stored on the board', () async {
+    final transport = FakeGrblTransport()
+      ..settings = const ['\$32=1', '\$130=900.000', '\$131=600.000'];
+    final machine = GrblMachine(
+      finder: FakeGrblFinder(devices: const [fakeUno], transport: transport),
+    );
+    await machine.setTableSize(1150, 1300);
+    await machine.connect();
+    expect(transport.written, contains('\$130=1150'));
+    expect(transport.written, contains('\$131=1300'));
+    transport.written.clear();
+    await machine.setTableSize(1000, 1200);
+    expect(transport.written, ['\$130=1000', '\$131=1200']);
+    machine.dispose();
+  });
+
+  test('without a chosen size, calibrated board travel is kept', () async {
+    final transport = FakeGrblTransport()
+      ..settings = const ['\$32=1', '\$130=1150.000', '\$131=1300.000'];
+    final machine = GrblMachine(
+      finder: FakeGrblFinder(devices: const [fakeUno], transport: transport),
+    );
+    await machine.connect();
+    expect(transport.written.where((line) => line.startsWith('\$13')), isEmpty);
+    machine.dispose();
+  });
+
   test('status Ln is the line the controller is running', () async {
     final transport = FakeGrblTransport();
     final machine = GrblMachine(
