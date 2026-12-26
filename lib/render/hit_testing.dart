@@ -7,7 +7,7 @@ import 'package:vesteera_desktop/src/rust/layout.dart';
 
 /// Map a canvas pointer onto a vertex handle or a piece body.
 ///
-/// [selectedIndex] is a drafted panel's index, not a piece's. Only the first
+/// [selectedIndex] is a drafted panel's index, not a piece's. Only the active
 /// copy of the selected panel has handles, and they win over piece bodies, so a
 /// drafter can grab a corner without first missing it and selecting a
 /// neighbour. A hit on any copy selects the panel they all share.
@@ -16,6 +16,7 @@ CanvasHit hitTestSheet({
   required SheetViewport viewport,
   required List<ResolvedPanel> panels,
   required int? selectedIndex,
+  int selectedCopy = 0,
   int? page,
 }) {
   final millimetres = viewport.toMillimetres(canvasPixels);
@@ -23,7 +24,8 @@ CanvasHit hitTestSheet({
 
   if (selectedIndex != null) {
     for (final piece in panels) {
-      if (piece.panelIndex != selectedIndex || piece.copyIndex != 0) {
+      if (piece.panelIndex != selectedIndex ||
+          piece.copyIndex != selectedCopy) {
         continue;
       }
       if (page != null && piece.page != page) {
@@ -42,7 +44,7 @@ CanvasHit hitTestSheet({
       continue;
     }
     if (_hitPanel(millimetres, piece)) {
-      return CanvasHitPanel(piece.panelIndex);
+      return CanvasHitPanel(piece.panelIndex, piece.copyIndex);
     }
   }
 
