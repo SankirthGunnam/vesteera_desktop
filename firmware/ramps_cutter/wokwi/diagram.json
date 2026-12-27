@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "author": "Vesteera",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-mega", "id": "mega", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-a4988", "id": "xdrv", "top": -220, "left": 20, "attrs": {} },
+    { "type": "wokwi-a4988", "id": "ydrv", "top": -220, "left": 160, "attrs": {} },
+    { "type": "wokwi-a4988", "id": "zdrv", "top": -220, "left": 300, "attrs": {} },
+    { "type": "wokwi-a4988", "id": "cdrv", "top": -220, "left": 440, "attrs": {} },
+    { "type": "wokwi-stepper-motor", "id": "xmot", "top": -420, "left": 20, "attrs": { "display": "steps" } },
+    { "type": "wokwi-stepper-motor", "id": "ymot", "top": -420, "left": 160, "attrs": { "display": "steps" } },
+    { "type": "wokwi-stepper-motor", "id": "zmot", "top": -420, "left": 300, "attrs": { "display": "steps" } },
+    { "type": "wokwi-stepper-motor", "id": "cmot", "top": -420, "left": 440, "attrs": { "display": "steps" } }
+  ],
+  "connections": [
+    [ "mega:5V", "xdrv:VDD", "red", [] ],
+    [ "mega:GND.1", "xdrv:GND", "black", [] ],
+    [ "mega:54", "xdrv:STEP", "green", [] ],
+    [ "mega:55", "xdrv:DIR", "green", [] ],
+    [ "mega:38", "xdrv:ENABLE", "green", [] ],
+    [ "xdrv:1A", "xmot:A+", "blue", [] ],
+    [ "xdrv:1B", "xmot:A-", "blue", [] ],
+    [ "xdrv:2A", "xmot:B+", "blue", [] ],
+    [ "xdrv:2B", "xmot:B-", "blue", [] ],
+
+    [ "mega:5V", "ydrv:VDD", "red", [] ],
+    [ "mega:GND.1", "ydrv:GND", "black", [] ],
+    [ "mega:60", "ydrv:STEP", "green", [] ],
+    [ "mega:61", "ydrv:DIR", "green", [] ],
+    [ "mega:56", "ydrv:ENABLE", "green", [] ],
+    [ "ydrv:1A", "ymot:A+", "blue", [] ],
+    [ "ydrv:1B", "ymot:A-", "blue", [] ],
+    [ "ydrv:2A", "ymot:B+", "blue", [] ],
+    [ "ydrv:2B", "ymot:B-", "blue", [] ],
+
+    [ "mega:5V", "zdrv:VDD", "red", [] ],
+    [ "mega:GND.1", "zdrv:GND", "black", [] ],
+    [ "mega:46", "zdrv:STEP", "green", [] ],
+    [ "mega:48", "zdrv:DIR", "green", [] ],
+    [ "mega:62", "zdrv:ENABLE", "green", [] ],
+    [ "zdrv:1A", "zmot:A+", "blue", [] ],
+    [ "zdrv:1B", "zmot:A-", "blue", [] ],
+    [ "zdrv:2A", "zmot:B+", "blue", [] ],
+    [ "zdrv:2B", "zmot:B-", "blue", [] ],
+
+    [ "mega:5V", "cdrv:VDD", "red", [] ],
+    [ "mega:GND.1", "cdrv:GND", "black", [] ],
+    [ "mega:26", "cdrv:STEP", "green", [] ],
+    [ "mega:28", "cdrv:DIR", "green", [] ],
+    [ "mega:24", "cdrv:ENABLE", "green", [] ],
+    [ "cdrv:1A", "cmot:A+", "blue", [] ],
+    [ "cdrv:1B", "cmot:A-", "blue", [] ],
+    [ "cdrv:2A", "cmot:B+", "blue", [] ],
+    [ "cdrv:2B", "cmot:B-", "blue", [] ]
+  ]
+}

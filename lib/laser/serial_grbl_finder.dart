@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter_libserialport/flutter_libserialport.dart';
@@ -15,8 +16,14 @@ class SerialGrblFinder implements GrblFinder {
   const SerialGrblFinder();
 
   @override
-  Future<List<GrblDevice>> scan({GrblLink? link}) async {
-    final devices = <GrblDevice>[];
+  Future<List<GrblDevice>> scan({GrblLink? link}) {
+    // Port opens and GRBL waits are blocking FFI. Keep them off the UI isolate
+    // so Connect and Scan cannot freeze the studio.
+    return Isolate.run(() => const SerialGrblFinder()._scanPorts(link));
+  }
+
+  Future<List<GrblDevice>> _scanPorts(GrblLink? link) async {
+    final pending = <({String name, String title, GrblLink link})>[];
     for (final name in SerialPort.availablePorts) {
       SerialPort? port;
       try {
@@ -25,29 +32,44 @@ class SerialGrblFinder implements GrblFinder {
         if (link != null && deviceLink != link) {
           continue;
         }
+        pending.add((
+          name: name,
+          title: _titleFor(port, name),
+          link: deviceLink,
+        ));
+      } catch (_) {
+        pending.add((name: name, title: name, link: link ?? GrblLink.usb));
+      } finally {
+        port?.dispose();
+      }
+    }
+    pending.sort(
+      (a, b) => _arduinoScore(b.title).compareTo(_arduinoScore(a.title)),
+    );
+
+    final devices = <GrblDevice>[];
+    for (final port in pending) {
+      try {
         devices.add(
           await _probePort(
-            portName: name,
-            title: _titleFor(port, name),
-            link: deviceLink,
+            portName: port.name,
+            title: port.title,
+            link: port.link,
           ),
         );
       } catch (_) {
         devices.add(
           GrblDevice(
-            portName: name,
-            title: name,
-            link: link ?? GrblLink.usb,
+            portName: port.name,
+            title: port.title,
+            link: port.link,
             detail: 'Could not read this port.',
           ),
         );
-      } finally {
-        port?.dispose();
       }
     }
     devices.sort((a, b) {
-      final arduino = (b.title.toLowerCase().contains('arduino') ? 1 : 0)
-          .compareTo(a.title.toLowerCase().contains('arduino') ? 1 : 0);
+      final arduino = _arduinoScore(b.title).compareTo(_arduinoScore(a.title));
       if (arduino != 0) {
         return arduino;
       }
@@ -61,11 +83,13 @@ class SerialGrblFinder implements GrblFinder {
   }
 
   @override
-  Future<GrblDevice?> probe(GrblDevice device) async {
-    return _probePort(
-      portName: device.portName,
-      title: device.title,
-      link: device.link,
+  Future<GrblDevice?> probe(GrblDevice device) {
+    return Isolate.run(
+      () => const SerialGrblFinder()._probePort(
+        portName: device.portName,
+        title: device.title,
+        link: device.link,
+      ),
     );
   }
 
@@ -90,7 +114,7 @@ class SerialGrblFinder implements GrblFinder {
   }) async {
     final bauds = link == GrblLink.bluetooth
         ? bluetoothGrblBaudRates
-        : usbGrblBaudRates;
+        : (_arduinoScore(title) > 0 ? usbGrblBaudRates : const [115200]);
     String? lastDetail;
     for (final baud in bauds) {
       final transport = SerialGrblTransport(
@@ -151,6 +175,17 @@ class SerialGrblFinder implements GrblFinder {
     }
     return fallback;
   }
+
+  int _arduinoScore(String title) {
+    final text = title.toLowerCase();
+    if (text.contains('mega')) {
+      return 3;
+    }
+    if (text.contains('uno') || text.contains('arduino')) {
+      return 2;
+    }
+    return 0;
+  }
 }
 
 class GrblProbeResult {
@@ -207,8 +242,7 @@ class SerialGrblTransport implements GrblTransport {
     }
 
     _port = port;
-    // Opening the port resets an Uno. Wait for GRBL before the live reader
-    // starts, otherwise Connect races the boot banner and drops the session.
+    // Windows often leaves the Mega running, so wait for a banner or ask '?'.
     final ready = await _waitUntilGrbl(port);
     if (!ready) {
       _port = null;
@@ -222,17 +256,11 @@ class SerialGrblTransport implements GrblTransport {
   }
 
   Future<bool> _waitUntilGrbl(SerialPort port) async {
-    var text = await _readFor(port, const Duration(milliseconds: 2200));
-    if (_textLooksLikeGrbl(text)) {
-      return true;
-    }
-    port.write(Uint8List.fromList(const [0x0D, 0x0A]), timeout: 200);
-    text += await _readFor(port, const Duration(milliseconds: 800));
-    return _textLooksLikeGrbl(text);
+    return _textLooksLikeGrbl(await _handshake(port));
   }
 
-  /// Probe without starting the reader isolate. Opening the port resets an
-  /// Arduino Uno, so the wait has to cover GRBL's boot banner.
+  /// Probe without starting the reader isolate. A Mega on Windows often stays
+  /// running when the port opens, so the handshake asks for a GRBL status.
   Future<GrblProbeResult> probe() async {
     SerialPort? port;
     try {
@@ -248,13 +276,7 @@ class SerialGrblTransport implements GrblTransport {
         );
       }
       _applyConfig(port, baud);
-      var text = await _readFor(port, const Duration(milliseconds: 2200));
-      if (_textLooksLikeGrbl(text)) {
-        return const GrblProbeResult(grbl: true);
-      }
-      port.write(Uint8List.fromList(const [0x0D, 0x0A]), timeout: 200);
-      text += await _readFor(port, const Duration(milliseconds: 800));
-      if (_textLooksLikeGrbl(text)) {
+      if (_textLooksLikeGrbl(await _handshake(port))) {
         return const GrblProbeResult(grbl: true);
       }
       return const GrblProbeResult(grbl: false);
@@ -267,13 +289,34 @@ class SerialGrblTransport implements GrblTransport {
     }
   }
 
+  Future<String> _handshake(SerialPort port) async {
+    var text = await _readFor(port, const Duration(milliseconds: 250));
+    if (_textLooksLikeGrbl(text)) {
+      return text;
+    }
+    // '?' is a GRBL realtime status query and works even when the board did
+    // not reset, which is the usual Mega case on Windows.
+    port.write(Uint8List.fromList(const [0x3F]));
+    text += await _readFor(port, const Duration(milliseconds: 500));
+    if (_textLooksLikeGrbl(text)) {
+      return text;
+    }
+    text += await _readFor(port, const Duration(milliseconds: 1800));
+    if (_textLooksLikeGrbl(text)) {
+      return text;
+    }
+    port.write(Uint8List.fromList(const [0x0D, 0x0A]));
+    text += await _readFor(port, const Duration(milliseconds: 400));
+    return text;
+  }
+
   Future<String> _readFor(SerialPort port, Duration timeout) async {
     final deadline = DateTime.now().add(timeout);
     final buffer = StringBuffer();
     while (DateTime.now().isBefore(deadline)) {
       final waiting = port.bytesAvailable;
       if (waiting > 0) {
-        final data = port.read(waiting, timeout: 80);
+        final data = port.read(waiting);
         buffer.write(utf8.decode(data, allowMalformed: true));
         if (_textLooksLikeGrbl(buffer.toString())) {
           break;
@@ -312,15 +355,17 @@ class SerialGrblTransport implements GrblTransport {
     }
     final data = Uint8List.fromList(bytes);
     var offset = 0;
+    final deadline = DateTime.now().add(const Duration(milliseconds: 500));
     while (offset < data.length) {
-      final wrote = port.write(
-        offset == 0 ? data : data.sublist(offset),
-        timeout: 500,
-      );
-      if (wrote <= 0) {
+      final wrote = port.write(offset == 0 ? data : data.sublist(offset));
+      if (wrote > 0) {
+        offset += wrote;
+        continue;
+      }
+      if (DateTime.now().isAfter(deadline)) {
         throw StateError('The laser connection stopped accepting data.');
       }
-      offset += wrote;
+      await Future<void>.delayed(const Duration(milliseconds: 10));
     }
   }
 

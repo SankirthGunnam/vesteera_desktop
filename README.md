@@ -50,7 +50,9 @@ rust/
   src/gcode.rs                 GRBL laser toolpaths and job files
   src/api/                     functions exposed to Dart
 native_test/                   tests that drive the real Rust library
+firmware/ramps_cutter/         Mega 2560 + RAMPS 1.4 blade-cutter firmware
 ```
+
 
 ## Requirements
 

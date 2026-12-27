@@ -244,7 +244,7 @@ class GrblMachine extends ChangeNotifier {
       await writeLine('\$X', waitForAck: true);
       await _readSettings();
       await _applyLaserDefaults();
-      _statusTimer = Timer.periodic(const Duration(milliseconds: 150), (_) {
+      _statusTimer = Timer.periodic(const Duration(milliseconds: 80), (_) {
         unawaited(writeBytes(const [0x3F]));
       });
     } catch (error) {
@@ -260,12 +260,20 @@ class GrblMachine extends ChangeNotifier {
     if (!autoConnect) {
       return selectedDevice;
     }
+    GrblDevice? fallback;
     for (final device in visibleDevices) {
-      if (device.grbl && !device.busy) {
+      if (!device.grbl || device.busy) {
+        continue;
+      }
+      final title = device.title.toLowerCase();
+      if (title.contains('mega') ||
+          title.contains('uno') ||
+          title.contains('arduino')) {
         return device;
       }
+      fallback ??= device;
     }
-    return null;
+    return fallback;
   }
 
   void _replaceDevice(GrblDevice next) {
@@ -349,7 +357,13 @@ class GrblMachine extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> unlock() => writeLine('\$X');
+  Future<void> unlock() async {
+    final reply = await writeLine('\$X', waitForAck: true);
+    if (reply == 'ok') {
+      lastError = null;
+      notifyListeners();
+    }
+  }
 
   Future<void> setOrigin() => writeLine('G92 X0 Y0');
 
@@ -505,6 +519,7 @@ class GrblMachine extends ChangeNotifier {
     paused = false;
     if (connected) {
       await writeBytes(const [0x21]);
+      await writeLine('\$X', waitForAck: true);
       await writeLine('M5');
       await writeBytes(const [0x18]);
       await Future<void>.delayed(const Duration(milliseconds: 200));

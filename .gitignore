@@ -52,5 +52,12 @@ app.*.map.json
 rust/target/
 rust_builder/target/
 
+# Blender files. Preview GLB and STL in the Cursor 3D viewer.
+*.blend
+*.blend1
+
 # The generated bindings under lib/src/rust are committed on purpose, so a
 # fresh clone builds without running codegen first.
+
+# PlatformIO firmware builds
+firmware/**/.pio/
